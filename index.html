@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f5f0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#11130f" media="(prefers-color-scheme: dark)">
+<meta name="description" content="Scan any food barcode and see what's really inside: additives, processing, pesticides, GMOs and nutrition, in one score from 1 to 100.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Honest Bite">
+<title>Honest Bite</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preload" href="fonts/plus-jakarta-sans-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <button class="icon-btn" id="backBtn" aria-label="Back" hidden></button>
+    <h1 id="title"></h1>
+    <span id="netBadge" class="net" hidden>Offline</span>
+  </header>
+  <main id="view" aria-live="polite"></main>
+</div>
+<nav class="tabbar" id="tabbar" aria-label="Main"><div class="inner"></div></nav>
+<div id="toast" class="toast" role="status" hidden></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

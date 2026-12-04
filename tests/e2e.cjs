@@ -1,0 +1,131 @@
+const { chromium, devices } = require('playwright');
+const http = require('http'); const fs = require('fs'); const path = require('path');
+const root = path.resolve(__dirname, '..');
+const types = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.json':'application/json', '.webmanifest':'application/manifest+json', '.svg':'image/svg+xml', '.png':'image/png' };
+const srv = http.createServer((req, res) => {
+  let f = path.join(root, decodeURIComponent(req.url.split('?')[0])); if (f.endsWith('/')) f += 'index.html';
+  fs.readFile(f, (e, d) => { if (e) { res.writeHead(404); return res.end(); } res.writeHead(200, {'content-type': types[path.extname(f)] || 'application/octet-stream'}); res.end(d); });
+}).listen(8765);
+const fx = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures.json')));
+const SHOTS = path.join(__dirname, 'shots'); fs.mkdirSync(SHOTS, { recursive: true });
+const fails = [];
+const check = (cond, msg) => { if (!cond) fails.push(msg); };
+async function run(device, scheme, tag) {
+  const b = await chromium.launch();
+  const ctx = await b.newContext({ ...devices[device], colorScheme: scheme, serviceWorkers: 'block' });
+  const page = await ctx.newPage();
+  if (!process.env.THROTTLE) await page.addInitScript(() => { window.__HB_NO_THROTTLE = true; });
+  const errors = []; page.on('pageerror', e => errors.push(e.message));
+  let OFF = false, slow = 0, busy = false; const seen = [];
+  await page.route('https://fonts.googleapis.com/**', r => { fails.push('google fonts requested'); r.abort(); });
+  await page.route('https://world.openfoodfacts.org/**', async (route) => {
+    if (OFF) return route.abort('internetdisconnected');
+    if (slow) await new Promise(r => setTimeout(r, slow));
+    seen.push(route.request().url());
+    if (busy) return route.fulfill({ status: 429, body: '' });
+    const u = new URL(route.request().url());
+    const m = u.pathname.match(/api\/v3\/product\/(\d+)$/);
+    if (m) { const p = fx[m[1]]; return route.fulfill({ status: p ? 200 : 404, contentType: 'application/json', body: JSON.stringify(p ? { status: 'success', product: p } : { status: 'failure', result: { id: 'product_not_found' } }) }); }
+    if (u.pathname.includes('/search')) return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ products: Object.values(fx) }) });
+    route.fulfill({ status: 404, body: '' });
+  });
+  await page.route('**/images.openfoodfacts.org/**', r => r.fulfill({ status: 404 }));
+  const shot = (n, full = true) => page.screenshot({ path: `${SHOTS}/${tag}-${n}.png`, fullPage: full });
+  const go = async (h) => { await page.evaluate((h) => location.hash = h, h); await page.waitForTimeout(250); };
+  await page.goto('http://localhost:8765/'); await page.waitForSelector('.intro'); await shot('01-intro', false);
+  await page.click('#next'); await page.click('#next'); await page.click('#next');
+  check(!(await page.$('.intro')), `${tag}: intro closes`);
+  await shot('02-scan', false);
+  // invalid manual code
+  await page.click('#qType'); await page.fill('#codeInput', '123'); await page.click('#manual button[type=submit]');
+  check(await page.isVisible('#codeErr'), `${tag}: short code error shown`);
+  await page.fill('#codeInput', '3017624010701'); await page.click('#manual button[type=submit]');
+  await page.waitForSelector('.verdict'); await page.waitForTimeout(1200); await shot('03-nutella');
+  check((await page.textContent('[data-count]')) === '39', `${tag}: Nutella score 39, got ${await page.textContent('[data-count]')}`);
+  // profile: nut allergy, kids
+  await page.click('[data-tab=profile]'); await page.click('label:has([data-al=nuts])'); await page.click('label[for=kids]');
+  await page.waitForTimeout(300); await shot('04-profile');
+  const prof = await page.evaluate(() => JSON.parse(localStorage.getItem('fc.profile')));
+  check(prof.allergens.includes('nuts') && prof.kids, `${tag}: profile saved ${JSON.stringify(prof)}`);
+  await go('#/p/3017624010701'); await page.waitForSelector('.verdict'); await page.waitForTimeout(1200);
+  check((await page.textContent('.verdict')).includes('Not for you'), `${tag}: allergen blocks`);
+  await shot('05-nutella-allergic');
+  await go('#/p/3274080005003'); await page.waitForSelector('.verdict'); await page.waitForTimeout(1200); await shot('06-water');
+  await go('#/p/4000000000006'); await page.waitForSelector('.verdict'); await page.waitForTimeout(1200); await shot('07-gummies');
+  await go('#/p/1234567890128'); await page.waitForSelector('.empty'); await shot('08-notfound', false);
+  await go('#/p/1234567890123'); await page.waitForSelector('.empty');
+  check((await page.textContent('.empty h2')).includes("doesn't look right"), `${tag}: invalid barcode message`);
+  // compare
+  await go('#/p/0000000000017'); await page.waitForSelector('.verdict');
+  await page.click('text=Compare'); await page.waitForSelector('.list-item');
+  await shot('09-pick', false);
+  await page.click('.list-item >> nth=0'); await page.waitForSelector('.cmp-head'); await page.waitForTimeout(300); await shot('10-compare');
+  // search
+  await go('#/'); await page.click('#qSearch'); await page.fill('#nameInput', 'jam'); await page.press('#nameInput', 'Enter');
+  await page.waitForSelector('.list-item'); await shot('11-search');
+  // history + clear (two taps)
+  await page.click('[data-tab=history]'); await page.waitForSelector('.list-item'); await shot('12-history');
+  await page.click('[data-tab=about]'); await shot('13-about');
+  // race: slow product then navigate away; old result must not overwrite
+  slow = 1500; await go('#/p/5449000000996'); await page.click('[data-tab=history]'); await page.waitForTimeout(2000); slow = 0;
+  check(await page.$('.verdict') === null, `${tag}: stale product render did not overwrite history`);
+  // back button
+  await go('#/p/3274080005003'); await page.waitForSelector('.verdict'); await page.click('#backBtn'); await page.waitForTimeout(300);
+  check(!(await page.evaluate(() => location.hash)).startsWith('#/p/3274'), `${tag}: back works`);
+  // offline: cached + queue
+  await ctx.setOffline(true); OFF = true;
+  await go('#/p/3274080005003'); await page.waitForSelector('.verdict');
+  check((await page.textContent('#view')).includes('Offline'), `${tag}: offline cached copy`);
+  await go('#/p/5000112546415'); await page.waitForSelector('.empty'); await shot('14-offline', false);
+  check(JSON.parse(await page.evaluate(() => localStorage.getItem('fc.queue'))).includes('5000112546415'), `${tag}: queued`);
+  await ctx.setOffline(false); OFF = false; await page.waitForTimeout(1200);
+  check(JSON.parse(await page.evaluate(() => localStorage.getItem('fc.queue'))).length === 0, `${tag}: queue flushed`);
+  // contaminant notes + sources
+  await go('#/p/8410000000005'); await page.waitForSelector('.note-item');
+  check((await page.textContent('.note-item')).includes('Arsenic'), `${tag}: arsenic note shown`);
+  await page.click('.note-item summary'); await page.waitForTimeout(200); await shot('15-notes');
+  check(await page.$$eval('.note-item .refs li', (l) => l.length) > 0, `${tag}: sources listed`);
+  // app identification + API v3
+  check(seen.some((u) => u.includes('/api/v3/product/') && u.includes('app_name=HonestBite')), `${tag}: v3 + app_name sent`);
+  // alternatives: at most one search per product, cached
+  const before = seen.filter((u) => u.includes('/api/v2/search')).length;
+  await go('#/p/3274080005003'); await page.waitForTimeout(500); await go('#/p/3274080005003'); await page.waitForTimeout(500);
+  const after = seen.filter((u) => u.includes('/api/v2/search')).length;
+  check(after - before <= 1, `${tag}: alternatives searches ${after - before}`);
+  // 429 busy
+  busy = true; await go('#/p/8410000000029'); await page.waitForSelector('.empty');
+  check((await page.textContent('.empty h2')).includes('busy'), `${tag}: busy message`); busy = false;
+  // IndexedDB holds products, localStorage does not
+  check(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('fc.p.')).length) === 0, `${tag}: no products in localStorage`);
+  // fonts are local
+  check(await page.evaluate(() => document.fonts.check('800 20px "Plus Jakarta Sans"')), `${tag}: font loaded locally`);
+  // horizontal overflow check on every main screen
+  for (const h of ['#/', '#/p/3017624010701', '#/history', '#/profile', '#/about', '#/compare/3017624010701/3274080005003']) {
+    await go(h); await page.waitForTimeout(500);
+    const ov = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    check(ov <= 0, `${tag}: horizontal overflow ${ov}px on ${h}`);
+  }
+  check(errors.length === 0, `${tag}: page errors ${errors.join(' | ')}`);
+  await b.close();
+}
+(async () => {
+  await run('iPhone 13', 'light', 'light');
+  await run('iPhone SE', 'dark', 'dark');
+  await run('Pixel 7', 'light', 'android');
+  // Pacing: 20 quick lookups must not send more than 14 product requests in the first few seconds.
+  {
+    const b = await chromium.launch(); const ctx = await b.newContext({ serviceWorkers: 'block' }); const page = await ctx.newPage();
+    let count = 0;
+    await page.route('https://world.openfoodfacts.org/**', (r) => { if (r.request().url().includes('/api/v3/product/')) count++; r.fulfill({ status: 404, body: '' }); });
+    await page.addInitScript(() => localStorage.setItem('fc.introSeen', 'true'));
+    await page.goto('http://localhost:8765/');
+    for (let i = 0; i < 20; i++) { await page.evaluate((c) => (location.hash = '#/p/' + c), String(40000000 + i)); await page.waitForTimeout(40); }
+    await page.waitForTimeout(3000);
+    check(count <= 14, `pacing: ${count} product requests in ~4s`);
+    console.log('pacing: product requests sent in first ~4s =', count);
+    await b.close();
+  }
+  console.log(fails.length ? 'FAILURES:\n' + fails.join('\n') : 'ALL CHECKS PASSED');
+  srv.close();
+})();
+
