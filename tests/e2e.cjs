@@ -65,6 +65,8 @@ async function run(device, scheme, tag) {
   await page.waitForSelector('.list-item'); await shot('11-search');
   // history + clear (two taps)
   await page.click('[data-tab=history]'); await page.waitForSelector('.list-item'); await shot('12-history');
+  check((await page.textContent('#view')).includes('Not in database yet'), `${tag}: missing barcode listed in history`);
+  check(await page.isVisible('#copyMissing'), `${tag}: send-missing button shown`);
   await page.click('[data-tab=about]'); await shot('13-about');
   // race: slow product then navigate away; old result must not overwrite
   slow = 1500; await go('#/p/5449000000996'); await page.click('[data-tab=history]'); await page.waitForTimeout(2000); slow = 0;

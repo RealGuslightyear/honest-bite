@@ -10,7 +10,7 @@ const FIELDS = [
   "ingredients_n", "categories_tags", "nutriments", "countries_tags", "origins_tags", "packaging_tags", "packaging",
 ].join(",");
 const FETCH_TIMEOUT = 12000;
-const APP_VERSION = "0.4.0";
+const APP_VERSION = "0.4.1";
 // Open Food Facts asks apps to identify themselves. Browsers can't set User-Agent, so we send app_name/app_version.
 const APP_ID = `app_name=HonestBite&app_version=${APP_VERSION}`;
 
@@ -112,6 +112,12 @@ async function migrateCache() {
   } catch {}
   try { navigator.storage?.persist?.(); } catch {}
 }
+// Barcodes the database doesn't know are kept too, so they can be listed and sent to us.
+function addMissing(code) {
+  const h = store.get("history", []).filter((x) => x.code !== code);
+  h.unshift({ code, name: "Not in database yet", brand: "", img: "", score: null, missing: true, ts: Date.now() });
+  store.set("history", h.slice(0, 200));
+}
 function addHistory(p, r) {
   const h = store.get("history", []).filter((x) => x.code !== p.code);
   h.unshift({ code: p.code, name: productName(p), brand: firstBrand(p), img: p.image_front_small_url || p.image_front_url || "", score: r.score, ts: Date.now() });
@@ -135,7 +141,10 @@ function thumb(url, size) {
 function linkify(text) {
   return esc(text).replace(/https:\/\/[^\s<]+[^\s<.,;)]/g, (u) => `<a href="${u}" target="_blank" rel="noopener">${u.length > 48 ? u.slice(8, 46) + "…" : u.slice(8)}</a>`);
 }
-function badge(score, cls = "") { return `<span class="score-badge ${cls} tone-${verdict(score).tone}">${score}</span>`; }
+function badge(score, cls = "") {
+  if (score == null) return `<span class="score-badge ${cls}" style="--c:var(--grey)" title="Not in database">?</span>`;
+  return `<span class="score-badge ${cls} tone-${verdict(score).tone}">${score}</span>`;
+}
 function timeAgo(ts) {
   const s = (Date.now() - ts) / 1000;
   if (s < 60) return "just now";
@@ -555,6 +564,7 @@ async function renderProduct(code) {
 function renderNotFound(code) {
   setHeader("Not found", { back: true });
   const valid = validBarcode(code);
+  if (valid) addMissing(code);
   view.innerHTML = `<div class="empty"><div class="art">${ic("search")}</div>
     <h2>${valid ? "We don't know this one yet" : "That barcode doesn't look right"}</h2>
     <p>${valid ? `Barcode <b>${esc(code)}</b> isn't in the open food database yet. Soon you'll be able to photograph the label and we'll read it for you.` : `<b>${esc(code)}</b> isn't a valid barcode. Check the digits and try again.`}</p>
@@ -591,7 +601,8 @@ function renderHistory(pickFor) {
   const h = store.get("history", []);
   const picking = !!pickFor;
   setHeader(picking ? "Compare with…" : "History", { back: picking });
-  const list = picking ? h.filter((x) => x.code !== pickFor) : h;
+  const list = picking ? h.filter((x) => x.code !== pickFor && !x.missing) : h;
+  const missing = h.filter((x) => x.missing);
   if (!list.length) {
     view.innerHTML = `<div class="empty"><div class="art">${ic(picking ? "compare" : "clock")}</div>
       <h2>${picking ? "Scan another product first" : "No scans yet"}</h2>
@@ -601,8 +612,14 @@ function renderHistory(pickFor) {
   }
   view.innerHTML = `${picking ? `<p class="small muted" style="margin:0 4px 10px">Pick a product to compare side by side.</p>` : ""}
     <div class="card">${list.map((x) => `<a class="list-item" href="${picking ? `#/compare/${esc(pickFor)}/${esc(x.code)}` : `#/p/${esc(x.code)}`}">${thumb(x.img)}
-      <div class="grow"><div class="name">${esc(x.name)}</div><div class="sub">${esc([x.brand, timeAgo(x.ts)].filter(Boolean).join(" · "))}</div></div>${badge(x.score)}</a>`).join("")}</div>
+      <div class="grow"><div class="name">${esc(x.name)}</div><div class="sub">${esc([x.missing ? x.code : x.brand, timeAgo(x.ts)].filter(Boolean).join(" · "))}</div></div>${badge(x.score)}</a>`).join("")}</div>
+    ${!picking && missing.length ? `<button class="btn secondary block" id="copyMissing" style="margin-bottom:8px">${ic("share")}Send ${missing.length} missing barcode${missing.length > 1 ? "s" : ""}</button>` : ""}
     ${picking ? "" : `<button class="btn ghost block" id="clearHist">${ic("trash")}Clear history</button>`}`;
+  const cm = $("#copyMissing");
+  if (cm) cm.onclick = async () => {
+    const text = `Honest Bite: barcodes not found\n${missing.map((x) => `${x.code} (${new Date(x.ts).toLocaleDateString()})`).join("\n")}`;
+    try { if (navigator.share) await navigator.share({ title: "Missing barcodes", text }); else { await navigator.clipboard.writeText(text); toast("Copied. Paste it in a message to us."); } } catch {}
+  };
   const clr = $("#clearHist");
   if (clr) {
     let armed = false;
