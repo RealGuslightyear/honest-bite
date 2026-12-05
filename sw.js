@@ -1,6 +1,7 @@
-// App shell cache so Honest Bite opens offline. Product data is cached by the app in localStorage.
-const CACHE = "honestbite-v4";
-const SHELL = ["./", "index.html", "css/app.css", "js/app.js", "js/scoring.js", "js/data.js", "js/contaminants.js", "js/toxicants-data.js", "fonts/plus-jakarta-sans-latin-400-normal.woff2", "fonts/plus-jakarta-sans-latin-600-normal.woff2", "fonts/plus-jakarta-sans-latin-700-normal.woff2", "fonts/plus-jakarta-sans-latin-800-normal.woff2", "vendor/zxing.min.js",
+// App shell cache so Honest Bite opens offline. Product data is cached by the app in IndexedDB.
+const CACHE = "honestbite-v5";
+const SHELL = ["./", "index.html", "css/app.css", "js/app.js", "js/scoring.js", "js/data.js", "js/contaminants.js", "js/toxicants-data.js",
+  "js/additives.js", "js/additives-data.js", "js/labels.js", "js/labels-data.js", "js/knowledge.js", "js/explain.js", "js/ingredients.js", "data/category-profiles.json", "fonts/plus-jakarta-sans-latin-400-normal.woff2", "fonts/plus-jakarta-sans-latin-600-normal.woff2", "fonts/plus-jakarta-sans-latin-700-normal.woff2", "fonts/plus-jakarta-sans-latin-800-normal.woff2", "vendor/zxing.min.js",
   "manifest.webmanifest", "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => {

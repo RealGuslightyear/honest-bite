@@ -1,6 +1,9 @@
 // Honest Bite scoring engine. Pure functions: product (Open Food Facts JSON) + profile -> result.
 // Kept free of DOM code so the native app can reuse it unchanged.
-import { ADDITIVES, LOW_NAMES, PESTICIDE_HIGH, PESTICIDE_LOW, ORGANIC_RE, ALLERGENS, KIDS_AVOID } from "./data.js";
+import { PESTICIDE_HIGH, PESTICIDE_LOW, ORGANIC_RE, ALLERGENS, KIDS_AVOID } from "./data.js";
+import { lookupAdditive, detectAdditives } from "./additives.js";
+import { NUTRI_WORDS, NOVA_WORDS, GREEN_WORDS, SINGLE_INGREDIENT_CATS } from "./knowledge.js";
+export { lookupAdditive };
 
 export const WEIGHTS = { nutrition: 30, additives: 20, processing: 15, pesticides: 15, chemicals: 10, environment: 10 };
 export const PART_LABELS = {
@@ -13,14 +16,17 @@ const ADDITIVE_PENALTY = { high: 35, moderate: 15, low: 5 };
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
-// "en:e322i" -> "E322I"; also tries the base number ("E322") for lookups.
-export function lookupAdditive(tag) {
-  const code = tag.replace(/^[a-z]{2}:/, "").toUpperCase();
-  const base = code.match(/^E\d+/)?.[0];
-  const hit = ADDITIVES[code] || (base && ADDITIVES[base]);
-  if (hit) return { code, name: hit[0], level: hit[1], why: hit[2] };
-  return { code, name: LOW_NAMES[code] || (base && LOW_NAMES[base]) || null, level: "low", why: "No known concern at normal intake." };
+// Every ingredient text the database has, in any of the languages we read.
+export const TEXT_LANGS = ["en", "pt", "es", "fr", "it", "de", "nl"];
+export function ingredientTexts(p) {
+  const seen = new Set(), out = [];
+  for (const t of [p.ingredients_text_en, p.ingredients_text, ...TEXT_LANGS.map((l) => p["ingredients_text_" + l])]) {
+    const v = (t || "").trim();
+    if (v && !seen.has(v)) { seen.add(v); out.push(v); }
+  }
+  return out;
 }
+const hasTag = (tags, list) => (tags || []).some((t) => list.includes(t.replace(/^[a-z]{2}:/, "")));
 
 function words(tags) {
   const out = [];
@@ -34,7 +40,7 @@ function matchesKeyword(wordList, k) {
 function rateNutrition(p) {
   const g = (p.nutriscore_grade || "").toLowerCase();
   if (GRADE_POINTS[g] != null) {
-    return { points: GRADE_POINTS[g], confidence: 1, detail: `Nutri-Score ${g.toUpperCase()}.` };
+    return { points: GRADE_POINTS[g], confidence: 1, detail: `Nutri-Score ${g.toUpperCase()} · ${NUTRI_WORDS[g]}.` };
   }
   const n = p.nutriments || {};
   const has = ["sugars_100g", "saturated-fat_100g", "salt_100g"].filter((k) => n[k] !== "" && n[k] != null && !isNaN(Number(n[k])));
@@ -55,14 +61,17 @@ function rateNutrition(p) {
 }
 
 function rateAdditives(p, additives) {
-  if (!p.additives_tags && !p.ingredients_text && !p.ingredients_text_en) {
+  if (!ingredientTexts(p).length && !(p.additives_tags || []).length) {
+    // No ingredient list. Single-ingredient foods (oil, honey, rice...) almost never have additives: best guess, marked "not sure".
+    const single = Number(p.ingredients_n) === 1 || hasTag(p.categories_tags, SINGLE_INGREDIENT_CATS) || [1, 2].includes(Number(p.nova_group));
+    if (single) return { points: 90, confidence: 0.3, guess: true, detail: "No ingredient list, but this is a single-ingredient food, so probably no additives (not sure)." };
     return { points: 70, confidence: 0, detail: "No ingredient list. Assumed average." };
   }
   let pts = 100;
   for (const a of additives) pts -= ADDITIVE_PENALTY[a.level];
   const c = { high: 0, moderate: 0, low: 0 };
   additives.forEach((a) => c[a.level]++);
-  const detail = additives.length === 0 ? "No additives found."
+  const detail = additives.length === 0 ? "No additives found in the ingredient list."
     : `${additives.length} additive${additives.length > 1 ? "s" : ""}: ${c.high} high concern, ${c.moderate} moderate, ${c.low} low.`;
   return { points: clamp(pts, 0, 100), confidence: 1, detail };
 }
@@ -70,10 +79,9 @@ function rateAdditives(p, additives) {
 function rateProcessing(p, additives) {
   const nova = Number(p.nova_group);
   if (NOVA_POINTS[nova]) {
-    const names = { 1: "unprocessed or minimally processed", 2: "processed culinary ingredient", 3: "processed food", 4: "ultra-processed food" };
-    return { points: NOVA_POINTS[nova], confidence: 1, detail: `NOVA ${nova}: ${names[nova]}.` };
+    return { points: NOVA_POINTS[nova], confidence: 1, detail: `NOVA ${nova} · ${NOVA_WORDS[nova]}.` };
   }
-  const nIngr = p.ingredients_n || (p.ingredients_text || "").split(",").filter(Boolean).length;
+  const nIngr = p.ingredients_n || (ingredientTexts(p)[0] || "").split(",").filter(Boolean).length;
   if (!nIngr) return { points: 50, confidence: 0, detail: "Processing level unknown. Assumed average." };
   if (additives.length >= 2 || nIngr > 8) return { points: 25, confidence: 0.5, detail: "Likely ultra-processed (estimated from ingredients)." };
   if (nIngr <= 2 && additives.length === 0) return { points: 90, confidence: 0.5, detail: "Likely minimally processed (estimated)." };
@@ -90,9 +98,9 @@ function ratePesticides(p) {
   }
   const w = words([...(p.categories_tags || []), ...(p.ingredients_tags || []).slice(0, 3)]);
   const high = PESTICIDE_HIGH.find((k) => matchesKeyword(w, k));
-  if (high) return { points: 35, confidence: 0.4, detail: "Not organic, and this type of food often carries pesticide residues (estimate)." };
+  if (high) return { points: 35, confidence: 0.4, crop: high, risk: "high", detail: "Not organic, and this type of food often carries pesticide residues (estimate)." };
   const low = PESTICIDE_LOW.find((k) => matchesKeyword(w, k));
-  if (low) return { points: 75, confidence: 0.4, detail: "Not organic, but this type of food usually has low pesticide residues (estimate)." };
+  if (low) return { points: 75, confidence: 0.4, crop: low, risk: "low", detail: "Not organic, but this type of food usually has low pesticide residues (estimate)." };
   return { points: 55, confidence: 0.3, detail: "Not certified organic. Pesticide residues unknown (estimate)." };
 }
 
@@ -106,8 +114,8 @@ const CHEMICAL_FLAGS = [
 ];
 
 function rateChemicals(p) {
-  const text = p.ingredients_text_en || p.ingredients_text || "";
-  if (!text) return { points: 70, confidence: 0, detail: "No ingredient list. Assumed average." };
+  const text = ingredientTexts(p).join(" \n ");
+  if (!text) return { points: 70, confidence: 0, detail: "No ingredient list. Assumed average.", found: [], gmo: "none" };
   let pts = 100;
   const found = [];
   for (const [re, pen, label] of CHEMICAL_FLAGS) if (re.test(text)) { pts -= pen; found.push(label); }
@@ -140,8 +148,9 @@ function rateGmo(p, text) {
 
 function rateEnvironment(p) {
   const g = (p.environmental_score_grade || p.ecoscore_grade || "").toLowerCase();
-  if (GRADE_POINTS[g] != null) return { points: GRADE_POINTS[g], confidence: 1, detail: `Green-Score (Eco-Score) ${g.toUpperCase()}.` };
-  if (g === "a-plus") return { points: 100, confidence: 1, detail: "Green-Score A+." };
+  if (GRADE_POINTS[g] != null) return { points: GRADE_POINTS[g], confidence: 1, detail: `Green-Score ${g.toUpperCase()} · ${GREEN_WORDS[g]}.` };
+  if (g === "a-plus") return { points: 100, confidence: 1, detail: `Green-Score A+ · ${GREEN_WORDS["a-plus"]}.` };
+  if (g === "f") return { points: 5, confidence: 1, detail: `Green-Score F · ${GREEN_WORDS.f}.` };
   const palm = (p.ingredients_analysis_tags || []).includes("en:palm-oil");
   return { points: palm ? 35 : 55, confidence: 0, detail: palm ? "No environmental score; contains palm oil." : "No environmental score. Assumed average." };
 }
@@ -149,8 +158,8 @@ function rateEnvironment(p) {
 function personalWarnings(p, profile, additives) {
   const out = [];
   if (!profile) return out;
-  const allergenTags = new Set([...(p.allergens_tags || []), ...(p.traces_tags || [])].map((t) => t.replace(/^[a-z]{2}:/, "")));
-  const contains = new Set((p.allergens_tags || []).map((t) => t.replace(/^[a-z]{2}:/, "")));
+  const contains = new Set([...(p.allergens_tags || []).map((t) => t.replace(/^[a-z]{2}:/, "")), ...additives.map((a) => a.allergen).filter(Boolean)]);
+  const allergenTags = new Set([...contains, ...(p.traces_tags || []).map((t) => t.replace(/^[a-z]{2}:/, ""))]);
   for (const [key, label] of ALLERGENS) {
     if (!profile.allergens?.includes(key)) continue;
     if (contains.has(key)) out.push({ severity: "block", text: `Contains ${label}.` });
@@ -167,7 +176,7 @@ function personalWarnings(p, profile, additives) {
   }
   const n = p.nutriments || {};
   if (profile.diabetic && n.sugars_100g > 10) out.push({ severity: "warn", text: `High sugar for diabetics (${n.sugars_100g} g per 100 g).` });
-  const text = (p.ingredients_text_en || p.ingredients_text || "").toLowerCase();
+  const text = ingredientTexts(p).join(" \n ").toLowerCase();
   if (profile.pregnant) {
     if (/alcohol|álcool|wine|vinho|rum\b/.test(text) || n.alcohol_100g > 0) out.push({ severity: "block", text: "Contains alcohol (avoid in pregnancy)." });
     if (/caffeine|cafeína|guarana/.test(text)) out.push({ severity: "warn", text: "Contains caffeine (limit in pregnancy)." });
@@ -190,8 +199,11 @@ export function verdict(score) {
 
 export function scoreProduct(p, profile) {
   const seen = new Set();
-  const additives = (p.additives_tags || []).map(lookupAdditive)
-    .filter((a) => { const base = a.code.match(/^E\d+/)?.[0] || a.code; if (seen.has(base)) return false; seen.add(base); return true; })
+  // Additives the database found, plus any we find ourselves in the ingredient text (any language).
+  const fromText = detectAdditives(ingredientTexts(p));
+  const additives = [...(p.additives_tags || []).map(lookupAdditive),
+    ...fromText.map((d) => ({ ...lookupAdditive(d.code), foundAs: d.found, fromText: true }))]
+    .filter((a) => { if (seen.has(a.base)) return false; seen.add(a.base); return true; })
     .sort((a, b) => ["high", "moderate", "low"].indexOf(a.level) - ["high", "moderate", "low"].indexOf(b.level));
   const parts = {
     nutrition: rateNutrition(p),
@@ -234,35 +246,39 @@ export function scoreProduct(p, profile) {
 }
 
 // Plain-language "the good" and "watch out" lists shown at the top of a result.
+// Each item has a key so the app can open the matching explanation when it is tapped.
 function highlights(p, parts, additives) {
   const good = [], bad = [];
+  const add = (list, key, title, sub) => list.push({ key, title, sub });
   const g = (p.nutriscore_grade || "").toLowerCase();
-  if (g === "a" || g === "b") good.push(["Good nutrition", `Nutri-Score ${g.toUpperCase()}`]);
-  if (g === "d" || g === "e") bad.push(["Poor nutrition", `Nutri-Score ${g.toUpperCase()}`]);
+  if (g === "a" || g === "b") add(good, "nutrition", "Good nutrition", `Nutri-Score ${g.toUpperCase()} · ${NUTRI_WORDS[g]}`);
+  if (g === "d" || g === "e") add(bad, "nutrition", "Poor nutrition", `Nutri-Score ${g.toUpperCase()} · ${NUTRI_WORDS[g]}`);
   const nova = Number(p.nova_group);
-  if (nova === 1) good.push(["Unprocessed", "Close to how nature made it"]);
-  if (nova === 4) bad.push(["Ultra-processed", "Made with industrial ingredients"]);
-  if (isOrganic(p)) good.push(["Organic", "Synthetic pesticides restricted"]);
+  if (nova === 1) add(good, "processing", "Unprocessed", "NOVA 1 · close to how nature made it");
+  if (nova === 4) add(bad, "processing", "Ultra-processed", "NOVA 4 · made with industrial ingredients");
+  if (isOrganic(p)) add(good, "organic", "Organic", "Synthetic pesticides restricted");
   const gmo = parts.chemicals.gmo;
-  if (gmo === "free") good.push(["Non-GMO", isOrganic(p) ? "Organic excludes GMOs" : "Labelled GMO-free"]);
-  if (gmo === "contains") bad.push(["Contains GMO", "Declared on the label"]);
-  if (gmo === "possible") bad.push(["Possible GMO", "Common GMO crop, not labelled GMO-free"]);
-  const high = additives.filter((a) => a.level === "high").length;
-  const mod = additives.filter((a) => a.level === "moderate").length;
-  if (p.additives_tags && additives.length === 0) good.push(["No additives", "Nothing artificial added"]);
-  if (high) bad.push([`${high} high-concern additive${high > 1 ? "s" : ""}`, additives.filter((a) => a.level === "high").map((a) => a.name || a.code).join(", ")]);
-  else if (mod) bad.push([`${mod} additive${mod > 1 ? "s" : ""} to limit`, additives.filter((a) => a.level === "moderate").map((a) => a.name || a.code).join(", ")]);
-  if (parts.pesticides.points <= 35) bad.push(["Pesticide risk", "This food type often carries residues"]);
+  if (gmo === "free") add(good, "gmo", "Non-GMO", isOrganic(p) ? "Organic excludes GMOs" : "Labelled GMO-free");
+  if (gmo === "contains") add(bad, "gmo", "Contains GMO", "Declared on the label");
+  if (gmo === "possible") add(bad, "gmo", "Possible GMO", "Common GMO crop, not labelled GMO-free");
+  const high = additives.filter((a) => a.level === "high");
+  const mod = additives.filter((a) => a.level === "moderate");
+  const nm = (a) => a.name ? `${a.name} (${a.code})` : a.code;
+  if (ingredientTexts(p).length && additives.length === 0) add(good, "additives", "No additives", "Nothing artificial added");
+  if (high.length) add(bad, "additives", `${high.length} high-concern additive${high.length > 1 ? "s" : ""}`, high.map(nm).join(", "));
+  else if (mod.length) add(bad, "additives", `${mod.length} additive${mod.length > 1 ? "s" : ""} to limit`, mod.map(nm).join(", "));
+  if (parts.pesticides.points <= 35) add(bad, "pesticides", "Pesticide risk", "This food type often carries residues");
   const found = parts.chemicals.found || [];
-  if (found.includes("hydrogenated fat (trans fats)")) bad.push(["Hydrogenated fat", "Source of trans fats"]);
+  if (found.includes("hydrogenated fat (trans fats)")) add(bad, "chemicals", "Hydrogenated fat", "Source of trans fats");
   const n = p.nutriments || {};
-  if (Number(n.sugars_100g) > 22.5) bad.push(["High sugar", `${Math.round(n.sugars_100g)} g per 100 g`]);
-  if (Number(n.salt_100g) > 1.5) bad.push(["High salt", `${Number(n.salt_100g).toFixed(1)} g per 100 g`]);
-  if (Number(n["saturated-fat_100g"]) > 5) bad.push(["High saturated fat", `${Math.round(n["saturated-fat_100g"])} g per 100 g`]);
-  if (Number(n.fiber_100g) >= 6) good.push(["High fibre", `${Math.round(n.fiber_100g)} g per 100 g`]);
-  if (Number(n.proteins_100g) >= 10) good.push(["High protein", `${Math.round(n.proteins_100g)} g per 100 g`]);
+  if (Number(n.sugars_100g) > 22.5) add(bad, "sugars", "High sugar", `${Math.round(n.sugars_100g)} g per 100 g`);
+  if (Number(n.salt_100g) > 1.5) add(bad, "salt", "High salt", `${Number(n.salt_100g).toFixed(1)} g per 100 g`);
+  if (Number(n["saturated-fat_100g"]) > 5) add(bad, "saturated-fat", "High saturated fat", `${Math.round(n["saturated-fat_100g"])} g per 100 g`);
+  if (Number(n.fiber_100g) >= 6) add(good, "fiber", "High fibre", `${Math.round(n.fiber_100g)} g per 100 g`);
+  if (Number(n.proteins_100g) >= 10) add(good, "proteins", "High protein", `${Math.round(n.proteins_100g)} g per 100 g`);
   const eco = (p.environmental_score_grade || p.ecoscore_grade || "").toLowerCase();
-  if (eco === "a" || eco === "a-plus" || eco === "b") good.push(["Lower environmental impact", `Green-Score ${eco === "a-plus" ? "A+" : eco.toUpperCase()}`]);
+  if (eco === "a" || eco === "a-plus" || eco === "b") add(good, "environment", "Lower environmental impact", `Green-Score ${eco === "a-plus" ? "A+" : eco.toUpperCase()} · ${GREEN_WORDS[eco]}`);
+  if (eco === "e" || eco === "f") add(bad, "environment", "High environmental impact", `Green-Score ${eco.toUpperCase()} · ${GREEN_WORDS[eco]}`);
   return { good, bad };
 }
 

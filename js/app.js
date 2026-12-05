@@ -1,6 +1,10 @@
 import { scoreProduct, WEIGHTS, PART_LABELS, verdict, validBarcode } from "./scoring.js";
 import { contaminantNotes, TOXICANTS_AS_OF } from "./contaminants.js";
 import { ALLERGENS } from "./data.js";
+import { explain, explainAdditive } from "./explain.js";
+import { roleWord } from "./additives.js";
+import { labelEntries } from "./labels.js";
+import { ingredientsPlan, translate, langName } from "./ingredients.js";
 
 const API = "https://world.openfoodfacts.org";
 const FIELDS = [
@@ -8,9 +12,11 @@ const FIELDS = [
   "nutriscore_grade", "nova_group", "ecoscore_grade", "environmental_score_grade", "additives_tags", "labels_tags",
   "allergens_tags", "traces_tags", "ingredients_text", "ingredients_text_en", "ingredients_analysis_tags", "ingredients_tags",
   "ingredients_n", "categories_tags", "nutriments", "countries_tags", "origins_tags", "packaging_tags", "packaging",
+  "ingredients_text_pt", "ingredients_text_es", "ingredients_text_fr", "ingredients_text_it", "ingredients_text_de", "ingredients_text_nl",
+  "lang", "ingredients_lc", "ingredients", "nova_groups_markers", "serving_size", "serving_quantity", "environmental_score_data",
 ].join(",");
 const FETCH_TIMEOUT = 12000;
-const APP_VERSION = "0.4.1";
+const APP_VERSION = "0.5.0";
 // Open Food Facts asks apps to identify themselves. Browsers can't set User-Agent, so we send app_name/app_version.
 const APP_ID = `app_name=HonestBite&app_version=${APP_VERSION}`;
 
@@ -55,8 +61,28 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem("fc." + k); return v ? JSON.parse(v) : d; } catch { return d; } },
   set(k, v) { try { localStorage.setItem("fc." + k, JSON.stringify(v)); return true; } catch { return false; } },
 };
-const DEFAULT_PROFILE = { allergens: [], diet: "none", diabetic: false, pregnant: false, kids: false };
-const getProfile = () => ({ ...DEFAULT_PROFILE, ...store.get("profile", {}) });
+// Countries we can filter "Better choices" by (Open Food Facts country tags).
+const COUNTRIES = [["portugal", "Portugal"], ["spain", "Spain"], ["france", "France"], ["united-kingdom", "United Kingdom"], ["ireland", "Ireland"],
+  ["germany", "Germany"], ["italy", "Italy"], ["netherlands", "Netherlands"], ["belgium", "Belgium"], ["switzerland", "Switzerland"],
+  ["united-states", "United States"], ["canada", "Canada"], ["brazil", "Brazil"], ["world", "Anywhere"]];
+function guessCountry() {
+  const tz = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch { return ""; } })();
+  const TZ = { "Europe/Lisbon": "portugal", "Atlantic/Madeira": "portugal", "Atlantic/Azores": "portugal", "Europe/Madrid": "spain", "Europe/Paris": "france",
+    "Europe/London": "united-kingdom", "Europe/Dublin": "ireland", "Europe/Berlin": "germany", "Europe/Rome": "italy", "Europe/Amsterdam": "netherlands",
+    "Europe/Brussels": "belgium", "Europe/Zurich": "switzerland", "America/Sao_Paulo": "brazil", "America/Toronto": "canada", "America/Vancouver": "canada" };
+  if (TZ[tz]) return TZ[tz];
+  if (tz.startsWith("America/")) return "united-states";
+  const region = (navigator.language || "").split("-")[1]?.toUpperCase();
+  const R = { PT: "portugal", ES: "spain", FR: "france", GB: "united-kingdom", IE: "ireland", DE: "germany", IT: "italy", NL: "netherlands", BE: "belgium", CH: "switzerland", US: "united-states", CA: "canada", BR: "brazil" };
+  return R[region] || "world";
+}
+const DEFAULT_PROFILE = { allergens: [], diet: "none", diabetic: false, pregnant: false, kids: false, country: null };
+const getProfile = () => { const p = { ...DEFAULT_PROFILE, ...store.get("profile", {}) }; if (!p.country) p.country = guessCountry(); return p; };
+
+// "Compared with similar products" figures, loaded once and kept by the service worker for offline use.
+let profilesP = null;
+const loadProfiles = () => profilesP || (profilesP = fetch("data/category-profiles.json").then((r) => (r.ok ? r.json() : null)).catch(() => null));
+let PROFILES = null;
 
 // Products and search results live in IndexedDB (room for thousands, unlike localStorage's ~5 MB).
 // If IndexedDB is unavailable (some private modes), we fall back to localStorage.
@@ -219,29 +245,70 @@ async function searchProducts(q) {
   return (json.products || []).filter((x) => x.code && (x.product_name || x.product_name_en));
 }
 const ALT_TTL = 24 * 3600 * 1000;
+const catName = (c) => c.replace(/^[a-z]{2}:/, "").replace(/-/g, " ");
+// One category search, cached for a day, retried once if the network hiccups.
+async function searchCategory(cat, country) {
+  const key = `alt2.${cat}.${country}`;
+  const hit = await cacheGet(key);
+  if (hit && Date.now() - hit.ts < ALT_TTL) return hit.products;
+  const url = `${API}/api/v2/search?categories_tags=${encodeURIComponent(cat)}${country && country !== "world" ? `&countries_tags=${encodeURIComponent("en:" + country)}` : ""}&fields=${FIELDS}&page_size=50&sort_by=popularity_key`;
+  let json;
+  for (let attempt = 0; ; attempt++) {
+    await throttle("search");
+    try { json = await getJSON(url); break; } catch (e) {
+      if (e instanceof BusyError || attempt >= 1) throw e;
+      await sleep(1500);
+    }
+  }
+  const products = json.products || [];
+  cacheSet(key, { ts: Date.now(), products });
+  return products;
+}
+// Better choices: same kind of product first (most specific category), sold where you live first.
+// Widen step by step, and say so when the suggestions are a broader kind of product.
 async function fetchAlternatives(p, current) {
   const cats = (p.categories_tags || []).filter((c) => c.startsWith("en:"));
-  if (!cats.length) return [];
-  // One search per product (Open Food Facts allows 10 a minute). The second most specific category is
-  // narrow enough to be a real alternative and wide enough to have results. Results are kept for a day.
-  const cat = cats.length > 1 ? cats[cats.length - 2] : cats[0];
-  const key = "alt." + cat;
-  let products = null;
-  const hit = await cacheGet(key);
-  if (hit && Date.now() - hit.ts < ALT_TTL) products = hit.products;
-  else {
-    await throttle("search");
-    const json = await getJSON(`${API}/api/v2/search?categories_tags=${encodeURIComponent(cat)}&fields=${FIELDS}&page_size=50&sort_by=popularity_key`);
-    products = json.products || [];
-    cacheSet(key, { ts: Date.now(), products });
-  }
+  if (!cats.length) return { alts: [], note: "noCategory" };
   const profile = getProfile();
-  return products
+  const country = profile.country || "world";
+  const better = (products) => products
     .filter((x) => x.code && x.code !== p.code && (x.product_name || x.product_name_en))
     .map((x) => ({ p: x, r: scoreProduct(x, profile) }))
-    .filter((x) => !x.r.blocked && x.r.sure && x.r.score >= current + 8)
-    .sort((a, b) => b.r.score - a.r.score)
-    .slice(0, 4);
+    .filter((x) => !x.r.blocked && x.r.sure && x.r.score >= current + 10)
+    .sort((a, b) => b.r.score - a.r.score);
+  const specific = cats[cats.length - 1];
+  const steps = [[specific, country]];
+  if (country !== "world") steps.push([specific, "world"]);
+  if (cats.length > 1) steps.push([cats[cats.length - 2], country]);
+  const seen = new Set();
+  let out = [], used = null;
+  for (const [cat, c] of steps) {
+    const found = better(await searchCategory(cat, c)).filter((x) => !seen.has(x.p.code));
+    found.forEach((x) => seen.add(x.p.code));
+    if (found.length) { out = found.slice(0, 4); used = { cat, country: c }; break; }
+  }
+  return { alts: out, used, specific };
+}
+function countryName(c) { return (COUNTRIES.find(([k]) => k === c) || [c, c])[1]; }
+async function loadAlternatives(p, r, token) {
+  const box = $("#alts"); if (!box) return;
+  const head = `<h2>Better choices</h2>`;
+  try {
+    const { alts, used, specific } = await fetchAlternatives(p, r.score);
+    if (stale(token)) return;
+    let note = "";
+    if (used && used.cat !== specific) note = `No better ${catName(specific)} found. Other ${catName(used.cat)}:`;
+    else if (used && used.country === "world" && getProfile().country !== "world") note = `None found in ${countryName(getProfile().country)}. These are sold elsewhere:`;
+    box.innerHTML = head + (alts.length
+      ? (note ? `<p class="small muted" style="margin:-4px 0 6px">${esc(note)}</p>` : "") + alts.map(({ p: a, r: ar }) =>
+        `<a class="list-item" href="#/p/${esc(a.code)}">${thumb(a.image_front_small_url)}
+          <div class="grow"><div class="name">${esc(productName(a))}</div><div class="sub">${esc(firstBrand(a))}</div></div>${badge(ar.score)}</a>`).join("")
+      : `<p class="small muted" style="margin:0">${r.score >= 75 ? "This is already one of the best in its category." : specific ? `No clearly better ${esc(catName(specific))} found in the database yet.` : "This product has no category in the database, so we can't compare it."}</p>`);
+  } catch (e) {
+    if (stale(token)) return;
+    box.innerHTML = head + `<p class="small muted" style="margin:0 0 10px">${e instanceof BusyError ? "The food database is busy right now." : "Couldn't load suggestions right now."}</p><button class="btn secondary sm" id="altRetry">Try again</button>`;
+    $("#altRetry").onclick = () => { box.innerHTML = head + `<p class="small muted" style="margin:0">Loading…</p>`; loadAlternatives(p, r, token); };
+  }
 }
 async function loadProduct(code) {
   try {
@@ -441,14 +508,25 @@ async function renderProduct(code) {
   const warns = r.warnings.filter((w) => w.severity === "warn");
   const myAllergens = new Set(profile.allergens);
   const tagName = (t) => t.replace(/^[a-z]{2}:/, "");
-  const allergens = (p.allergens_tags || []).map(tagName);
+  // Allergens from the database, plus allergens we know an additive carries (lysozyme E1105 is made from egg).
+  const allergenFrom = new Map((p.allergens_tags || []).map((t) => [tagName(t), null]));
+  for (const a of r.additives) if (a.allergen && !allergenFrom.get(a.allergen)) allergenFrom.set(a.allergen, `${(a.name || a.code).toLowerCase()} (${a.code})`);
+  const allergens = [...allergenFrom.keys()];
   const traces = (p.traces_tags || []).map(tagName).filter((t) => !allergens.includes(t));
-  const labels = (p.labels_tags || []).filter((t) => t.startsWith("en:")).slice(0, 14).map((t) => t.slice(3).replace(/-/g, " "));
-  const ingredients = p.ingredients_text_en || p.ingredients_text || "";
+  const labels = labelEntries(p);
   const gmo = r.parts.chemicals.gmo;
   const C = 2 * Math.PI * 52;
   const notes = contaminantNotes(p, profile);
+  const ctx = { country: profile.country, profiles: PROFILES };
+  const panels = new Map(); // id -> function that builds the explanation when first opened
+  let pid = 0;
+  const panel = (build) => { const id = "x" + ++pid; panels.set(id, build); return id; };
   setHeader(productName(p), { back: true });
+
+  const hlItem = (h, good) => {
+    const id = panel(() => explain(h.key, p, r, ctx));
+    return `<details class="hl-item x" data-x="${id}"><summary><span class="ic">${ic(good ? "check" : "alert")}</span><span class="grow"><b>${esc(h.title)}</b><span class="small muted">${esc(h.sub)}</span></span>${ic("down")}</summary><div class="ex" data-body></div></details>`;
+  };
 
   view.innerHTML = `
     ${fromCache ? `<div class="banner info">${ic("wifiOff")}<div>Offline. Showing the copy saved on your phone.</div></div>` : ""}
@@ -482,8 +560,9 @@ async function renderProduct(code) {
     </section>
 
     ${r.highlights.good.length || r.highlights.bad.length ? `<div class="card hl-grid">
-      ${r.highlights.bad.length ? `<div class="hl bad"><h3>Watch out</h3>${r.highlights.bad.map(([t, s]) => `<div class="hl-item"><span class="ic">${ic("alert")}</span><div class="grow"><b>${esc(t)}</b><span class="small muted">${esc(s)}</span></div></div>`).join("")}</div>` : ""}
-      ${r.highlights.good.length ? `<div class="hl good"><h3>The good</h3>${r.highlights.good.map(([t, s]) => `<div class="hl-item"><span class="ic">${ic("check")}</span><div class="grow"><b>${esc(t)}</b><span class="small muted">${esc(s)}</span></div></div>`).join("")}</div>` : ""}
+      <p class="small muted tap-hint">Tap any line to see why.</p>
+      ${r.highlights.bad.length ? `<div class="hl bad"><h3>Watch out</h3>${r.highlights.bad.map((h) => hlItem(h, false)).join("")}</div>` : ""}
+      ${r.highlights.good.length ? `<div class="hl good"><h3>The good</h3>${r.highlights.good.map((h) => hlItem(h, true)).join("")}</div>` : ""}
     </div>` : ""}
 
     ${notes.length ? `<div class="card"><h2>Good to know</h2>
@@ -492,39 +571,61 @@ async function renderProduct(code) {
         <div class="small muted note-body"><div><b>Evidence:</b> ${esc(n.grade)}${n.gradeLabel ? ` (${esc(n.gradeLabel.toLowerCase())})` : ""}</div>
         <div><b>Why it shows:</b> this product lists ${esc(n.because)}.</div>
         ${n.eu ? `<div><b>EU:</b> ${esc(n.eu)}${n.us ? ` · <b>USA:</b> ${esc(n.us)}` : ""}</div>` : ""}
-        ${n.refs.length ? `<div class="refs"><b>Sources</b><ol>${n.refs.map((r) => `<li value="${r.n}">${linkify(r.text)}</li>`).join("")}</ol></div>` : ""}</div></details>`).join("")}
+        ${n.refs.length ? `<div class="refs"><b>Sources</b><ol>${n.refs.map((x) => `<li value="${x.n}">${linkify(x.text)}</li>`).join("")}</ol></div>` : ""}</div></details>`).join("")}
       <p class="small muted" style="margin:10px 0 0">Evidence grades: A established, B probable, C contested, D limited, E reassuring. From our toxicants study (${esc(TOXICANTS_AS_OF || "2026")}).</p>
     </div>` : ""}
 
     <div class="card"><h2>Why this score</h2>
+      <p class="small muted tap-hint">Tap a part to see what's behind it.</p>
       ${Object.keys(WEIGHTS).map((k) => {
         const part = r.parts[k]; const t = verdict(part.points).tone;
-        return `<div class="part tone-${t}"><div class="part-top"><span>${PART_LABELS[k]}${part.confidence < 1 ? `<span class="est">${part.confidence === 0 ? "NO DATA" : "ESTIMATE"}</span>` : ""}</span><span><span class="wt">${WEIGHTS[k]}% · </span><span class="pts">${Math.round(part.points)}</span></span></div>
+        const id = panel(() => explain(k, p, r, ctx));
+        return `<details class="part x tone-${t}" data-x="${id}"><summary><div class="grow"><div class="part-top"><span>${PART_LABELS[k]}${part.confidence < 1 ? `<span class="est">${part.confidence === 0 ? "NO DATA" : "ESTIMATE"}</span>` : ""}</span><span><span class="wt">${WEIGHTS[k]}% · </span><span class="pts">${Math.round(part.points)}</span></span></div>
           <div class="bar"><i data-w="${Math.max(3, part.points)}"></i></div>
-          <div class="small muted">${esc(part.detail)}</div></div>`;
+          <div class="small muted">${esc(part.detail)}</div></div>${ic("down")}</summary><div class="ex" data-body></div></details>`;
       }).join("")}
     </div>
 
     <div class="card"><h2>Additives${r.additives.length ? ` (${r.additives.length})` : ""}</h2>
-      ${r.additives.length ? `<div class="legend"><span><i style="background:var(--bad)"></i>High concern</span><span><i style="background:var(--poor)"></i>Limit</span><span><i style="background:var(--grey)"></i>Low concern</span></div>` + r.additives.map((a) => `<div class="add lvl-${a.level}"><span class="dot"></span><div class="grow">
-        <div class="row" style="justify-content:space-between;align-items:flex-start"><b>${esc(a.name || a.code)}</b><span class="lvl-tag">${a.level === "high" ? "High concern" : a.level === "moderate" ? "Limit" : "Low"}</span></div>
-        <div class="small muted">${a.name ? esc(a.code) + " · " : ""}${esc(a.why)}</div></div></div>`).join("")
-      : `<p class="muted" style="margin:0">${p.additives_tags ? "No additives. Nothing artificial added." : "No ingredient information available."}</p>`}
+      ${r.additives.length ? `<div class="legend"><span><i style="background:var(--bad)"></i>High concern</span><span><i style="background:var(--poor)"></i>Limit</span><span><i style="background:var(--grey)"></i>Low concern</span></div>` + r.additives.map((a) => {
+        const id = panel(() => explainAdditive(a));
+        const role = roleWord(a);
+        return `<details class="add x lvl-${a.level}" data-x="${id}"><summary><span class="dot"></span><div class="grow">
+        <div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px"><b>${esc(a.code)} · ${esc(a.name || "Additive")}</b><span class="lvl-tag">${a.level === "high" ? "High concern" : a.level === "moderate" ? "Limit" : "Low"}</span></div>
+        <div class="small muted">${esc([role, a.allergen ? `contains ${a.allergen === "eggs" ? "egg protein" : a.allergen.replace(/-/g, " ")}` : ""].filter(Boolean).join(" · ") || a.why)}</div></div>${ic("down")}</summary><div class="ex" data-body></div></details>`;
+      }).join("")
+      : `<p class="muted" style="margin:0">${esc(r.parts.additives.guess ? "Probably none: a single-ingredient food with no ingredient list in the database (not sure)." : r.parts.additives.confidence === 0 ? "No ingredient information available." : "No additives. Nothing artificial added.")}</p>`}
     </div>
 
     <div class="card"><h2>Allergens</h2>
-      ${allergens.length ? `<div class="chips">${allergens.map((a) => `<span class="chip ${myAllergens.has(a) ? "hit" : ""}">${esc(a.replace(/-/g, " "))}</span>`).join("")}</div>` : `<p class="muted" style="margin:0">None listed.</p>`}
+      ${allergens.length ? `<div class="chips">${allergens.map((a) => `<span class="chip ${myAllergens.has(a) ? "hit" : ""}">${esc(a.replace(/-/g, " "))}${allergenFrom.get(a) ? `<span class="from"> · from ${esc(allergenFrom.get(a))}</span>` : ""}</span>`).join("")}</div>` : `<p class="muted" style="margin:0">None listed.</p>`}
       ${traces.length ? `<p class="small muted" style="margin:12px 0 0">May contain traces of ${esc(traces.map((t) => t.replace(/-/g, " ")).join(", "))}.</p>` : ""}
       <p class="small muted" style="margin:10px 0 0">If you have an allergy, always check the package too.</p>
     </div>
 
-    ${labels.length ? `<div class="card"><h2>Labels and certifications</h2><div class="chips">${labels.map((l) => `<span class="chip">${esc(l)}</span>`).join("")}</div></div>` : ""}
-    ${ingredients ? `<div class="card"><details><summary>Ingredients ${ic("down")}</summary><div class="ingredients">${esc(ingredients)}</div></details></div>` : ""}
+    ${labels.length ? `<div class="card"><h2>Labels and certifications</h2>
+      ${labels.map((e) => {
+        const short = e.codes.length ? e.codes.map((c) => `${c.code} · organic control body, ${c.country}`).join("; ") : e.info.what ? e.info.what.split(". ")[0].replace(/\.$/, "") : "Label shown on the pack";
+        return `<details class="lab-item x"><summary><span class="ic">${ic(e.info.kind === "organic" ? "leaf" : e.info.kind === "packaging" ? "box" : "shield")}</span><span class="grow"><b>${esc(e.info.name)}</b><span class="small muted">${esc(short)}</span></span>${ic("down")}</summary>
+        <div class="ex">${labelBody(e, p)}</div></details>`;
+      }).join("")}</div>` : ""}
+
+    <div class="card" id="ingCard" hidden><details id="ingDetails"><summary>Ingredients ${ic("down")}</summary><div id="ingBody"></div></details></div>
 
     <div class="card" id="alts"><h2>Better choices</h2>
       ${navigator.onLine ? `<div class="list-item"><div class="sk" style="width:52px;height:52px;border-radius:12px"></div><div class="grow"><div class="sk" style="height:14px;width:60%"></div><div class="sk" style="height:12px;width:30%;margin-top:6px"></div></div></div>` : `<p class="small muted" style="margin:0">Available when you're online.</p>`}
     </div>
-    <p class="footer-note">Barcode ${esc(code)} · Data from <a href="${API}/product/${encodeURIComponent(code)}" target="_blank" rel="noopener">Open Food Facts</a>, an open database anyone can improve. We inform, you decide.</p>`;
+    <p class="footer-note">Barcode ${esc(code)} · Contains data from <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a>, available under the Open Database License. <a href="${API}/product/${encodeURIComponent(code)}" target="_blank" rel="noopener">See this product there</a>. We inform, you decide.</p>`;
+
+  // Explanations are built the first time a line is opened (several can stay open at once).
+  view.querySelectorAll("details.x[data-x]").forEach((d) => d.addEventListener("toggle", () => {
+    const body = d.querySelector("[data-body]");
+    if (!d.open || !body || body.dataset.done) return;
+    ctx.profiles = PROFILES;
+    try { body.innerHTML = explainHTML(panels.get(d.dataset.x)()); } catch (e) { body.innerHTML = `<p class="small muted">Couldn't build this explanation.</p>`; console.error(e); }
+    body.dataset.done = "1";
+  }));
+  renderIngredients(p, token);
 
   // animate score ring, number and bars
   requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -549,15 +650,60 @@ async function renderProduct(code) {
     } catch {}
   };
 
-  if (navigator.onLine) {
-    fetchAlternatives(p, r.score).then((alts) => {
-      if (stale(token)) return;
-      const box = $("#alts"); if (!box) return;
-      box.innerHTML = `<h2>Better choices</h2>` + (alts.length ? alts.map(({ p: a, r: ar }) =>
-        `<a class="list-item" href="#/p/${esc(a.code)}">${thumb(a.image_front_small_url)}
-          <div class="grow"><div class="name">${esc(productName(a))}</div><div class="sub">${esc(firstBrand(a))}</div></div>${badge(ar.score)}</a>`).join("")
-        : `<p class="small muted" style="margin:0">${r.score >= 75 ? "This is already one of the best in its category." : "We couldn't find a clearly better product in this category yet."}</p>`);
-    }).catch(() => { if (stale(token)) return; const box = $("#alts"); if (box) box.innerHTML = `<h2>Better choices</h2><p class="small muted" style="margin:0">Couldn't load suggestions right now.</p>`; });
+  if (navigator.onLine) loadAlternatives(p, r, token);
+}
+
+// ---------- explanation panels ----------
+function explainHTML(ex) {
+  const row = (x) => (x.b || x.t ? `<p>${x.b ? `<b>${esc(x.b.trim())}</b>${x.t ? " " : ""}` : ""}${esc(x.t || "")}</p>` : "");
+  return `${(ex.rows || []).map(row).join("")}
+    ${ex.list && ex.list.length ? `<div class="ex-list">${ex.list.map(row).join("")}</div>` : ""}
+    ${ex.sources && ex.sources.length ? `<div class="refs"><b>Sources</b><ul>${ex.sources.map((s) => `<li>${safeUrl(s.u) ? `<a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t)}</a>` : esc(s.t)}</li>`).join("")}</ul></div>` : ""}`;
+}
+function labelBody(e, p) {
+  const i = e.info;
+  const parts = [];
+  // The first sentence already shows under the name; only repeat the rest.
+  const rest = i.what && !e.codes.length ? i.what.split(". ").slice(1).join(". ") : i.what;
+  if (rest) parts.push(`<p>${esc(rest)}</p>`);
+  if (i.yes) parts.push(`<p><b>What it promises</b> ${esc(i.yes)}</p>`);
+  if (i.no) parts.push(`<p><b>What it doesn't mean</b> ${esc(i.no)}</p>`);
+  for (const c of e.codes) {
+    parts.push(`<p><b>${esc(c.code)}</b> EU organic control code: the product was checked by approved control body ${esc(c.code.split("-").pop())}, for ${esc(c.country)}.${c.bodies.length > 1 ? " The official list names more than one body with this code:" : ""}</p>`);
+    for (const b of c.bodies) parts.push(`<p>${b.url ? `<a class="btn secondary sm" href="${esc(b.url.replace(/^http:/, "https:"))}" target="_blank" rel="noopener">${ic("shield")}Certifier: ${esc(b.name)}</a>` : esc(b.name)}</p>`);
+  }
+  if (safeUrl(i.url)) parts.push(`<p><a class="btn secondary sm" href="${esc(i.url)}" target="_blank" rel="noopener">${ic("info")}Official website</a></p>`);
+  else if (i.unknown || !i.url) parts.push(`<p><a class="btn ghost sm" href="${API}/label/${encodeURIComponent(e.tag || (i.tags && i.tags[0]) || "")}" target="_blank" rel="noopener">${ic("info")}About this label on Open Food Facts</a></p>`);
+  if (i.unknown) parts.unshift(`<p class="muted">We haven't written an explanation for this label yet.</p>`);
+  if (e.codes.length) parts.push(`<p class="small muted">Codes and certifiers from the EU list of control bodies, as published in the Open Food Facts labels list. <a href="https://eur-lex.europa.eu/eli/reg_impl/2021/2325/oj" target="_blank" rel="noopener">EU list for imports</a>.</p>`);
+  return parts.join("");
+}
+
+// ---------- ingredients in the app's language ----------
+async function renderIngredients(p, token) {
+  const card = $("#ingCard"), body = $("#ingBody");
+  const plan = ingredientsPlan(p);
+  if (!card || !plan) return;
+  card.hidden = false;
+  const origName = langName(plan.origLang || "");
+  const showOriginal = (note) => `<div class="ingredients">${esc(plan.original)}</div>${note ? `<p class="small muted ing-note">${note}</p>` : ""}`;
+  const withToggle = (text, note) => `<div class="ingredients" id="ingText">${esc(text)}</div><p class="small muted ing-note">${note}${plan.original ? ` <button class="link" id="ingToggle">Show original</button>` : ""}</p>`;
+  const wire = (text) => {
+    const t = $("#ingToggle"); if (!t) return;
+    let orig = false;
+    t.onclick = () => { orig = !orig; $("#ingText").textContent = orig ? plan.original : text; t.textContent = orig ? "Show in English" : "Show original"; };
+  };
+  if (plan.kind === "label") { body.innerHTML = `<div class="ingredients">${esc(plan.text)}</div>`; return; }
+  if (plan.kind === "names") { body.innerHTML = withToggle(plan.text, `Written from the database's ingredient names. The pack is in ${esc(origName)}.`); wire(plan.text); return; }
+  body.innerHTML = `<div class="ingredients muted">Translating from ${esc(origName)}…</div>`;
+  try {
+    const text = await translate(plan.original, plan.origLang, "en", { cacheGet, cacheSet });
+    if (stale(token)) return;
+    body.innerHTML = withToggle(text, `Translated automatically from ${esc(origName)}. Check the pack if you have an allergy.`);
+    wire(text);
+  } catch {
+    if (stale(token)) return;
+    body.innerHTML = showOriginal(`Shown in ${esc(origName)}, as on the pack. We couldn't translate it right now.`);
   }
 }
 
@@ -677,6 +823,10 @@ function renderProfile() {
     <div class="card"><h2>Allergies and intolerances</h2>
       <div class="allergen-grid">${ALLERGENS.map(([k, l]) => `<label><input type="checkbox" data-al="${k}" ${pr.allergens.includes(k) ? "checked" : ""}><span class="tick">${ic("check")}</span>${l}</label>`).join("")}</div>
     </div>
+    <div class="card"><h2>Where you shop</h2>
+      <p class="small muted" style="margin-top:-4px">Better choices show products sold in this country first.</p>
+      <div class="field select"><select id="country" aria-label="Country">${COUNTRIES.map(([k, l]) => `<option value="${k}" ${pr.country === k ? "selected" : ""}>${l}</option>`).join("")}</select>${ic("down")}</div>
+    </div>
     <div class="card"><h2>Health and family</h2>
       ${sw("diabetic", "Watching sugar", "Diabetes or low-sugar diet", pr.diabetic)}
       ${sw("pregnant", "Pregnant", "Warns about alcohol, caffeine and raw milk", pr.pregnant)}
@@ -687,6 +837,7 @@ function renderProfile() {
       diet: $("#diet .on")?.dataset.k || "none",
       allergens: [...view.querySelectorAll("[data-al]:checked")].map((i) => i.dataset.al),
       diabetic: $("#diabetic").checked, pregnant: $("#pregnant").checked, kids: $("#kids").checked,
+      country: $("#country").value,
     });
     toast("Saved", 1000);
   };
@@ -694,7 +845,7 @@ function renderProfile() {
     view.querySelectorAll("#diet button").forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-checked", x === b); });
     save();
   }));
-  view.querySelectorAll("input").forEach((i) => (i.onchange = save));
+  view.querySelectorAll("input, select").forEach((i) => (i.onchange = save));
 }
 
 function renderAbout() {
@@ -717,7 +868,10 @@ function renderAbout() {
       <p class="small" style="margin-top:0">If Honest Bite helps you and your family, a small donation keeps it running for everyone.</p>
       <button class="btn block" id="donate">${ic("heart")}Donate</button>
     </div>
-    <div class="card"><h2>Data</h2><p class="small muted" style="margin:0">Product information comes from <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a>, a free database built by people around the world (Open Database License).</p></div>
+    <div class="card"><h2>Data and sources</h2>
+      <p class="small muted" style="margin-top:0">Contains data from <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a>, available under the <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">Open Database License</a>. That includes product information, additive names and EU safety evaluations, label and certifier lists, and the "compared with similar products" figures (European pack labels, export of 4 December 2026).</p>
+      <p class="small muted">Daily reference values: EU Regulation 1169/2011. Health and contaminant notes: our own evidence study, with every source listed under each note. Missing ingredient translations: MyMemory machine translation, which receives only the ingredient text.</p>
+      <p class="small muted" style="margin-bottom:0">Every explanation in the app lists its sources. If something looks wrong, tell us.</p></div>
     <button class="btn ghost block" id="replayIntro">Show the welcome tour again</button>
     <p class="footer-note">Version ${APP_VERSION} · test release</p>`;
   $("#donate").onclick = () => toast("Donations open soon. Thank you!");
@@ -802,6 +956,7 @@ window.addEventListener("pagehide", stopScanner);
 
 updateNet();
 migrateCache();
+loadProfiles().then((x) => { PROFILES = x; });
 route();
 if (!store.get("introSeen", false)) showIntro();
 flushQueue();

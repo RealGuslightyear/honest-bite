@@ -13,14 +13,21 @@ Locally: `python3 -m http.server 8000` in this folder, then open http://localhos
 - `js/scoring.js`: the scoring engine (pure functions, reused later by the native app)
 - `js/contaminants.js` + `js/toxicants-data.js`: "Good to know" notes generated from research/toxicants.json (info only, no score effect)
 - `js/data.js`: additive risk list, pesticide food types, organic labels, allergens
+- `js/additives.js` + `js/additives-data.js`: additive names (7 languages), functions, EU safety evaluations; finds additives in ingredient text by E-number or name
+- `js/labels.js` + `js/labels-data.js`: labels and certifications, EU organic control codes with their certifiers
+- `js/explain.js` + `js/knowledge.js`: the tap-to-open explanations behind every score part and highlight, each with sources
+- `js/ingredients.js`: ingredient list in the app language (database text, ingredient names, or labelled machine translation)
+- `data/category-profiles.json`: "compared with similar products" figures (Open Food Facts export, 4 Dec 2026, European labels)
+- `tools/`: scripts that rebuild the generated data files (`build-data.mjs`, `build-profiles.mjs`, `build-toxicants.mjs`)
 - `js/app.js`: screens, camera scanner (native BarcodeDetector, ZXing fallback for iPhone), offline cache and queue
 - `sw.js`: offline app shell
 - `vendor/zxing.min.js`: barcode reader library (@zxing/library 0.21.3, Apache-2.0)
 
-## Open Food Facts usage (v0.4)
+## Open Food Facts usage (v0.5)
 - Product reads use API v3 and send `app_name=HonestBite&app_version=...` (browsers can't set User-Agent).
-- Requests are paced under OFF limits (14 product reads and 9 searches per minute). "Better choices" makes at most one search per product and caches it for 24 h.
+- Requests are paced under OFF limits (14 product reads and 9 searches per minute). "Better choices" makes at most 3 searches per product (same type in your country, same type anywhere, broader type) and caches each for 24 h.
+- Data from Open Food Facts is under the Open Database License; the app says so on every product and on About.
 - Products are cached in IndexedDB (up to 2,000), with localStorage as fallback.
 
 ## Tests
-From the folder containing `app/` and `tests/`: `node tests/unit.mjs` (pass/fail) and `node tests/e2e.cjs` (Playwright, mocked data).
+From the repository root: `node tests/unit.mjs` (pass/fail) and `node tests/e2e.cjs` (Playwright, mocked data).

@@ -7,7 +7,7 @@ const slug = (t) => String(t).replace(/^[a-z]{2}:/, "").toLowerCase();
 const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 // Tag match on whole hyphen-separated words, allowing plurals: "dark-chocolate" matches "en:dark-chocolates".
-function tagMatches(tags, key) {
+export function tagMatches(tags, key) {
   const k = escRe(key.toLowerCase());
   const plural = key.endsWith("y") ? `|${escRe(key.slice(0, -1))}ies` : "";
   const re = new RegExp(`(^|-)(${k}(s|es)?${plural})(-|$)`);
@@ -19,6 +19,8 @@ function textMatches(text, key) {
 }
 const ORIGIN = { US: "united-states", CA: "canada", AU: "australia" };
 const EXEMPT_LABEL = { organic: null };
+// These are covered by the score panels (GMO, organic, pesticides), not repeated as notes.
+const SHOWN_ELSEWHERE = new Set(["gmo", "organic", "pesticide_residues_general"]);
 
 // Which records are most relevant for a profile (pregnancy, children).
 const FOR_PREGNANT = new Set(["methylmercury", "lead", "arsenic"]);
@@ -32,6 +34,7 @@ export function contaminantNotes(p, profile = {}) {
   const labels = p.labels_tags || [];
   const notes = [];
   for (const r of TOXICANTS.records) {
+    if (!r.message || SHOWN_ELSEWHERE.has(r.id)) continue;
     const t = r.triggers || {};
     // Exemptions such as organic, "raised without antibiotics", "no added hormones".
     const exempt = (t.labels_exempt || []).some((l) => (l in EXEMPT_LABEL ? isOrganic(p) : tagMatches(labels, l)));

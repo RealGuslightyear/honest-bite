@@ -12,11 +12,11 @@ const fails = [];
 const check = (cond, msg) => { if (!cond) fails.push(msg); };
 async function run(device, scheme, tag) {
   const b = await chromium.launch();
-  const ctx = await b.newContext({ ...devices[device], colorScheme: scheme, serviceWorkers: 'block' });
+  const ctx = await b.newContext({ ...devices[device], colorScheme: scheme, serviceWorkers: 'block', timezoneId: 'Europe/Lisbon' });
   const page = await ctx.newPage();
   if (!process.env.THROTTLE) await page.addInitScript(() => { window.__HB_NO_THROTTLE = true; });
   const errors = []; page.on('pageerror', e => errors.push(e.message));
-  let OFF = false, slow = 0, busy = false; const seen = [];
+  let OFF = false, slow = 0, busy = false, searchFail = false; const seen = []; const translations = [];
   await page.route('https://fonts.googleapis.com/**', r => { fails.push('google fonts requested'); r.abort(); });
   await page.route('https://world.openfoodfacts.org/**', async (route) => {
     if (OFF) return route.abort('internetdisconnected');
@@ -26,10 +26,16 @@ async function run(device, scheme, tag) {
     const u = new URL(route.request().url());
     const m = u.pathname.match(/api\/v3\/product\/(\d+)$/);
     if (m) { const p = fx[m[1]]; return route.fulfill({ status: p ? 200 : 404, contentType: 'application/json', body: JSON.stringify(p ? { status: 'success', product: p } : { status: 'failure', result: { id: 'product_not_found' } }) }); }
+    if (u.pathname.includes('/search') && searchFail) return route.abort('failed');
     if (u.pathname.includes('/search')) return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ products: Object.values(fx) }) });
     route.fulfill({ status: 404, body: '' });
   });
   await page.route('**/images.openfoodfacts.org/**', r => r.fulfill({ status: 404 }));
+  // Machine translation of ingredient lists (MyMemory). Fake answer, and record what was sent.
+  await page.route('https://api.mymemory.translated.net/**', (route) => {
+    const u = new URL(route.request().url()); translations.push(u.searchParams.get('langpair'));
+    route.fulfill({ contentType: 'application/json', body: JSON.stringify({ responseStatus: 200, responseData: { translatedText: 'Sweetened condensed milk, glucose syrup, sugar, water, acidity regulator: sodium citrate, salt, gelling agent: fruit pectin.' } }) });
+  });
   const shot = (n, full = true) => page.screenshot({ path: `${SHOTS}/${tag}-${n}.png`, fullPage: full });
   const go = async (h) => { await page.evaluate((h) => location.hash = h, h); await page.waitForTimeout(250); };
   await page.goto('http://localhost:8765/'); await page.waitForSelector('.intro'); await shot('01-intro', false);
@@ -89,11 +95,63 @@ async function run(device, scheme, tag) {
   check(await page.$$eval('.note-item .refs li', (l) => l.length) > 0, `${tag}: sources listed`);
   // app identification + API v3
   check(seen.some((u) => u.includes('/api/v3/product/') && u.includes('app_name=HonestBite')), `${tag}: v3 + app_name sent`);
-  // alternatives: at most one search per product, cached
+  // alternatives: at most 3 searches the first time (same type here, same type anywhere, broader type), none when cached
   const before = seen.filter((u) => u.includes('/api/v2/search')).length;
-  await go('#/p/3274080005003'); await page.waitForTimeout(500); await go('#/p/3274080005003'); await page.waitForTimeout(500);
+  await go('#/p/3274080005003'); await page.waitForTimeout(700);
+  const mid = seen.filter((u) => u.includes('/api/v2/search')).length;
+  await go('#/p/3274080005003'); await page.waitForTimeout(500);
   const after = seen.filter((u) => u.includes('/api/v2/search')).length;
-  check(after - before <= 1, `${tag}: alternatives searches ${after - before}`);
+  check(mid - before <= 3 && after === mid, `${tag}: alternatives searches ${mid - before} then ${after - mid}`);
+  check(seen.some((u) => u.includes('/api/v2/search') && u.includes('countries_tags=en%3Aportugal')), `${tag}: better choices ask for products sold in Portugal first`);
+
+  // ---------- 0.5: Augusto's feedback ----------
+  // Doce de leite: additives found in Portuguese text, ingredients translated, Green Dot explained
+  await go('#/p/5601000000011'); await page.waitForSelector('.verdict'); await page.waitForTimeout(900);
+  const adds = await page.textContent('#view');
+  check(adds.includes('E331 · Sodium citrates') && adds.includes('E440 · Pectins'), `${tag}: doce de leite additives found in Portuguese`);
+  check(!adds.includes('No additives. Nothing artificial added.'), `${tag}: no false "No additives"`);
+  await page.click('#ingDetails summary'); await page.waitForSelector('#ingText');
+  check((await page.textContent('#ingBody')).includes('Sweetened condensed milk') && (await page.textContent('#ingBody')).includes('Translated automatically from Portuguese'), `${tag}: ingredients translated and labelled`);
+  check(translations.includes('pt|en'), `${tag}: translation asked pt -> en (${translations.join(',')})`);
+  await page.click('#ingToggle'); check((await page.textContent('#ingText')).includes('Leite condensado'), `${tag}: show original works`);
+  await page.click('.lab-item summary'); await page.waitForTimeout(200);
+  check((await page.textContent('.lab-item .ex')).includes('does NOT mean'), `${tag}: Green Dot explained`);
+  check(await page.$('.lab-item .ex a[href^="https://www.pro-e.org"]'), `${tag}: Green Dot official link`);
+  // tap a Watch out line and a score part: explanation with sources opens; two stay open together
+  await page.click('.hl.bad details.hl-item >> nth=0 >> summary'); await page.waitForTimeout(200);
+  await page.click('details.part >> nth=2 >> summary'); await page.waitForTimeout(200);
+  check(await page.$$eval('details.x[open] .ex .refs li', (l) => l.length) > 1, `${tag}: explanations show sources`);
+  check(await page.$$eval('details.x[open]', (l) => l.length) >= 2, `${tag}: several panels open together`);
+  await page.click('details.add >> nth=0 >> summary'); await page.waitForTimeout(250); await shot('16-doce-explained');
+  check((await page.textContent('details.add[open] .ex')).includes('What it does'), `${tag}: additive explained`);
+  // Piri-piri: high salt shows the daily reference and similar products
+  await go('#/p/5601000000028'); await page.waitForSelector('.verdict'); await page.waitForTimeout(900);
+  const saltIdx = await page.$$eval('.hl.bad details.hl-item', (l) => l.findIndex((d) => d.textContent.includes('High salt')));
+  await page.click(`.hl.bad details.hl-item >> nth=${saltIdx} >> summary`); await page.waitForTimeout(250);
+  const salt = await page.textContent('.hl.bad details.hl-item[open] .ex');
+  check(salt.includes('88% of the daily reference') && salt.includes('hot sauces sold in Europe'), `${tag}: salt explained with reference and similar products`);
+  check((await page.textContent('#view')).includes('NOVA 4 · ultra-processed'), `${tag}: NOVA explained in plain words`);
+  await shot('17-piri-salt');
+  // Parmesan: egg allergen linked to lysozyme
+  await go('#/p/5601000000035'); await page.waitForSelector('.verdict'); await page.waitForTimeout(700);
+  check((await page.textContent('#view')).includes('E1105 · Lysozyme'), `${tag}: E1105 has a name`);
+  // Coconut oil: one organic entry with LK-BIO-149 and the certifier; the oil isn't marked down for missing additives
+  await go('#/p/3700000000042'); await page.waitForSelector('.verdict'); await page.waitForTimeout(700);
+  const coco = await page.textContent('#view');
+  check(coco.includes('LK-BIO-149') && (coco.match(/EU Organic/g) || []).length === 1, `${tag}: organic merged with control code`);
+  check(!coco.includes('NO DATA') || !/Additives\s*NO DATA/.test(coco), `${tag}: oil additives not "no data"`);
+  await page.click('.lab-item summary'); await page.waitForTimeout(200); await shot('18-coconut-organic');
+  check(await page.$('.lab-item .ex a[href*="controlunion"], .lab-item .ex a[href*="agreco"]'), `${tag}: certifier link`);
+  // Better choices failure shows Try again, which works
+  searchFail = true; await page.evaluate(() => indexedDB.deleteDatabase('honestbite'));
+  await go('#/p/8000000000001'); await page.waitForSelector('#altRetry', { timeout: 8000 }).catch(() => {});
+  check(await page.$('#altRetry'), `${tag}: better choices offers Try again`);
+  searchFail = false; if (await page.$('#altRetry')) { await page.click('#altRetry'); await page.waitForTimeout(800); }
+  check(!(await page.$('#altRetry')), `${tag}: Try again reloads suggestions`);
+  // country setting saved
+  await page.click('[data-tab=profile]'); await page.selectOption('#country', 'spain'); await page.waitForTimeout(200);
+  check((await page.evaluate(() => JSON.parse(localStorage.getItem('fc.profile')).country)) === 'spain', `${tag}: country saved`);
+  await page.selectOption('#country', 'portugal');
   // 429 busy
   busy = true; await go('#/p/8410000000029'); await page.waitForSelector('.empty');
   check((await page.textContent('.empty h2')).includes('busy'), `${tag}: busy message`); busy = false;
@@ -102,7 +160,7 @@ async function run(device, scheme, tag) {
   // fonts are local
   check(await page.evaluate(() => document.fonts.check('800 20px "Plus Jakarta Sans"')), `${tag}: font loaded locally`);
   // horizontal overflow check on every main screen
-  for (const h of ['#/', '#/p/3017624010701', '#/history', '#/profile', '#/about', '#/compare/3017624010701/3274080005003']) {
+  for (const h of ['#/', '#/p/3017624010701', '#/p/5601000000011', '#/p/3700000000042', '#/history', '#/profile', '#/about', '#/compare/3017624010701/3274080005003']) {
     await go(h); await page.waitForTimeout(500);
     const ov = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     check(ov <= 0, `${tag}: horizontal overflow ${ov}px on ${h}`);

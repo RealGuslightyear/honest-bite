@@ -67,4 +67,86 @@ t("hormone beef note needs a matching origin", () => {
   assert.ok(contaminantNotes({ categories_tags: ["en:beef"], origins_tags: ["en:united-states"] }).some((x) => x.id === "beef_hormones"));
 });
 t("water has no notes", () => { assert.equal(contaminantNotes(fx["3274080005003"]).length, 0); });
+
+// ---------- 0.5: Augusto's test feedback ----------
+const { explain, explainAdditive, categoryProfile } = await import(APP + "explain.js");
+const { labelEntries, controlCodeInfo } = await import(APP + "labels.js");
+const { ingredientsPlan } = await import(APP + "ingredients.js");
+const { detectAdditives } = await import(APP + "additives.js");
+const profiles = JSON.parse(fs.readFileSync(new URL("../data/category-profiles.json", import.meta.url)));
+t("item 5: additives found by name in Portuguese text", () => {
+  const r = scoreProduct(fx["5601000000011"]);
+  assert.deepEqual(r.additives.map((a) => a.code).sort(), ["E331", "E440"]);
+  assert.ok(r.additives.every((a) => a.fromText));
+  assert.ok(!r.highlights.good.some((h) => h.title === "No additives"));
+  assert.deepEqual(detectAdditives(["sugar, cocoa butter, whole milk"]), []);
+  assert.deepEqual(detectAdditives(["conservante: E-211, E 330"]).map((d) => d.code), ["E211", "E330"]);
+});
+t("item 7: every additive has a name, a role and sources; E1105 carries egg", () => {
+  const a = lookupAdditive("en:e1105");
+  assert.equal(a.name, "Lysozyme"); assert.equal(a.allergen, "eggs"); assert.ok(a.role[0].startsWith("preservative"));
+  const ex = explainAdditive(a); assert.ok(ex.rows.some((x) => /egg/i.test(x.t))); assert.ok(ex.sources.length >= 2);
+  assert.equal(lookupAdditive("en:e211").efsa.adi, 5);
+  for (const tag of ["en:e100", "en:e471", "en:e950", "en:e1442", "en:e160c"]) assert.ok(lookupAdditive(tag).name, tag);
+});
+t("item 7: an egg allergy blocks a cheese with lysozyme even if allergens are missing", () => {
+  const p = { ...fx["5601000000035"], allergens_tags: ["en:milk"] };
+  assert.ok(scoreProduct(p, { allergens: ["eggs"] }).blocked);
+});
+t("item 9: single-ingredient oil without a list is a guess, not an average", () => {
+  const part = scoreProduct(fx["3700000000042"]).parts.additives;
+  assert.ok(part.guess); assert.equal(part.points, 90); assert.ok(part.confidence > 0 && part.confidence < 1);
+});
+t("item 3: organic labels merge into one entry with the control code and certifier", () => {
+  const e = labelEntries(fx["3700000000042"]);
+  assert.equal(e.filter((x) => x.info.kind === "organic").length, 1);
+  assert.equal(e[0].codes[0].code, "LK-BIO-149"); assert.equal(e[0].codes[0].country, "Sri Lanka"); assert.ok(e[0].codes[0].bodies.length >= 1);
+  assert.ok(e[0].info.url.startsWith("https://"));
+  const g = labelEntries(fx["5601000000011"])[0]; assert.equal(g.info.name, "Green Dot"); assert.match(g.info.no, /NOT/);
+  assert.equal(controlCodeInfo("en:pt-bio-03").code, "PT-BIO-03");
+});
+t("item 1: ingredients shown in English, from names or by translation", () => {
+  assert.equal(ingredientsPlan(fx["5601000000028"]).kind, "label");
+  const d = ingredientsPlan(fx["5601000000011"]);
+  assert.equal(d.kind, "translate"); assert.equal(d.origLang, "pt"); // one ingredient has no English name
+  const all = { ...fx["5601000000011"], ingredients: fx["5601000000011"].ingredients.slice(0, 5) };
+  const n = ingredientsPlan(all); assert.equal(n.kind, "names"); assert.match(n.text, /^Sweetened condensed milk, glucose syrup/); assert.match(n.text, /sodium citrates \(E331\)/);
+});
+t("items 2 and 6: every score part and highlight has an explanation with sources", () => {
+  for (const code of ["5601000000011", "5601000000028", "5601000000035", "3700000000042", "3017624010701", "8000000000001", "0000000000017"]) {
+    const p = fx[code]; const r = scoreProduct(p);
+    const keys = [...Object.keys(r.parts), ...r.highlights.good.map((h) => h.key), ...r.highlights.bad.map((h) => h.key)];
+    for (const k of keys) {
+      const ex = explain(k, p, r, { profiles, country: "portugal" });
+      assert.ok(ex.rows.length + (ex.list || []).length > 0, `${code} ${k} empty`);
+      assert.ok(ex.sources.length > 0, `${code} ${k} has no sources`);
+      assert.ok(ex.sources.every((s) => s.t && (!s.u || s.u.startsWith("https://"))), `${code} ${k} bad source`);
+    }
+  }
+});
+t("item 6: high salt explains the daily reference, the serving and similar products", () => {
+  const p = fx["5601000000028"]; const r = scoreProduct(p);
+  assert.ok(r.highlights.bad.some((h) => h.key === "salt"));
+  const ex = explain("salt", p, r, { profiles });
+  const text = ex.rows.map((x) => `${x.b || ""} ${x.t}`).join(" | ");
+  assert.match(text, /88% of the daily reference \(6 g/); assert.match(text, /Per serving 5 g: 0\.27 g/); assert.match(text, /hot sauces sold in Europe/);
+  assert.equal(categoryProfile(p, profiles).cat, "hot sauces");
+});
+t("item 6: processing names what made it ultra-processed; organic shows the proof", () => {
+  const p = fx["5601000000028"]; const ex = explain("processing", p, scoreProduct(p));
+  assert.ok(ex.rows.some((x) => /Sodium benzoate \(E211/.test(x.t)));
+  const o = explain("organic", fx["3700000000042"], scoreProduct(fx["3700000000042"]));
+  assert.ok(o.rows.some((x) => /LK-BIO-149/.test(x.b || "")));
+});
+t("item 10: plain words next to NOVA, Nutri-Score and Green-Score", () => {
+  const r = scoreProduct(fx["5601000000028"]);
+  assert.match(r.parts.processing.detail, /NOVA 4 · ultra-processed/);
+  assert.match(r.parts.nutrition.detail, /Nutri-Score D · less healthy/);
+  assert.match(r.parts.environment.detail, /Green-Score A · very low environmental impact/);
+});
+t("item 11: GMO still lowers the score and says why", () => {
+  const p = fx["0000000000017"]; const r = scoreProduct(p);
+  assert.ok(r.parts.chemicals.points <= 85);
+  assert.ok(explain("gmo", p, r).rows.some((x) => /glyphosate/.test(x.t)));
+});
 console.log(`\n${n} tests passed`);
