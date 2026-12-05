@@ -5,6 +5,8 @@ import { explain, explainAdditive } from "./explain.js";
 import { roleWord } from "./additives.js";
 import { labelEntries } from "./labels.js";
 import { ingredientsPlan, translate, langName } from "./ingredients.js";
+import { loadFoods, searchFoods, foodValue } from "./foods.js";
+import { FOOD_SOURCES } from "./foods-sources.js";
 
 const API = "https://world.openfoodfacts.org";
 const FIELDS = [
@@ -16,7 +18,7 @@ const FIELDS = [
   "lang", "ingredients_lc", "ingredients", "nova_groups_markers", "serving_size", "serving_quantity", "environmental_score_data",
 ].join(",");
 const FETCH_TIMEOUT = 12000;
-const APP_VERSION = "0.5.0";
+const APP_VERSION = "0.6.0";
 // Open Food Facts asks apps to identify themselves. Browsers can't set User-Agent, so we send app_name/app_version.
 const APP_ID = `app_name=HonestBite&app_version=${APP_VERSION}`;
 
@@ -405,7 +407,7 @@ function renderScan() {
       <div class="err" id="codeErr" hidden></div>
     </form>
     <form id="nameSearch" style="margin-top:12px" hidden>
-      <div class="field">${ic("search")}<input id="nameInput" type="search" autocomplete="off" enterkeyhint="search" placeholder="Product or brand name" aria-label="Product name"><button class="btn" type="submit">Search</button></div>
+      <div class="field">${ic("search")}<input id="nameInput" type="search" autocomplete="off" enterkeyhint="search" placeholder="Food, product or brand" aria-label="Food or product name"><button class="btn" type="submit">Search</button></div>
     </form>
     ${queue.length ? `<div class="banner info" style="margin-top:14px">${ic("wifiOff")}<div><b>${queue.length} scan${queue.length > 1 ? "s" : ""} waiting for internet</b><span class="small">We'll check ${queue.length > 1 ? "them" : "it"} automatically when you're back online.</span></div></div>` : ""}
     ${recent.length ? `<div class="section-title">Recently scanned</div><div class="strip">${recent.map((x) => `<a href="#/p/${esc(x.code)}">${thumb(x.img)}${badge(x.score, "sm score-badge")}<div class="nm">${esc(x.name)}</div></a>`).join("")}</div>`
@@ -721,25 +723,152 @@ function renderNotFound(code) {
 async function renderSearch(q) {
   const token = newRender(); stopScanner(); setHeader(`"${q}"`, { back: true }); setTab("scan");
   view.innerHTML = `<div class="card">${Array.from({ length: 5 }, () => `<div class="list-item"><div class="sk" style="width:52px;height:52px;border-radius:12px"></div><div class="grow"><div class="sk" style="height:14px;width:65%"></div><div class="sk" style="height:12px;width:35%;margin-top:6px"></div></div></div>`).join("")}</div>`;
-  let results;
-  try { results = await searchProducts(q); } catch (e) {
-    if (stale(token)) return;
-    if (e instanceof BusyError) {
-      view.innerHTML = `<div class="empty"><div class="art">${ic("clock")}</div><h2>The food database is busy</h2><p>Wait a minute and search again.</p><a class="btn" href="#/">Back to scan</a></div>`;
-      return;
-    }
-    view.innerHTML = `<div class="empty"><div class="art">${ic("wifiOff")}</div><h2>Search needs internet</h2><p>Connect and try again, or scan the barcode instead.</p><a class="btn" href="#/">Back to scan</a></div>`;
+  // Basic foods (official tables) are searched on the phone, alongside the product database.
+  const foodsP = loadFoods().then((d) => (d ? { d, list: searchFoods(d, q, getProfile().country, 5) } : null)).catch(() => null);
+  let results, failed = null;
+  try { results = await searchProducts(q); } catch (e) { failed = e instanceof BusyError ? "busy" : "offline"; results = []; }
+  const foods = await foodsP;
+  if (stale(token)) return;
+  const basic = foods && foods.list.length ? `<div class="section-title">Basic foods · from official food tables</div>
+    <div class="card">${foods.list.map((f) => `<a class="list-item" href="#/f/${encodeURIComponent(f.id)}"><div class="thumb">${ic("leaf")}</div>
+      <div class="grow"><div class="name">${esc(f.name)}</div><div class="sub">${esc(foodsSub(foods.d, f))}</div></div>${ic("right", "chev")}</a>`).join("")}</div>` : "";
+  if (failed && !basic) {
+    view.innerHTML = failed === "busy"
+      ? `<div class="empty"><div class="art">${ic("clock")}</div><h2>The food database is busy</h2><p>Wait a minute and search again.</p><a class="btn" href="#/">Back to scan</a></div>`
+      : `<div class="empty"><div class="art">${ic("wifiOff")}</div><h2>Search needs internet</h2><p>Connect and try again, or scan the barcode instead.</p><a class="btn" href="#/">Back to scan</a></div>`;
     return;
   }
-  if (stale(token)) return;
-  if (!results.length) {
+  if (!results.length && !basic) {
     view.innerHTML = `<div class="empty"><div class="art">${ic("search")}</div><h2>No products found</h2><p>Try a shorter name or the brand, or scan the barcode.</p><a class="btn" href="#/">Back to scan</a></div>`;
     return;
   }
   const profile = getProfile();
-  view.innerHTML = `<p class="small muted" style="margin:0 4px 10px">${results.length} result${results.length > 1 ? "s" : ""}. Tap one for the full breakdown.</p>
+  const products = results.length ? `<div class="section-title">Packaged products</div>
+    <p class="small muted" style="margin:0 4px 10px">${results.length} result${results.length > 1 ? "s" : ""}. Tap one for the full breakdown.</p>
     <div class="card">${results.map((x) => { const r = scoreProduct(x, profile); return `<a class="list-item" href="#/p/${esc(x.code)}">${thumb(x.image_front_small_url)}
-      <div class="grow"><div class="name">${esc(productName(x))}</div><div class="sub">${esc([firstBrand(x), x.quantity].filter(Boolean).join(" · "))}</div></div>${badge(r.score)}</a>`; }).join("")}</div>`;
+      <div class="grow"><div class="name">${esc(productName(x))}</div><div class="sub">${esc([firstBrand(x), x.quantity].filter(Boolean).join(" · "))}</div></div>${badge(r.score)}</a>`; }).join("")}</div>`
+    : failed ? `<div class="card"><p class="small muted" style="margin:0">${failed === "busy" ? "The product database is busy. Wait a minute and search again for packaged products." : "Packaged products need internet. Connect and search again."}</p></div>`
+    : `<div class="card"><p class="small muted" style="margin:0">No packaged products found with that name.</p></div>`;
+  view.innerHTML = basic + products;
+}
+function foodsSub(d, f) {
+  const e = foodValue(d, f, "energy_kcal").v;
+  return [d.sources[f.src]?.short, e != null ? `${Math.round(e)} kcal per 100 ${f.ml ? "ml" : "g"}` : ""].filter(Boolean).join(" · ");
+}
+
+// ---------- basic food page ----------
+// FSA front-of-pack limits per 100 g (drinks per 100 ml have their own, lower limits).
+const FOOD_LIMITS = {
+  fat_g: { food: [3, 17.5], drink: [1.5, 8.75], ri: 70 },
+  sat_fat_g: { food: [1.5, 5], drink: [0.75, 2.5], ri: 20 },
+  sugars_g: { food: [5, 22.5], drink: [2.5, 11.25], ri: 90 },
+  salt_g: { food: [0.3, 1.5], drink: [0.3, 0.75], ri: 6 },
+};
+// EU nutrient reference values (Regulation 1169/2011, Annex XIII).
+const NRV = { potassium_mg: ["Potassium", 2000, "mg"], calcium_mg: ["Calcium", 800, "mg"], iron_mg: ["Iron", 14, "mg"], magnesium_mg: ["Magnesium", 375, "mg"],
+  zinc_mg: ["Zinc", 10, "mg"], vit_c_mg: ["Vitamin C", 80, "mg"], vit_d_ug: ["Vitamin D", 5, "µg"], vit_b12_ug: ["Vitamin B12", 2.5, "µg"], folate_ug: ["Folate", 200, "µg"] };
+const fmtN = (v) => (v >= 100 ? Math.round(v).toString() : v >= 10 ? (Math.round(v * 10) / 10).toString() : v >= 1 ? (Math.round(v * 100) / 100).toString() : v >= 0.1 ? (Math.round(v * 100) / 100).toString() : (Math.round(v * 1000) / 1000).toString());
+const QUAL_WORDS = { trace: "trace", "present, not measured": "present, not measured", "low confidence": "low confidence", estimated: "estimated",
+  "estimated from a similar food": "taken from a similar food", "recipe calculation": "worked out from a recipe", "converted from kJ": "converted from kJ" };
+
+async function renderFood(id) {
+  const token = newRender(); stopScanner(); setHeader("Basic food", { back: true }); setTab("scan");
+  view.innerHTML = `<div class="card"><div class="sk" style="height:22px;width:70%"></div><div class="sk" style="height:14px;width:45%;margin-top:10px"></div></div><div class="card"><div class="sk" style="height:120px"></div></div>`;
+  const d = await loadFoods();
+  if (stale(token)) return;
+  const f = d && d.byId.get(id);
+  if (!f) {
+    view.innerHTML = `<div class="empty"><div class="art">${ic(d ? "search" : "wifiOff")}</div><h2>${d ? "We couldn't find this food" : "Basic foods need internet once"}</h2><p>${d ? "Search for it by name." : "Connect once so the food tables can be saved on your phone, then they work offline."}</p><a class="btn" href="#/">Back to scan</a></div>`;
+    return;
+  }
+  const src = d.sources[f.src] || {};
+  const per = f.ml ? "100 ml" : "100 g";
+  const drink = !!f.ml || /^drinks/.test(f.cat);
+  const V = (k) => foodValue(d, f, k);
+  const show = ({ v, q }, unit) => {
+    if (v == null) return q ? esc(QUAL_WORDS[q] || q) : `<span class="muted">not given</span>`;
+    const isWord = q && !/^</.test(q);
+    return `${/^</.test(q || "") ? esc(q) : fmtN(v)} ${unit}${isWord ? ` <span class="small muted">(${esc(QUAL_WORDS[q] || q)})</span>` : ""}`;
+  };
+  const row = (label, key, unit, note) => {
+    const x = V(key);
+    const L = FOOD_LIMITS[key];
+    let right = "";
+    if (L && x.v != null) {
+      const [lo, hi] = drink ? L.drink : L.food;
+      const lvl = x.v > hi ? "high" : x.v <= lo ? "low" : "medium";
+      right = `<span class="pill ${lvl === "high" ? "bad" : lvl === "medium" ? "warn" : "ok"}">${lvl[0].toUpperCase() + lvl.slice(1)}</span>`;
+      note = [note, `${Math.round((x.v / L.ri) * 100)}% of the daily reference (${L.ri} g)`].filter(Boolean).join(" · ");
+    }
+    return `<div class="nrow"><div class="grow"><b>${label}</b>${note ? `<span class="small muted">${esc(note)}</span>` : ""}</div><div class="val">${show(x, unit)}</div>${right}</div>`;
+  };
+  const carbNote = f.f & 1 ? "this table counts fibre in carbohydrate" : "";
+  const saltNote = f.f & 2 ? "worked out from sodium × 2.5 (EU rule)" : "";
+  const alc = V("alcohol_g");
+  const minerals = Object.entries(NRV).map(([k, [name, nrv, unit]]) => {
+    const x = V(k);
+    if (x.v == null && !x.q) return "";
+    const pct = x.v != null ? Math.round((x.v / nrv) * 100) : null;
+    const source = pct != null && pct >= (drink ? 7.5 : 15);
+    return `<div class="nrow"><div class="grow"><b>${name}</b>${pct != null ? `<span class="small muted">${pct}% of the daily reference (${nrv} ${unit})</span>` : ""}</div><div class="val">${show(x, unit)}</div>${source ? `<span class="pill ok">Source</span>` : ""}</div>`;
+  }).join("");
+  const same = d.sameOf.get(f.id);
+  const others = same ? same.ids.filter((x) => x !== f.id).map((x) => d.byId.get(x)).filter(Boolean) : [];
+  const brief = (o) => {
+    const g = (k) => foodValue(d, o, k).v;
+    return [g("energy_kcal") != null && `${Math.round(g("energy_kcal"))} kcal`, g("sugars_g") != null && `sugars ${fmtN(g("sugars_g"))} g`,
+      g("fat_g") != null && `fat ${fmtN(g("fat_g"))} g`, g("protein_g") != null && `protein ${fmtN(g("protein_g"))} g`].filter(Boolean).join(" · ");
+  };
+  setHeader(f.name.length > 28 ? "Basic food" : f.name, { back: true });
+  view.innerHTML = `
+    <div class="card"><h2 style="margin-bottom:4px">${esc(f.name)}</h2>
+      <p class="small muted" style="margin:0">${esc(src.short || f.src)} food table · values per ${per}</p>
+      ${f.o && f.o !== f.name ? `<p class="small muted" style="margin:8px 0 0">Name in the table: <i>${esc(f.o)}</i>. English name translated by Honest Bite.</p>` : ""}
+      <div class="pills"><span class="pill">${ic("leaf")}Basic food, no barcode</span></div>
+      <p class="small muted" style="margin:10px 0 0">Basic foods don't get a score yet. Food tables measure nutrients, not additives, processing or how the food was farmed. Scan a packaged product for the full score.</p>
+    </div>
+    <div class="card"><h2>Nutrition per ${per}</h2>
+      ${row("Energy", "energy_kcal", "kcal")}
+      ${row("Fat", "fat_g", "g")}
+      ${row("Saturated fat", "sat_fat_g", "g")}
+      ${row("Carbohydrate", "carbs", "g", carbNote)}
+      ${row("Sugars", "sugars_g", "g")}
+      ${row("Fibre", "fiber_g", "g")}
+      ${row("Protein", "protein_g", "g")}
+      ${row("Salt", "salt_g", "g", saltNote)}
+      ${alc.v ? row("Alcohol", "alcohol_g", "g") : ""}
+      <p class="small muted" style="margin:10px 0 0">Low, medium and high follow the UK Food Standards Agency front-of-pack limits${drink ? " for drinks" : ""}. Daily references are the EU adult reference intakes (Regulation 1169/2011).</p>
+    </div>
+    ${minerals ? `<div class="card"><h2>Vitamins and minerals</h2>${minerals}
+      <p class="small muted" style="margin:10px 0 0">"Source" means ${per} gives at least ${drink ? "7.5" : "15"}% of the EU daily reference, the level EU rules use for a "source of" claim.</p></div>` : ""}
+    ${others.length ? `<div class="card"><h2>Same food, other countries</h2>
+      <p class="small muted" style="margin-top:0">Each country's table measured its own samples, varieties and seasons, so small differences are normal. We show each table as published and never average them.</p>
+      ${others.map((o) => `<a class="list-item" href="#/f/${encodeURIComponent(o.id)}"><div class="grow"><div class="name">${esc(d.sources[o.src]?.short || o.src)}</div><div class="sub">${esc(o.name)}<br>${esc(brief(o))}</div></div>${ic("right", "chev")}</a>`).join("")}</div>` : ""}
+    <div class="card"><h2>Source</h2>
+      <p class="small" style="margin-top:0">${esc(src.credit || src.name || f.src)}</p>
+      <p class="small muted">${esc(src.name || "")}${src.release ? `, ${esc(src.release)}` : ""}. Licence: ${esc(src.licence || "")}.</p>
+      ${safeUrl(src.url) ? `<a class="btn secondary sm" href="${esc(src.url)}" target="_blank" rel="noopener">Open the official table</a>` : ""}
+      <p class="small muted" style="margin-bottom:0"><a href="#/data">About our data</a></p>
+    </div>`;
+}
+
+// ---------- about our data ----------
+function renderData() {
+  newRender(); stopScanner(); setHeader("About our data", { back: true }); setTab("about");
+  const tables = Object.values(FOOD_SOURCES);
+  view.innerHTML = `
+    <div class="card"><h2>Where our facts come from</h2>
+      <p class="small muted" style="margin:0">Every number in Honest Bite is copied from a named, published source. We never average tables or fill in gaps: when a source gives no number, we say so.</p></div>
+    <div class="card"><h2>Packaged products</h2>
+      <p class="small" style="margin-top:0">Contains data from <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a>, available under the <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">Open Database License</a>.</p>
+      <p class="small muted" style="margin-bottom:0">Product names, ingredients, labels and nutrition as printed on the pack, added by volunteers. Also additive names and EU safety evaluations, label and certifier lists, and the "compared with similar products" figures (European pack labels, export of 4 December 2026).</p></div>
+    <div class="card"><h2>Basic foods (no barcode)</h2>
+      <p class="small muted" style="margin-top:0">National food composition tables, measured or compiled by public food institutes:</p>
+      ${tables.map((t) => `<div class="credit"><b>${esc(t.short)}</b><span class="small">${esc(t.credit)}</span>
+        <span class="small muted">${t.foods.toLocaleString("en")} foods · ${esc(t.licence)}${safeUrl(t.url) ? ` · <a href="${esc(t.url)}" target="_blank" rel="noopener">official site</a>` : ""}</span></div>`).join("")}
+      <p class="small muted" style="margin-bottom:0">English names for the Portuguese table were translated by Honest Bite; the original name is shown on each food.</p></div>
+    <div class="card"><h2>Rules and health notes</h2>
+      <p class="small muted" style="margin:0">Daily reference intakes and vitamin and mineral references: EU Regulation 1169/2011. High, medium and low: UK Food Standards Agency front-of-pack guidance. Health and contaminant notes: our own evidence study, with every source listed under each note. Missing ingredient translations: MyMemory machine translation, which receives only the ingredient text.</p></div>`;
 }
 
 function renderHistory(pickFor) {
@@ -869,9 +998,8 @@ function renderAbout() {
       <button class="btn block" id="donate">${ic("heart")}Donate</button>
     </div>
     <div class="card"><h2>Data and sources</h2>
-      <p class="small muted" style="margin-top:0">Contains data from <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a>, available under the <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">Open Database License</a>. That includes product information, additive names and EU safety evaluations, label and certifier lists, and the "compared with similar products" figures (European pack labels, export of 4 December 2026).</p>
-      <p class="small muted">Daily reference values: EU Regulation 1169/2011. Health and contaminant notes: our own evidence study, with every source listed under each note. Missing ingredient translations: MyMemory machine translation, which receives only the ingredient text.</p>
-      <p class="small muted" style="margin-bottom:0">Every explanation in the app lists its sources. If something looks wrong, tell us.</p></div>
+      <p class="small muted" style="margin-top:0">Contains data from <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a>, available under the <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">Open Database License</a>. Basic foods come from the national food tables of Portugal (INSA), Denmark (DTU), France, the UK and the USA.</p>
+      <a class="btn secondary block" href="#/data">${ic("info")}About our data</a></div>
     <button class="btn ghost block" id="replayIntro">Show the welcome tour again</button>
     <p class="footer-note">Version ${APP_VERSION} · test release</p>`;
   $("#donate").onclick = () => toast("Donations open soon. Thank you!");
@@ -931,6 +1059,8 @@ function route() {
   const h = location.hash || "#/";
   let m;
   if ((m = h.match(/^#\/p\/(\d{4,14})$/))) return renderProduct(m[1]);
+  if ((m = h.match(/^#\/f\/(.+)$/))) { let id; try { id = decodeURIComponent(m[1]); } catch { id = m[1]; } return renderFood(id); }
+  if (h === "#/data") return renderData();
   if ((m = h.match(/^#\/search\/(.+)$/))) { let q; try { q = decodeURIComponent(m[1]); } catch { q = m[1]; } return renderSearch(q); }
   if ((m = h.match(/^#\/history\/pick\/(\d{4,14})$/))) return renderHistory(m[1]);
   if ((m = h.match(/^#\/compare\/(\d{4,14})\/(\d{4,14})$/))) return renderCompare(m[1], m[2]);

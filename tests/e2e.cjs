@@ -69,6 +69,22 @@ async function run(device, scheme, tag) {
   // search
   await go('#/'); await page.click('#qSearch'); await page.fill('#nameInput', 'jam'); await page.press('#nameInput', 'Enter');
   await page.waitForSelector('.list-item'); await shot('11-search');
+  // basic foods from official tables: Portugal's table first for a Lisbon phone, food page with credit, same food in other tables
+  await go('#/search/banana'); await page.waitForSelector('a[href^="#/f/"]'); await shot('11b-search-foods');
+  check((await page.getAttribute('a[href^="#/f/"] >> nth=0', 'href')) === '#/f/INSA%3A636', `${tag}: Portugal's table first for banana`);
+  check((await page.textContent('#view')).includes('Packaged products'), `${tag}: products still listed below basic foods`);
+  await page.click('a[href^="#/f/"] >> nth=0'); await page.waitForSelector('.nrow'); await page.waitForTimeout(200); await shot('11c-food');
+  const ft = await page.textContent('#view');
+  check(ft.includes('Instituto Nacional de Saúde Doutor Ricardo Jorge') && ft.includes('v 7.1 - 2026'), `${tag}: INSA credit shown on its food`);
+  check(ft.includes('Same food, other countries') && ft.includes('Denmark (DTU)'), `${tag}: same food in other tables`);
+  check(!ft.includes('Name in the table'), `${tag}: no translation note when the name is the same`);
+  await go('#/f/' + encodeURIComponent('INSA:972')); await page.waitForSelector('.nrow');
+  check((await page.textContent('#view')).includes('High'), `${tag}: salt is high`);
+  searchFail = true; await go('#/search/arroz'); await page.waitForSelector('a[href^="#/f/"]');
+  check((await page.textContent('#view')).includes('Rice'), `${tag}: Portuguese words find foods, and foods still show when product search fails`); searchFail = false;
+  await go('#/data'); await page.waitForSelector('.credit'); await shot('11d-data');
+  const dt = await page.textContent('#view');
+  for (const w of ['Open Database License', 'Instituto Nacional de Saúde', 'Technical University of Denmark', 'CC BY 4.0']) check(dt.includes(w), `${tag}: data page credits ${w}`);
   // history + clear (two taps)
   await page.click('[data-tab=history]'); await page.waitForSelector('.list-item'); await shot('12-history');
   check((await page.textContent('#view')).includes('Not in database yet'), `${tag}: missing barcode listed in history`);
@@ -160,7 +176,7 @@ async function run(device, scheme, tag) {
   // fonts are local
   check(await page.evaluate(() => document.fonts.check('800 20px "Plus Jakarta Sans"')), `${tag}: font loaded locally`);
   // horizontal overflow check on every main screen
-  for (const h of ['#/', '#/p/3017624010701', '#/p/5601000000011', '#/p/3700000000042', '#/history', '#/profile', '#/about', '#/compare/3017624010701/3274080005003']) {
+  for (const h of ['#/', '#/p/3017624010701', '#/p/5601000000011', '#/p/3700000000042', '#/history', '#/profile', '#/about', '#/data', '#/f/INSA%3A636', '#/f/SR%3A171688', '#/search/banana', '#/compare/3017624010701/3274080005003']) {
     await go(h); await page.waitForTimeout(500);
     const ov = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     check(ov <= 0, `${tag}: horizontal overflow ${ov}px on ${h}`);
