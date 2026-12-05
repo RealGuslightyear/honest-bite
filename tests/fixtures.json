@@ -405,5 +405,23 @@
    "en:portugal"
   ],
   "nutriments": {}
+ },
+ "5600000000105": {
+  "code": "5600000000105",
+  "product_name": "Mel de rosmaninho",
+  "brands": "Apicultor Teste",
+  "countries_tags": [
+   "en:portugal"
+  ],
+  "nutriments": {}
+ },
+ "5600000000112": {
+  "code": "5600000000112",
+  "product_name": "Vinho tinto Douro",
+  "brands": "Quinta Teste",
+  "countries_tags": [
+   "en:portugal"
+  ],
+  "nutriments": {}
  }
 }

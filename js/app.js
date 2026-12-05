@@ -1,4 +1,5 @@
-import { scoreProduct, WEIGHTS, PART_LABELS, verdict, validBarcode, setProfiles, ingredientTexts, allergensInText } from "./scoring.js";
+import { scoreProduct, WEIGHTS, PART_LABELS, verdict, validBarcode, setProfiles, setCatTypical, ingredientTexts, allergensInText } from "./scoring.js";
+import { loadNameModel, loadCatTypical, guessCategory } from "./guess.js";
 import { contaminantNotes, TOXICANTS_AS_OF } from "./contaminants.js";
 import { ALLERGENS } from "./data.js";
 import { explain, explainAdditive } from "./explain.js";
@@ -19,7 +20,7 @@ const FIELDS = [
   "lang", "ingredients_lc", "ingredients", "nova_groups_markers", "serving_size", "serving_quantity", "environmental_score_data", "images",
 ].join(",");
 const FETCH_TIMEOUT = 12000;
-const APP_VERSION = "0.7.0";
+const APP_VERSION = "0.8.0";
 // Open Food Facts asks apps to identify themselves. Browsers can't set User-Agent, so we send app_name/app_version.
 const APP_ID = `app_name=HonestBite&app_version=${APP_VERSION}`;
 
@@ -86,6 +87,23 @@ const getProfile = () => { const p = { ...DEFAULT_PROFILE, ...store.get("profile
 let profilesP = null;
 const loadProfiles = () => profilesP || (profilesP = fetch("data/category-profiles.json").then((r) => (r.ok ? r.json() : null)).catch(() => null));
 let PROFILES = null;
+
+// More than half the products in the database have no category. For those, guess the type from the name and brand,
+// so typical values for that type can fill gaps (nutrition, processing, additives). Shown as "guessed" in the app.
+let NAME_MODEL = null;
+async function guessType(p) {
+  const noIngr = !ingredientTexts(p).length && !(p.additives_tags || []).length;
+  if (noIngr || !Number(p.nova_group)) { const t = await loadCatTypical(); if (t) setCatTypical(t); }
+  if ((p.categories_tags || []).some((c) => c.startsWith("en:")) || p.categories_guessed) return;
+  NAME_MODEL = NAME_MODEL || await loadNameModel();
+  applyGuess(p);
+}
+function applyGuess(p) {
+  if (!NAME_MODEL || p.categories_guessed || (p.categories_tags || []).some((c) => c.startsWith("en:"))) return p;
+  const g = guessCategory(NAME_MODEL, p.product_name_en || p.product_name || p.generic_name || "", p.brands);
+  if (g) { p.categories_tags = [...(p.categories_tags || []), ...g.tags]; p.categories_guessed = g.tags[g.tags.length - 1].slice(3); }
+  return p;
+}
 
 // Products and search results live in IndexedDB (room for thousands, unlike localStorage's ~5 MB).
 // If IndexedDB is unavailable (some private modes), we fall back to localStorage.
@@ -293,7 +311,7 @@ async function fetchAlternatives(p, current) {
   const country = profile.country || "world";
   const better = (products) => products
     .filter((x) => x.code && x.code !== p.code && (x.product_name || x.product_name_en))
-    .map((x) => ({ p: x, r: scoreProduct(x, profile) }))
+    .map((x) => ({ p: x, r: scoreProduct(applyGuess(x), profile) }))
     .filter((x) => !x.r.blocked && x.r.sure && x.r.score >= current + 10)
     .sort((a, b) => b.r.score - a.r.score);
   const specific = cats[cats.length - 1];
@@ -531,6 +549,8 @@ async function renderProduct(code) {
     }
   }
   if (PROFILES === null) { const x = await loadProfiles(); PROFILES = x; setProfiles(x); if (stale(token)) return; }
+  await guessType(p);
+  if (stale(token)) return;
   const profile = getProfile();
   const r = scoreProduct(p, profile);
   addHistory(p, r);
@@ -567,7 +587,7 @@ async function renderProduct(code) {
     ${warns.length ? `<div class="banner warn">${ic("alert")}<div><b>Check this</b><ul>${warns.map((w) => `<li>${esc(w.text)}</li>`).join("")}</ul></div></div>` : ""}
     <section class="result-hero tone-${tone}">
       <div class="ph-row">${thumb(p.image_front_url || p.image_front_small_url)}
-        <div class="grow"><h2>${esc(productName(p))}</h2><div class="small muted">${esc([firstBrand(p), p.quantity].filter(Boolean).join(" · "))}</div></div></div>
+        <div class="grow"><h2>${esc(productName(p))}</h2><div class="small muted">${esc([firstBrand(p), p.quantity].filter(Boolean).join(" · "))}</div>${p.categories_guessed ? `<div class="small muted guessed">Type guessed from the name: ${esc(p.categories_guessed.replace(/-/g, " "))}</div>` : ""}</div></div>
       <div class="score-row">
         <div class="ring" role="img" aria-label="Score ${shown} out of 100">
           <svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="52" fill="none" stroke-width="11"/>
@@ -791,7 +811,7 @@ async function renderSearch(q) {
   const profile = getProfile();
   const products = results.length ? `<div class="section-title">Packaged products</div>
     <p class="small muted" style="margin:0 4px 10px">${results.length} result${results.length > 1 ? "s" : ""}. Tap one for the full breakdown.</p>
-    <div class="card">${results.map((x) => { const r = scoreProduct(x, profile); return `<a class="list-item" href="#/p/${esc(x.code)}">${thumb(x.image_front_small_url)}
+    <div class="card">${results.map((x) => { const r = scoreProduct(applyGuess(x), profile); return `<a class="list-item" href="#/p/${esc(x.code)}">${thumb(x.image_front_small_url)}
       <div class="grow"><div class="name">${esc(productName(x))}</div><div class="sub">${esc([firstBrand(x), x.quantity].filter(Boolean).join(" · "))}</div></div>${badge(r.score)}</a>`; }).join("")}</div>`
     : failed ? `<div class="card"><p class="small muted" style="margin:0">${failed === "busy" ? "The product database is busy. Wait a minute and search again for packaged products." : "Packaged products need internet. Connect and search again."}</p></div>`
     : `<div class="card"><p class="small muted" style="margin:0">No packaged products found with that name.</p></div>`;
@@ -961,7 +981,7 @@ async function renderCompare(a, b) {
     return;
   }
   const profile = getProfile();
-  const A = { p: ra.p, r: scoreProduct(ra.p, profile) }, B = { p: rb.p, r: scoreProduct(rb.p, profile) };
+  const A = { p: ra.p, r: scoreProduct(applyGuess(ra.p), profile) }, B = { p: rb.p, r: scoreProduct(applyGuess(rb.p), profile) };
   const sa = A.r.personalScore, sb = B.r.personalScore;
   const win = sa === sb ? null : sa > sb ? "a" : "b";
   const col = (X, key) => `<div class="cmp-col tone-${X.r.verdict.tone} ${win === key ? "win" : ""}">${win === key ? `<span class="crown">Better choice</span>` : ""}

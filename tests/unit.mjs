@@ -150,8 +150,9 @@ t("item 11: GMO still lowers the score and says why", () => {
   assert.ok(explain("gmo", p, r).rows.some((x) => /glyphosate/.test(x.t)));
 });
 {
-  const { babyFoodKind, setProfiles, allergensInText } = await import(APP + "scoring.js");
+  const { babyFoodKind, setProfiles, allergensInText, setCatTypical } = await import(APP + "scoring.js");
   const { ingredientsFromText, imagePath, photoIds } = await import(APP + "photo-text.js");
+  const { guessCategory } = await import(APP + "guess.js");
   t("baby formula detected and scored from EU rules", () => {
     const p = fx["8430094308225"]; assert.equal(babyFoodKind(p), "formula");
     const r = scoreProduct(p);
@@ -179,6 +180,29 @@ t("item 11: GMO still lowers the score and says why", () => {
     assert.ok(blocked.blocked, "milk allergy blocks formula read from photo");
     assert.deepEqual(allergensInText(fx["8410000000012"]), [], "cocoa butter is not milk");
     assert.deepEqual(allergensInText({ ingredients_text: "Leite de coco, manteiga de cacau, leite em pó" }), ["milk"]);
+  });
+  t("alcohol, supplements and guessed types", () => {
+    const beer = { product_name: "Cerveja", categories_tags: ["en:beverages", "en:alcoholic-beverages", "en:beers"], nutriments: { sugars_100g: 0, "saturated-fat_100g": 0, salt_100g: 0 } };
+    const rb = scoreProduct(beer);
+    assert.ok(rb.parts.nutrition.alcohol); assert.ok(rb.highlights.bad.some((h) => h.title === "Alcohol"));
+    assert.ok(!scoreProduct({ ...beer, categories_tags: [...beer.categories_tags, "en:alcohol-free-beers"] }).parts.nutrition.alcohol);
+    assert.ok(!scoreProduct({ ...beer, nutriments: { ...beer.nutriments, alcohol_100g: 0.5 } }).parts.nutrition.alcohol);
+    assert.ok(scoreProduct({ product_name: "Vitamin D3", categories_tags: ["en:dietary-supplements"] }).parts.nutrition.supplement);
+    const model = JSON.parse(fs.readFileSync(new URL("../data/name-cats.json", import.meta.url)));
+    const typ = JSON.parse(fs.readFileSync(new URL("../data/cat-typical.json", import.meta.url)));
+    const tags = (n, b) => (guessCategory(model, n, b) || { tags: [] }).tags;
+    assert.ok(tags("Cerveja Sagres").includes("en:beers"), tags("Cerveja Sagres").join());
+    assert.ok(tags("Mel de rosmaninho").includes("en:honeys"));
+    assert.ok(tags("Iogurte natural").some((t) => /yogurt/.test(t)), tags("Iogurte natural").join());
+    assert.equal(guessCategory(model, "xq zzv"), null);
+    setCatTypical(typ);
+    const honey = { product_name: "Mel de rosmaninho", categories_tags: tags("Mel de rosmaninho") };
+    const rh = scoreProduct(honey);
+    assert.ok(rh.parts.processing.typical, "processing from typical honeys"); assert.ok(rh.parts.processing.points >= 80);
+    const bis = scoreProduct({ product_name: "x", categories_tags: ["en:snacks", "en:sweet-snacks", "en:biscuits-and-cakes", "en:biscuits"] });
+    assert.ok(bis.parts.processing.typical && bis.parts.processing.points === 20, "biscuits are usually NOVA 4");
+    assert.ok(bis.parts.additives.typical && bis.parts.additives.points < 100);
+    setCatTypical(null);
   });
 }
 console.log(`\n${n} tests passed`);

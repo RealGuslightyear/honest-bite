@@ -73,7 +73,34 @@ export function typicalFor(p) {
   return null;
 }
 
+// What is typical for each type of product (how processed, how many additives), from 3 million European products.
+let CAT_TYPICAL = null;
+export function setCatTypical(x) { CAT_TYPICAL = x; }
+export function typicalMaking(p) {
+  if (!CAT_TYPICAL) return null;
+  const cats = (p.categories_tags || []).filter((c) => c.startsWith("en:")).map((c) => c.slice(3));
+  for (let i = cats.length - 1; i >= 0; i--) {
+    const row = CAT_TYPICAL.cats[cats[i]];
+    if (row && (row.nova || row.add)) return { cat: cats[i].replace(/-/g, " "), ...row };
+  }
+  return null;
+}
+
+// Drinks with more than 1.2% alcohol (the EU line for alcoholic drinks). Alcohol-free beers and wines don't count.
+export function isAlcoholic(p) {
+  const tags = p.categories_tags || [];
+  if (tags.some((t) => /alcohol-free|non-alcoholic|sans-alcool|sin-alcohol|sem-alcool|alkoholfrei|dealcoholi/.test(t))) return false;
+  const a = Number((p.nutriments || {}).alcohol_100g ?? (p.nutriments || {}).alcohol);
+  if (!isNaN(a) && (p.nutriments || {}).alcohol_100g !== "" && (p.nutriments || {}).alcohol_100g != null) return a > 1.2;
+  return tags.includes("en:alcoholic-beverages");
+}
+// Food supplements and sports powders: eaten in tiny or measured doses, so a per-100 g nutrition score says little.
+const SUPPLEMENT_CATS = ["dietary-supplements", "food-supplements", "bodybuilding-supplements", "protein-powders", "vitamins"];
+
 function rateNutrition(p) {
+  if (isAlcoholic(p)) {
+    return { points: 10, confidence: p.categories_guessed ? 0.4 : 0.8, alcohol: true, detail: "Alcoholic drink: no amount of alcohol is safe for health (WHO)." };
+  }
   const g = (p.nutriscore_grade || "").toLowerCase();
   if (GRADE_POINTS[g] != null) {
     return { points: GRADE_POINTS[g], confidence: 1, detail: `Nutri-Score ${g.toUpperCase()} · ${NUTRI_WORDS[g]}.` };
@@ -81,6 +108,9 @@ function rateNutrition(p) {
   if (babyFoodKind(p) === "formula") {
     return { points: 80, confidence: soldInEU(p) ? 0.7 : 0.4, baby: "formula",
       detail: soldInEU(p) ? "Baby formula: EU law sets what it must contain. Nutri-Score doesn't apply." : "Baby formula: the law sets what it must contain. Nutri-Score doesn't apply." };
+  }
+  if (hasTag(p.categories_tags, SUPPLEMENT_CATS)) {
+    return { points: 55, confidence: 0.4, supplement: true, detail: "Food supplement: taken in small doses, so it isn't rated like a food." };
   }
   const n = p.nutriments || {};
   const has = ["sugars_100g", "saturated-fat_100g", "salt_100g"].filter((k) => n[k] !== "" && n[k] != null && !isNaN(Number(n[k])));
@@ -113,6 +143,13 @@ function rateAdditives(p, additives) {
     const single = Number(p.ingredients_n) === 1 || hasTag(p.categories_tags, SINGLE_INGREDIENT_CATS) || [1, 2].includes(Number(p.nova_group));
     if (single) return { points: 90, confidence: 0.3, guess: true, detail: "No ingredient list, but this is a single-ingredient food, so probably no additives (not sure)." };
     if (babyFoodKind(p) && soldInEU(p)) return { points: 85, confidence: 0.3, guess: true, baby: true, detail: "No ingredient list. EU baby food may only use a short list of additives (estimate)." };
+    const t = typicalMaking(p);
+    if (t && t.add) {
+      const [median, none] = t.add;
+      // Unknown which additives, so count them as low-to-moderate concern on average.
+      return { points: clamp(100 - median * 10, 20, 100), confidence: 0.25, guess: true, typical: t,
+        detail: `No ingredient list. Most ${t.cat} list ${median === 0 ? "no additives" : `about ${median} additive${median > 1 ? "s" : ""}`}; ${Math.round(none * 100)}% have none (estimate).` };
+    }
     return { points: 70, confidence: 0, detail: "No ingredient list. Assumed average." };
   }
   let pts = 100;
@@ -130,7 +167,15 @@ function rateProcessing(p, additives) {
     return { points: NOVA_POINTS[nova], confidence: 1, detail: `NOVA ${nova} · ${NOVA_WORDS[nova]}.` };
   }
   const nIngr = p.ingredients_n || (ingredientTexts(p)[0] || "").split(",").filter(Boolean).length;
-  if (!nIngr) return { points: 50, confidence: 0, detail: "Processing level unknown. Assumed average." };
+  if (!nIngr) {
+    const t = typicalMaking(p);
+    if (t && t.nova) {
+      const [mode, share] = t.nova;
+      return { points: NOVA_POINTS[mode], confidence: 0.3 * share, guess: true, typical: t,
+        detail: `Most ${t.cat} are NOVA ${mode} (${Math.round(share * 100)}% of them) · ${NOVA_WORDS[mode]} (estimate).` };
+    }
+    return { points: 50, confidence: 0, detail: "Processing level unknown. Assumed average." };
+  }
   if (additives.length >= 2 || nIngr > 8) return { points: 25, confidence: 0.5, detail: "Likely ultra-processed (estimated from ingredients)." };
   if (nIngr <= 2 && additives.length === 0) return { points: 90, confidence: 0.5, detail: "Likely minimally processed (estimated)." };
   return { points: 55, confidence: 0.5, detail: "Likely processed (estimated from ingredients)." };
@@ -348,6 +393,7 @@ function highlights(p, parts, additives) {
   if (high.length) add(bad, "additives", `${high.length} high-concern additive${high.length > 1 ? "s" : ""}`, high.map(nm).join(", "));
   else if (mod.length) add(bad, "additives", `${mod.length} additive${mod.length > 1 ? "s" : ""} to limit`, mod.map(nm).join(", "));
   if (parts.pesticides.baby) add(good, "pesticides", "Strict pesticide limits", "EU baby food rules: 0.01 mg/kg at most");
+  if (parts.nutrition.alcohol) add(bad, "nutrition", "Alcohol", "No amount is safe for health (WHO)");
   if (parts.nutrition.baby === "formula") add(good, "nutrition", "Nutrients set by law", "EU rules for baby formula");
   if (parts.pesticides.points <= 35) add(bad, "pesticides", "Pesticide risk", "This food type often carries residues");
   const found = parts.chemicals.found || [];

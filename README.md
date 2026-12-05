@@ -18,9 +18,11 @@ Locally: `python3 -m http.server 8000` in this folder, then open http://localhos
 - `js/explain.js` + `js/knowledge.js`: the tap-to-open explanations behind every score part and highlight, each with sources
 - `js/ingredients.js`: ingredient list in the app language (database text, ingredient names, or labelled machine translation)
 - `data/category-profiles.json`: "compared with similar products" figures (Open Food Facts export, 4 Dec 2026, European labels)
+- `data/name-cats.json`: guesses a product's type from its name and brand when the database has no category (57% of European products). Loaded only when needed.
+- `data/cat-typical.json`: for each type of product, how processed it usually is (NOVA) and how many additives it usually lists. Used, marked as an estimate, when a product has no ingredient list.
 - `data/foods.json`, `js/foods-sources.js`: basic foods with no barcode (21,782) from the national food tables of Portugal (INSA), Denmark (DTU), France (ANSES-CIQUAL), the UK (CoFID), Norway (Matvaretabellen), Sweden (Livsmedelsverket) and the USA (USDA SR Legacy and Foundation Foods), with each table's required credit. Values copied, never averaged. Loaded on the first name search.
 - `js/foods.js`: basic-food search (English and original names; the person's own country's table first)
-- `tools/`: scripts that rebuild the generated data files (`build-data.mjs`, `build-profiles.mjs`, `build-toxicants.mjs`, `build-foods.mjs`). `tools/data/insa-names-en.tsv` holds the English names for the Portuguese table.
+- `tools/`: scripts that rebuild the generated data files (`build-data.mjs`, `build-profiles.mjs`, `build-toxicants.mjs`, `build-foods.mjs`, `build-categories.py`). `tools/data/insa-names-en.tsv` holds the English names for the Portuguese table.
 - `js/app.js`: screens, camera scanner (native BarcodeDetector, ZXing fallback for iPhone), offline cache and queue
 - `sw.js`: offline app shell
 - `vendor/zxing.min.js`: barcode reader library (@zxing/library 0.21.3, Apache-2.0)

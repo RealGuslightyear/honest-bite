@@ -21,6 +21,7 @@ export const SRC = {
   pdp: { t: "USDA Pesticide Data Program", u: "https://www.ams.usda.gov/pdp" },
   formulaLaw: { t: "EU infant and follow-on formula: Delegated Regulation (EU) 2016/127", u: "https://eur-lex.europa.eu/eli/reg_del/2016/127/oj" },
   babyFoodLaw: { t: "EU baby foods and baby cereals: Directive 2006/125/EC", u: "https://eur-lex.europa.eu/eli/dir/2006/125/oj" },
+  whoAlcohol: { t: "WHO Europe: No level of alcohol consumption is safe for our health (2023)", u: "https://www.who.int/europe/news/item/04-01-2023-no-level-of-alcohol-consumption-is-safe-for-our-health" },
   babyEc: { t: "European Commission: food for infants and young children", u: "https://food.ec.europa.eu/food-safety/labelling-and-nutrition/specific-groups/food-infants-and-young-children_en" },
 };
 

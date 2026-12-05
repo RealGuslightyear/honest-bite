@@ -195,6 +195,14 @@ async function run(device, scheme, tag) {
   check(/Allergens\s*milk/i.test(nb.replace(/\s+/g, ' ')) || (await page.$$eval('.chip', (l) => l.map((x) => x.textContent))).some((t) => /milk/.test(t)), `${tag}: milk allergen found in photo text`);
   check(nb.includes('photo of the label'), `${tag}: ingredients read from a pack photo and labelled`);
   await shot('19-nutriben');
+  // No category, no nutrition, no ingredients: type guessed from the name, typical values used
+  await go('#/p/5600000000105'); await page.waitForSelector('.verdict'); await page.waitForTimeout(1500);
+  const mel = (await page.textContent('#view')).replace(/\s+/g, ' ');
+  check(/Type guessed from the name: honeys/.test(mel), `${tag}: honey type guessed from its name`);
+  await shot('20-guessed-honey');
+  await go('#/p/5600000000112'); await page.waitForSelector('.verdict'); await page.waitForTimeout(1500);
+  const wine = (await page.textContent('#view')).replace(/\s+/g, ' ');
+  check(/Type guessed from the name: (red )?wines/.test(wine) && wine.includes('No amount is safe for health'), `${tag}: wine guessed and flagged as alcohol`);
   // horizontal overflow check on every main screen
   for (const h of ['#/', '#/p/3017624010701', '#/p/5601000000011', '#/p/3700000000042', '#/history', '#/profile', '#/about', '#/data', '#/f/INSA%3A636', '#/f/SR%3A171688', '#/search/banana', '#/compare/3017624010701/3274080005003']) {
     await go(h); await page.waitForTimeout(500);

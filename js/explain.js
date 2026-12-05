@@ -92,8 +92,19 @@ function explainNutrition(p, r, ctx) {
     rows.push({ t: "Breast milk is still the best food for babies, where possible." });
     return { rows, sources: [SRC.formulaLaw, SRC.babyEc] };
   }
+  if (part.alcohol) {
+    rows.push({ t: "The WHO says no amount of alcohol is safe for health. It is a known cause of cancer." });
+    rows.push({ t: "Nutri-Score isn't used for alcoholic drinks." });
+    return { rows, sources: [SRC.whoAlcohol] };
+  }
+  if (part.supplement) {
+    rows.push({ t: "Supplements are taken in small doses, so we don't rate them per 100 g like a food." });
+    rows.push({ t: "Check the dose on the pack, and ask a doctor or pharmacist if unsure." });
+    return { rows, sources: [SRC.off] };
+  }
   if (part.typical) {
     const t = part.typical, f = (v) => (v == null ? "?" : fmt(v));
+    if (p.categories_guessed) rows.push({ t: `Type guessed from the name: ${t.cat}.` });
     rows.push({ t: `Nobody has entered this pack's nutrition table yet. Typical ${t.cat} (${t.n.toLocaleString("en")} packs) have:` });
     rows.push({ b: "Sugars", t: `${f(t.sugars)} g` }, { b: "Saturated fat", t: `${f(t.sat)} g` }, { b: "Salt", t: `${f(t.salt)} g per 100 g.` });
     rows.push({ t: "We use these until the real numbers are added." });
@@ -135,6 +146,12 @@ export function explainAdditive(a) { return { rows: additiveRows(a), sources: un
 function explainAdditives(p, r) {
   const part = r.parts.additives;
   if (part.baby) return { rows: [{ t: "No ingredient list yet. EU law lets baby food use only a short list of additives, so we expect few." }], sources: [SRC.additivesLaw, SRC.babyEc] };
+  if (part.typical) {
+    const t = part.typical, rows = [];
+    if (p.categories_guessed) rows.push({ t: `Type guessed from the name: ${t.cat}.` });
+    rows.push({ t: `No ingredient list yet, so we used what's typical. Most ${t.cat} list ${t.add[0] ? `about ${t.add[0]} additive${t.add[0] > 1 ? "s" : ""}` : "no additives"}, and ${Math.round(t.add[1] * 100)}% have none (${t.add[2].toLocaleString("en")} products checked).` });
+    return { rows, sources: [TYP, SRC.off] };
+  }
   if (part.guess) return { rows: [{ t: "No ingredient list. Single-ingredient foods like this almost never have additives, so we guess none." }], sources: [SRC.off] };
   if (part.confidence === 0) return { rows: [{ t: "No ingredient list, so we couldn't check." }], sources: [SRC.off] };
   if (!r.additives.length) return { rows: [{ t: "No additives in the ingredients." }], sources: [SRC.additivesLaw, SRC.off] };
@@ -155,6 +172,11 @@ function explainProcessing(p, r) {
       });
       rows.push({ b: "Because of", t: `${[...new Set(names)].join(", ")}.` });
     }
+  } else if (r.parts.processing.typical) {
+    const t = r.parts.processing.typical, [mode, share, n] = t.nova;
+    if (p.categories_guessed) rows.push({ t: `Type guessed from the name: ${t.cat}.` });
+    rows.push({ t: `No ingredient list yet. ${Math.round(share * 100)}% of ${t.cat} (${n.toLocaleString("en")} checked) are NOVA ${mode}: ${NOVA_LONG[mode].replace(/^[^:]+:\s*/, "")}` });
+    return { rows, sources: [SRC.nova, TYP] };
   } else rows.push({ t: "No NOVA group for this product." });
   return { rows, sources: [SRC.nova, { t: "Open Food Facts: how NOVA groups are assigned", u: "https://world.openfoodfacts.org/nova" }] };
 }
