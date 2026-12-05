@@ -1,4 +1,4 @@
-import { scoreProduct, WEIGHTS, PART_LABELS, verdict, validBarcode, setProfiles, setCatTypical, ingredientTexts, allergensInText } from "./scoring.js";
+import { scoreProduct, WEIGHTS, PART_LABELS, verdict, validBarcode, setProfiles, setCatTypical, ingredientTexts, allergensInText, likelyAllergens } from "./scoring.js";
 import { loadNameModel, loadCatTypical, guessCategory } from "./guess.js";
 import { loadTagNames, englishTags } from "./tags.js";
 import { usdaLookup, usdaProduct, fillFromUsda, extraLookup } from "./usda.js";
@@ -24,7 +24,7 @@ const FIELDS = [
   "lang", "ingredients_lc", "ingredients", "nova_groups_markers", "serving_size", "serving_quantity", "environmental_score_data", "images",
 ].join(",");
 const FETCH_TIMEOUT = 12000;
-const APP_VERSION = "0.10.3";
+const APP_VERSION = "0.10.4";
 // Open Food Facts asks apps to identify themselves. Browsers can't set User-Agent, so we send app_name/app_version.
 const APP_ID = `app_name=HonestBite&app_version=${APP_VERSION}`;
 
@@ -597,6 +597,8 @@ async function renderProduct(code) {
   for (const a of fromText) allergenFrom.set(a, null);
   for (const a of r.additives) if (a.allergen && !allergenFrom.get(a.allergen)) allergenFrom.set(a.allergen, `${(a.name || a.code).toLowerCase()} (${a.code})`);
   const allergens = [...allergenFrom.keys()];
+  const likely = allergens.length ? [] : likelyAllergens(p);
+  const cap1 = (t) => t[0].toUpperCase() + t.slice(1);
   const traces = (p.traces_tags || []).map(tagName).filter((t) => !allergens.includes(t));
   const labels = labelEntries(p);
   const gmo = r.parts.chemicals.gmo;
@@ -686,11 +688,14 @@ async function renderProduct(code) {
         <div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px"><b>${esc(a.code)} · ${esc(a.name || "Additive")}</b><span class="lvl-tag">${a.level === "high" ? "High concern" : a.level === "moderate" ? "Limit" : "Low"}</span></div>
         <div class="small muted">${esc([role, a.allergen ? `contains ${a.allergen === "eggs" ? "egg protein" : a.allergen.replace(/-/g, " ")}` : ""].filter(Boolean).join(" · ") || a.why)}</div></div>${ic("down")}</summary><div class="ex" data-body></div></details>`;
       }).join("")
-      : `<p class="muted" style="margin:0">${esc(r.parts.additives.guess ? "Probably none: a single-ingredient food with no ingredient list in the database (not sure)." : r.parts.additives.confidence === 0 ? "No ingredient information available." : "No additives. Nothing artificial added.")}</p>`}
+      : `<p class="muted" style="margin:0">${esc(r.parts.additives.typical ? r.parts.additives.detail : r.parts.additives.guess ? "Probably none: a single-ingredient food with no ingredient list in the database (not sure)." : r.parts.additives.confidence === 0 ? "No ingredient information available." : "No additives. Nothing artificial added.")}</p>`}
     </div>
 
     <div class="card"><h2>Allergens</h2>
-      ${allergens.length ? `<div class="chips">${allergens.map((a) => `<span class="chip ${myAllergens.has(a) ? "hit" : ""}">${esc(a.replace(/-/g, " "))}${allergenFrom.get(a) ? `<span class="from"> · from ${esc(allergenFrom.get(a))}</span>` : ""}</span>`).join("")}</div>` : `<p class="muted" style="margin:0">None listed.</p>`}
+      ${allergens.length ? `<div class="chips">${allergens.map((a) => `<span class="chip ${myAllergens.has(a) ? "hit" : ""}">${esc(a.replace(/-/g, " "))}${allergenFrom.get(a) ? `<span class="from"> · from ${esc(allergenFrom.get(a))}</span>` : ""}</span>`).join("")}</div>` : (likely.length
+        ? `<div class="chips">${likely.map((x) => `<span class="chip ${myAllergens.has(x.key) ? "hit" : ""}">${esc(x.key.replace(/-/g, " "))}<span class="from"> · likely</span></span>`).join("")}</div>
+           <p class="small muted" style="margin:8px 0 0">No ingredient list yet. ${esc(likely.map((x) => `${cap1(x.key.replace(/-/g, " "))}: ${x.why}.`).join(" "))}</p>`
+        : !ingredientTexts(p).length ? `<p class="muted" style="margin:0">Unknown: there's no ingredient list yet. Check the pack.</p>` : `<p class="muted" style="margin:0">None listed.</p>`)}
       ${traces.length ? `<p class="small muted" style="margin:12px 0 0">May contain traces of ${esc(traces.map((t) => t.replace(/-/g, " ")).join(", "))}.</p>` : ""}
       ${fromText.length ? `<p class="small muted" style="margin:10px 0 0">Found by reading the ingredient list.</p>` : ""}
       <p class="small muted" style="margin:10px 0 0">If you have an allergy, always check the package too.</p>

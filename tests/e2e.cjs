@@ -206,6 +206,7 @@ async function run(device, scheme, tag) {
   await go('#/p/5600000000112'); await page.waitForSelector('.verdict'); await page.waitForTimeout(1500);
   const wine = (await page.textContent('#view')).replace(/\s+/g, ' ');
   check(/Type guessed from the name: (red )?wines/.test(wine) && wine.includes('No amount is safe for health'), `${tag}: wine guessed and flagged as alcohol`);
+  check(/sulphites · likely/i.test(wine) && !/None listed/.test(wine), `${tag}: wine shows likely sulphites, not "None listed"`);
   // Not in any database: reported in the background, and the person can photograph the label (read on the phone)
   if (tag === 'light') {
     const lp = await ctx.newPage();

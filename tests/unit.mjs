@@ -209,6 +209,17 @@ t("item 11: GMO still lowers the score and says why", () => {
     for (const k of Object.keys(rs.parts)) { const e = explain(k, stout, rs, { country: "portugal" }); assert.ok(e && (e.rows.length || (e.list || []).length), "explains " + k); }
     setCatTypical(null);
   });
+  t("no ingredient list: allergens that come with the food type are shown as likely, never as none", async () => {
+    const { likelyAllergens } = await import(APP + "scoring.js");
+    const beer = { product_name: "Biere brune", categories_tags: ["en:beverages", "en:alcoholic-beverages", "en:beers", "en:stouts"] };
+    assert.deepEqual(likelyAllergens(beer).map((x) => x.key), ["gluten"]);
+    const r = scoreProduct(beer, { allergens: ["gluten"] });
+    assert.ok(r.blocked && /Probably contains Gluten/.test(r.warnings[0].text), "gluten allergy blocks beer");
+    assert.deepEqual(likelyAllergens({ ...beer, labels_tags: ["en:no-gluten"] }), []);
+    assert.deepEqual(likelyAllergens({ categories_tags: ["en:wines", "en:red-wines"] }).map((x) => x.key), ["sulphur-dioxide-and-sulphites"]);
+    assert.deepEqual(likelyAllergens({ ...beer, ingredients_text: "Water, barley malt, hops" }), [], "a real ingredient list wins");
+    assert.ok(scoreProduct(beer, { pregnant: true }).warnings.some((w) => /alcohol/i.test(w.text)), "pregnancy warning for beer with no data");
+  });
   t("missing products reported to the form, only product details", async () => {
     const mem = {}; globalThis.localStorage = { getItem: (k) => mem[k] ?? null, setItem: (k, v) => { mem[k] = v; } };
     const { reportProduct, flushReports, pendingReports } = await import(APP + "report.js");

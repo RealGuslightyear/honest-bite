@@ -283,6 +283,38 @@ export function allergensInText(p) {
   return Object.entries(ALLERGEN_WORDS).filter(([, re]) => re.test(text)).map(([k]) => k);
 }
 
+// Allergens that come with the type of food itself (EU Regulation 1169/2011, Annex II), for products whose ingredient
+// list we don't have. Shown as "probably contains", never as a fact, and never as "none".
+const INHERENT_ALLERGENS = [
+  ["gluten", ["beers", "stouts", "ales", "lagers", "wheat-beers"], "beer is brewed from barley or wheat"],
+  ["gluten", ["breads", "pastas", "biscuits", "cakes", "wheat-flours", "crackers", "pizzas", "viennoiseries", "couscous", "semolinas", "bulgurs", "seitan"], "it's usually made from wheat"],
+  ["milk", ["cheeses", "yogurts", "milks", "butters", "creams", "dairy-desserts", "milk-chocolates", "ice-creams", "fermented-milk-products"], "it's made from milk"],
+  ["eggs", ["eggs", "mayonnaises", "meringues"], "it's made with eggs"],
+  ["fish", ["fishes", "canned-fishes", "tunas", "salmons", "sardines", "anchovies", "cods"], "it's fish"],
+  ["crustaceans", ["shrimps", "prawns", "crabs", "lobsters"], "it's a crustacean"],
+  ["molluscs", ["mussels", "clams", "squids", "octopus", "oysters"], "it's a mollusc"],
+  ["soybeans", ["tofu", "soy-sauces", "soy-beverages"], "it's made from soy"],
+  ["peanuts", ["peanuts", "peanut-butters"], "it's made from peanuts"],
+  ["nuts", ["almonds", "walnuts", "hazelnuts", "cashew-nuts", "pistachios", "nut-butters", "cocoa-and-hazelnuts-spreads"], "it's made from nuts"],
+  ["sesame-seeds", ["tahini", "sesame-seeds"], "it's made from sesame"],
+  ["mustard", ["mustards"], "it's mustard"],
+  ["sulphur-dioxide-and-sulphites", ["wines", "sparkling-wines"], "almost all wines contain added sulphites"],
+  ["lupin", ["lupin"], "it's made from lupin"],
+];
+export function likelyAllergens(p) {
+  if (ingredientTexts(p).length || (p.allergens_tags || []).length) return [];
+  const cats = (p.categories_tags || []).map((t) => t.replace(/^[a-z]{2}:/, ""));
+  const labels = (p.labels_tags || []).join(" ");
+  const out = [];
+  for (const [key, list, why] of INHERENT_ALLERGENS) {
+    if (!cats.some((c) => list.includes(c)) || out.some((x) => x.key === key)) continue;
+    if (key === "gluten" && (cats.some((c) => /gluten-free|sans-gluten|sin-gluten|sem-gluten/.test(c)) || /no-gluten|gluten-free/.test(labels))) continue;
+    if (key === "milk" && cats.some((c) => /plant-based|vegan/.test(c))) continue;
+    out.push({ key, why });
+  }
+  return out;
+}
+
 function personalWarnings(p, profile, additives) {
   const out = [];
   if (!profile) return out;
@@ -292,6 +324,10 @@ function personalWarnings(p, profile, additives) {
     if (!profile.allergens?.includes(key)) continue;
     if (contains.has(key)) out.push({ severity: "block", text: `Contains ${label}.` });
     else if (allergenTags.has(key)) out.push({ severity: "warn", text: `May contain traces of ${label}.` });
+  }
+  for (const { key, why } of likelyAllergens(p)) {
+    const label = (ALLERGENS.find(([k]) => k === key) || [key, key])[1];
+    if (profile.allergens?.includes(key) && !contains.has(key)) out.push({ severity: "block", text: `Probably contains ${label}: ${why}. Check the pack.` });
   }
   const analysis = p.ingredients_analysis_tags || [];
   if (profile.diet === "vegan") {
@@ -306,7 +342,7 @@ function personalWarnings(p, profile, additives) {
   if (profile.diabetic && n.sugars_100g > 10) out.push({ severity: "warn", text: `High sugar for diabetics (${n.sugars_100g} g per 100 g).` });
   const text = ingredientTexts(p).join(" \n ").toLowerCase();
   if (profile.pregnant) {
-    if (/alcohol|álcool|wine|vinho|rum\b/.test(text) || n.alcohol_100g > 0) out.push({ severity: "block", text: "Contains alcohol (avoid in pregnancy)." });
+    if (/alcohol|álcool|wine|vinho|rum\b/.test(text) || n.alcohol_100g > 0 || isAlcoholic(p)) out.push({ severity: "block", text: "Contains alcohol (avoid in pregnancy)." });
     if (/caffeine|cafeína|guarana/.test(text)) out.push({ severity: "warn", text: "Contains caffeine (limit in pregnancy)." });
     if (/raw milk|unpasteuri[sz]ed|leite cru|lait cru/.test(text)) out.push({ severity: "warn", text: "Made with raw milk (listeria risk in pregnancy)." });
   }
