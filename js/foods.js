@@ -21,7 +21,8 @@ function index(d) {
 
 export function foodValue(d, f, key) {
   const i = d.keys.indexOf(key);
-  return { v: i < 0 ? null : f.v[i], q: f.q ? f.q[i] : null };
+  const qi = f.q ? f.q[i] : null;
+  return { v: i < 0 ? null : f.v[i], q: qi == null ? null : d.quals[qi] };
 }
 
 const PREPARED = new Set(["dried", "dehydrated", "jam", "tart", "cake", "powder", "canned", "candied", "juice", "flake", "pudding", "syrup",

@@ -129,7 +129,7 @@ t("item 6: high salt explains the daily reference, the serving and similar produ
   assert.ok(r.highlights.bad.some((h) => h.key === "salt"));
   const ex = explain("salt", p, r, { profiles });
   const text = ex.rows.map((x) => `${x.b || ""} ${x.t}`).join(" | ");
-  assert.match(text, /88% of the daily reference \(6 g/); assert.match(text, /Per serving 5 g: 0\.27 g/); assert.match(text, /hot sauces sold in Europe/);
+  assert.match(text, /88% of an adult's daily amount/); assert.match(text, /Per serving 5 g: 0\.27 g/); assert.match(text, /Most hot sauces have/);
   assert.equal(categoryProfile(p, profiles).cat, "hot sauces");
 });
 t("item 6: processing names what made it ultra-processed; organic shows the proof", () => {

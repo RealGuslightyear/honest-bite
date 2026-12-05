@@ -23,6 +23,12 @@ const CREDITS = {
   DK: { short: "Denmark (DTU)", country: "denmark",
     credit: "The Danish Food Composition Database (http://fcdb.fooddata.dk), version 6.1, May 2026, The Food Institute, Technical University of Denmark",
     licence: "CC BY 4.0", url: "https://doi.org/10.11583/DTU.32312844" },
+  NO: { short: "Norway (Matvaretabellen)", country: "norway",
+    credit: "The Norwegian Food Composition Table 2026. The Norwegian Food Safety Authority. www.matvaretabellen.no",
+    licence: "CC BY 4.0", url: "https://www.matvaretabellen.no/" },
+  SE: { short: "Sweden (Livsmedelsverket)", country: "sweden",
+    credit: "Source: The Swedish Food Agency (Livsmedelsverket), food database",
+    licence: "CC BY 4.0", url: "https://www.livsmedelsverket.se/" },
   CIQUAL: { short: "France (ANSES-CIQUAL)", country: "france",
     credit: "ANSES. Ciqual French food composition table 2020",
     licence: "CC BY 4.0", url: "https://ciqual.anses.fr/" },
@@ -49,6 +55,7 @@ const insaEn = new Map(fs.readFileSync(path.join(here, "data/insa-names-en.tsv")
 const round = (v) => (v == null ? null : Math.abs(v) >= 100 ? Math.round(v) : Math.abs(v) >= 10 ? Math.round(v * 10) / 10 : Math.round(v * 1000) / 1000);
 const QWORDS = { "present, not quantified": "present, not measured" };
 
+const qList = [], qIndex = new Map(); // qualifier texts are stored once; foods point to them by number
 const foods = [];
 const sources = {};
 const skipped = {};
@@ -75,7 +82,7 @@ for (const f of all.foods) {
       qq = q.sodium_mg;
     } else { v = n[k]; qq = q[k]; }
     vals.push(round(v ?? null));
-    if (qq) quals[i] = QWORDS[qq] || qq;
+    if (qq) { const w = QWORDS[qq] || qq; if (!qIndex.has(w)) { qIndex.set(w, qList.length); qList.push(w); } quals[i] = qIndex.get(w); }
   }
   if (vals.every((v) => v == null)) continue;
   const id = f.id;
@@ -100,6 +107,7 @@ const out = {
   built: new Date().toISOString().slice(0, 10),
   rule: "Per 100 g edible portion (per 100 ml where marked). Values are copied from each table; nothing is averaged or filled in. A missing value means the table gives no number.",
   keys: KEYS,
+  quals: qList,
   sources,
   same,
   foods,

@@ -28,7 +28,7 @@ export const NUTRIENTS = {
   proteins: { name: "Protein", off: "proteins_100g", ri: 50, prof: "protein_g", good: true },
 };
 const WHO = {
-  salt: { t: "The WHO advises adults to eat less than 5 g of salt a day.", s: { t: "WHO fact sheet: Salt reduction", u: "https://www.who.int/news-room/fact-sheets/detail/salt-reduction" } },
+  salt: { t: "WHO: adults should eat under 5 g of salt a day.", s: { t: "WHO fact sheet: Salt reduction", u: "https://www.who.int/news-room/fact-sheets/detail/salt-reduction" } },
 };
 
 // Best matching category profile: the most specific category of the product that we have figures for.
@@ -49,23 +49,23 @@ function nutrientRows(key, p, ctx) {
   if (v == null) return [];
   const rows = [];
   let line = `${fmt(v)} g per 100 g`;
-  if (N.ri) line += ` = ${Math.round((v / N.ri) * 100)}% of the daily reference (${N.ri} g for an adult)`;
+  if (N.ri) line += ` (${Math.round((v / N.ri) * 100)}% of an adult's daily amount)`;
   rows.push({ b: N.name, t: line + "." });
   const serv = num(p.serving_quantity);
   if (serv && serv > 0 && serv < 2000) {
     const sv = (v * serv) / 100;
-    rows.push({ b: "Per serving", t: `${p.serving_size || fmt(serv) + " g"}: ${fmt(sv, 2)} g${N.ri ? ` = ${Math.round((sv / N.ri) * 100)}% of the daily reference` : ""}.` });
+    rows.push({ b: "Per serving", t: `${p.serving_size || fmt(serv) + " g"}: ${fmt(sv, 2)} g${N.ri ? ` (${Math.round((sv / N.ri) * 100)}%)` : ""}.` });
   }
   if (N.high != null) {
     const lvl = v > N.high ? "high" : v <= N.low ? "low" : "medium";
-    rows.push({ b: "Level", t: `${lvl[0].toUpperCase() + lvl.slice(1)} (UK guide: low is ${N.low} g or less, high is over ${N.high} g per 100 g).` });
+    rows.push({ b: "Level", t: lvl === "high" ? `High (over ${N.high} g).` : lvl === "low" ? `Low (${N.low} g or less).` : `Medium (${N.low} to ${N.high} g).` });
   }
   const prof = categoryProfile(p, ctx.profiles);
   const pr = prof && N.prof ? prof.get(N.prof) : null;
   if (pr) {
     const [p10, med, p90] = pr;
-    const where = v > p90 ? "more than 9 in 10 similar products" : v > med ? "more than most similar products" : v < p10 ? "less than 9 in 10 similar products" : v < med ? "less than most similar products" : "about the same as most similar products";
-    rows.push({ b: "Compared with similar products", t: `${prof.n.toLocaleString("en")} ${prof.cat} sold in Europe usually have ${fmt(p10)} to ${fmt(p90)} g (middle value ${fmt(med)} g). This one has ${where}. Figures from pack labels in Open Food Facts.` });
+    const where = v > p90 ? "much more than most" : v > med ? "more than most" : v < p10 ? "much less than most" : v < med ? "less than most" : "about the same as most";
+    rows.push({ b: "Similar products", t: `Most ${prof.cat} have ${fmt(p10)} to ${fmt(p90)} g. This one has ${where}.` });
   }
   if (WHO[key]) rows.push({ t: WHO[key].t });
   return rows;
@@ -85,27 +85,28 @@ export function explainNutrient(key, p, r, ctx) {
 function explainNutrition(p, r, ctx) {
   const g = (p.nutriscore_grade || "").toLowerCase();
   const rows = [];
-  if (NUTRI_WORDS[g]) rows.push({ b: `Nutri-Score ${g.toUpperCase()}`, t: `${NUTRI_WORDS[g]}. The scale goes from A (healthiest) to E (least healthy), comparing sugar, salt, saturated fat and calories with fibre, protein, fruit and vegetables.` });
-  else rows.push({ t: "This product has no Nutri-Score, so we estimated from the nutrients the label gives." });
+  if (NUTRI_WORDS[g]) rows.push({ t: "Nutri-Score: A is best, E is worst." });
+  else rows.push({ t: "No Nutri-Score, so we estimated from the label." });
   const list = [];
   for (const k of ["salt", "sugars", "saturated-fat", "fiber", "proteins"]) {
     const nr = nutrientRows(k, p, ctx);
-    if (nr.length) list.push(...nr.slice(0, 1), ...nr.slice(1).filter((x) => x.b === "Compared with similar products").map((x) => ({ ...x, b: "  Similar products" })));
+    if (nr.length) list.push(nr[0]);
   }
-  if (!list.length) rows.push({ t: "The database has no nutrition table for this product." });
+  if (!list.length) rows.push({ t: "No nutrition table for this product." });
   return { rows, list, sources: uniq([SRC.nutriscore, ...nutrientSources("nutrition", ctx)]) };
 }
 
+const cap = (t) => t[0].toUpperCase() + t.slice(1);
 function additiveRows(a) {
   const rows = [];
   const roles = a.role.slice(0, 3);
   rows.push({ b: `${a.code} · ${a.name || "name unknown"}${a.classes[0] ? ` (${roleWord(a)})` : ""}`,
-    t: roles.length ? `What it does: ${roles.map((x) => x.replace(/^[^:]+:\s*/, "")).join("; or ")}.` : "" });
-  rows.push({ t: `Concern: ${a.level === "high" ? "high" : a.level === "moderate" ? "limit it" : "low"}. ${a.why}` });
+    t: roles.length ? cap(roles.map((x) => x.replace(/^[^:]+:\s*/, "")).join("; or ")) + "." : "" });
+  rows.push({ b: a.level === "high" ? "High concern" : a.level === "moderate" ? "Limit it" : "Low concern", t: a.why });
   if (a.note) rows.push({ t: a.note });
-  if (a.efsa?.adi) rows.push({ t: `Safe daily amount (ADI, EFSA ${a.efsa.d.slice(0, 4)}): ${a.efsa.adi} mg per kg of body weight, about ${Math.round(a.efsa.adi * 70)} mg a day for a 70 kg adult and ${Math.round(a.efsa.adi * 20)} mg for a 20 kg child.` });
-  if (a.efsa?.risk === "high") rows.push({ t: "EFSA found that some people, often children, may go over this safe amount." });
-  if (a.fromText) rows.push({ t: `We found it in the ingredient list as "${a.foundAs}".` });
+  if (a.efsa?.adi) rows.push({ b: "Safe daily amount", t: `about ${Math.round(a.efsa.adi * 70)} mg for an adult, ${Math.round(a.efsa.adi * 20)} mg for a child${a.efsa?.risk === "high" ? ". Some children go over it" : ""}.` });
+  else if (a.efsa?.risk === "high") rows.push({ t: "Some people, often children, eat more than the safe amount." });
+  if (a.fromText) rows.push({ t: `Listed as "${a.foundAs}".` });
   return rows;
 }
 export function additiveSources(a) {
@@ -119,28 +120,27 @@ export function explainAdditive(a) { return { rows: additiveRows(a), sources: un
 
 function explainAdditives(p, r) {
   const part = r.parts.additives;
-  if (part.guess) return { rows: [{ t: "The database has no ingredient list for this product. It is a single-ingredient food (like oil, honey or rice), which almost never has additives, so we guess none. We're not sure." }], sources: [SRC.off] };
-  if (part.confidence === 0) return { rows: [{ t: "The database has no ingredient list for this product, so we can't check for additives. We assumed an average score." }], sources: [SRC.off] };
-  if (!r.additives.length) return { rows: [{ t: "We found no additives in the ingredient list. We check the database's own list and read the ingredients ourselves, in 7 languages." }], sources: [SRC.additivesLaw, SRC.off] };
+  if (part.guess) return { rows: [{ t: "No ingredient list. Single-ingredient foods like this almost never have additives, so we guess none." }], sources: [SRC.off] };
+  if (part.confidence === 0) return { rows: [{ t: "No ingredient list, so we couldn't check." }], sources: [SRC.off] };
+  if (!r.additives.length) return { rows: [{ t: "No additives in the ingredients." }], sources: [SRC.additivesLaw, SRC.off] };
   const list = r.additives.flatMap((a) => additiveRows(a));
-  return { rows: [{ t: "Each additive takes points off: 35 for high concern, 15 for one to limit, 5 for low concern." }], list, sources: uniq([...r.additives.flatMap(additiveSources), SRC.additivesLaw]) };
+  return { rows: [], list, sources: uniq([...r.additives.flatMap(additiveSources), SRC.additivesLaw]) };
 }
 
 function explainProcessing(p, r) {
   const nova = Number(p.nova_group);
   const rows = [];
   if (NOVA_LONG[nova]) {
-    rows.push({ b: `NOVA ${nova} · ${NOVA_WORDS[nova]}.`, t: NOVA_LONG[nova].replace(/^[^:]+:\s*/, (m) => "").replace(/^./, (c) => c.toUpperCase()) });
-    rows.push({ t: "The NOVA scale has 4 groups: 1 unprocessed, 2 cooking ingredients, 3 processed, 4 ultra-processed." });
+    rows.push({ t: NOVA_LONG[nova].replace(/^[^:]+:\s*/, "").replace(/^./, (c) => c.toUpperCase()) });
     const marks = (p.nova_groups_markers || {})[String(nova)] || [];
     if (marks.length && nova >= 3) {
       const names = marks.map(([kind, tag]) => {
         if (kind === "additives") { const a = lookupAdditive(tag); return `${a.name || a.code} (${a.code}, additive)`; }
         return tag.replace(/^[a-z]{2}:/, "").replace(/-/g, " ");
       });
-      rows.push({ b: `Why NOVA ${nova}`, t: `This product contains: ${[...new Set(names)].join(", ")}.` });
+      rows.push({ b: "Because of", t: `${[...new Set(names)].join(", ")}.` });
     }
-  } else rows.push({ t: `No NOVA group in the database. ${r.parts.processing.detail}` });
+  } else rows.push({ t: "No NOVA group for this product." });
   return { rows, sources: [SRC.nova, { t: "Open Food Facts: how NOVA groups are assigned", u: "https://world.openfoodfacts.org/nova" }] };
 }
 
@@ -153,17 +153,15 @@ function explainPesticides(p, r) {
   const gen = tox("pesticide_residues_general");
   const rows = [], sources = [];
   if (isOrganic(p)) {
-    rows.push({ t: "Certified organic: synthetic pesticides are not allowed, apart from a short approved list. Residues are much rarer, but not impossible (for example drift from nearby farms)." });
+    rows.push({ t: "Organic: synthetic pesticides aren't allowed. Residues are rare." });
     return { rows, sources: [SRC.organicLaw, SRC.organicEu] };
   }
-  rows.push({ t: "Nobody tested this exact pack. Pesticides can't be read from a barcode, so this is an estimate from the type of food and whether it is organic." });
-  if (part.crop) rows.push({ b: part.risk === "high" ? "Higher-residue food type" : "Lower-residue food type", t: part.risk === "high"
-    ? `This product contains ${part.crop.replace(/r$/, "ries")}-type ingredients, a food type that more often carries residues in EU and US testing.`
-    : `This product is a ${part.crop} type of food, which usually carries few residues in testing.` });
+  if (part.crop) rows.push({ t: part.risk === "high"
+    ? `Contains ${part.crop.replace(/r$/, "ries")}, which often carry residues in EU and US tests.`
+    : "This type of food usually has few residues in tests." });
   const recs = pesticideRecords(p);
-  for (const x of recs) rows.push({ b: x.name, t: `${x.summary} EU: ${x.eu}. USA: ${x.us}.` });
+  for (const x of recs) rows.push({ b: x.name, t: x.summary });
   if (gen) rows.push({ b: "Overall", t: gen.summary });
-  rows.push({ t: "Which pesticides are most often found on each crop: coming in a later update, from the EU and US per-crop testing tables. Washing and peeling remove part of the residues." });
   for (const x of [gen, ...recs].filter(Boolean)) for (const n of x.refs.slice(0, 3)) { const s = toxRef(n); if (s) sources.push(s); }
   sources.push(SRC.pdp);
   return { rows, sources: uniq(sources) };
@@ -181,23 +179,22 @@ function explainChemicals(p, r) {
   const part = r.parts.chemicals;
   if (part.confidence === 0) return { rows: [{ t: "No ingredient list, so we couldn't check. We assumed an average score." }], sources: [SRC.off] };
   const found = new Set(part.found || []);
-  const rows = [{ t: "We read the ingredient list for these. Points lost are shown for each one found:" }];
-  for (const [k, label, pen, why] of CHEM_ITEMS) rows.push({ b: `${found.has(k) ? "Found" : "Not found"}: ${label}`, t: found.has(k) ? `−${pen} points. ${why[0].toUpperCase() + why.slice(1)}.` : "" });
-  if (found.has("palm oil")) rows.push({ b: "Found: palm oil", t: "No points lost here; it counts in Environment." });
+  const rows = [];
+  for (const [k, label, pen, why] of CHEM_ITEMS) if (found.has(k)) rows.push({ b: `Found: ${label}`, t: `−${pen} points. ${why[0].toUpperCase() + why.slice(1)}.` });
+  if (found.has("palm oil")) rows.push({ b: "Found: palm oil", t: "Counted under Environment." });
   const g = explainGmo(p, r);
   return { rows: [...rows, ...g.rows], sources: g.sources };
 }
 function explainGmo(p, r) {
   const st = r.parts.chemicals.gmo;
   const rows = [{ b: "GMO", t: {
-    free: isOrganic(p) ? "Organic rules don't allow GMOs, so this product has none." : "The product carries a non-GMO label.",
-    contains: "The label declares genetically modified ingredients. −35 points.",
-    possible: "It contains a crop that is usually genetically modified in North America (like corn or soy) and has no GMO-free label. −15 points (\"Possible GMO\").",
-    unlikely: "It contains a crop that can be GM, but none is declared, and EU law requires GM ingredients to be labelled.",
-    none: "No ingredients that are commonly genetically modified.",
+    free: isOrganic(p) ? "Organic, so no GMOs." : "Has a non-GMO label.",
+    contains: "The label says it has GM ingredients. −35 points.",
+    possible: "Has corn, soy or similar, often GM in North America, and no GMO-free label. −15 points.",
+    unlikely: "Has a crop that can be GM, but none is declared (the EU requires a label).",
+    none: "No common GM ingredients.",
   }[st] || "Not checked." }];
-  if (st === "contains" || st === "possible") rows.push({ b: "Why it counts against the score", t: "Most GM crops are bred to tolerate weedkillers such as glyphosate, which raises their use and residues. Honest Bite counts this against the score." });
-  rows.push({ t: "EU rules: any GM ingredient above 0.9% must say \"genetically modified\" on the label. USA: only a \"bioengineered\" disclosure, which can be a QR code." });
+  if (st === "contains" || st === "possible") rows.push({ b: "Why it counts", t: "Most GM crops are bred to tolerate weedkillers like glyphosate, so more is sprayed and more residue is left." });
   const refs = [tox("gmo"), tox("glyphosate")].filter(Boolean).flatMap((x) => x.refs.slice(0, 3)).map(toxRef).filter(Boolean);
   return { rows, sources: uniq([SRC.gmoEu, SRC.gmoUs, SRC.organicLaw, ...refs]) };
 }
@@ -205,8 +202,8 @@ function explainGmo(p, r) {
 function explainEnvironment(p, r) {
   const g = (p.environmental_score_grade || p.ecoscore_grade || "").toLowerCase();
   const rows = [];
-  if (GREEN_WORDS[g]) rows.push({ b: `Green-Score ${g === "a-plus" ? "A+" : g.toUpperCase()}`, t: `${GREEN_WORDS[g]}. It starts from a life-cycle analysis of the food type (farming, processing, transport, packaging), then adds or removes points for this product's labels, origin and packaging.` });
-  else rows.push({ t: "No Green-Score for this product. We assumed an average score." });
+  if (GREEN_WORDS[g]) rows.push({ t: "Green-Score covers farming, processing, transport and packaging." });
+  else rows.push({ t: "No Green-Score for this product." });
   const d = p.environmental_score_data || p.ecoscore_data || {};
   const adj = d.adjustments || {};
   const pts = (x) => (x == null ? null : Number(x));
@@ -215,17 +212,16 @@ function explainEnvironment(p, r) {
   add("Origin of ingredients", pts(adj.origins_of_ingredients?.value));
   add("Packaging", pts(adj.packaging?.value));
   add("Threatened species", pts(adj.threatened_species?.value), adj.threatened_species?.ingredient ? ` (${String(adj.threatened_species.ingredient).replace(/^[a-z]{2}:/, "").replace(/-/g, " ")})` : "");
-  if ((p.ingredients_analysis_tags || []).includes("en:palm-oil")) rows.push({ t: "Contains palm oil, linked to tropical deforestation." });
+  if ((p.ingredients_analysis_tags || []).includes("en:palm-oil")) rows.push({ t: "Contains palm oil, linked to deforestation." });
   return { rows, sources: [SRC.green] };
 }
 
 function explainOrganic(p, r, ctx) {
   const entries = labelEntries(p).filter((e) => e.info.kind === "organic");
-  const rows = [{ b: "How we know", t: "The pack carries an organic label. Labels come from photos of the pack in the Open Food Facts database." }];
+  const rows = [{ b: "How we know", t: "The pack shows an organic label." }];
   for (const e of entries) {
-    rows.push({ b: e.info.name, t: e.info.what || "" });
-    if (e.info.yes) rows.push({ b: "What it requires", t: e.info.yes });
-    for (const c of e.codes) rows.push({ b: `Control code ${c.code}`, t: `Organic control body ${c.code.split("-").pop()}, approved for ${c.country}${c.bodies.length ? `: ${c.bodies.map((b) => b.name).join(" or ")}` : ""}.` });
+    if (e.info.yes) rows.push({ b: e.info.name, t: e.info.yes });
+    for (const c of e.codes) rows.push({ b: `Checked by ${c.code}`, t: c.bodies.length ? c.bodies.map((b) => b.name).join(" or ") + "." : `An approved control body in ${c.country}.` });
   }
   const sources = [SRC.organicEu, SRC.organicLaw, SRC.organicBodies];
   for (const e of entries) for (const c of e.codes) for (const b of c.bodies) if (b.url) sources.push({ t: `Certifier: ${b.name}`, u: b.url.replace(/^http:/, "https:") });

@@ -18,7 +18,7 @@ const FIELDS = [
   "lang", "ingredients_lc", "ingredients", "nova_groups_markers", "serving_size", "serving_quantity", "environmental_score_data",
 ].join(",");
 const FETCH_TIMEOUT = 12000;
-const APP_VERSION = "0.6.0";
+const APP_VERSION = "0.6.1";
 // Open Food Facts asks apps to identify themselves. Browsers can't set User-Agent, so we send app_name/app_version.
 const APP_ID = `app_name=HonestBite&app_version=${APP_VERSION}`;
 
@@ -65,17 +65,17 @@ const store = {
 };
 // Countries we can filter "Better choices" by (Open Food Facts country tags).
 const COUNTRIES = [["portugal", "Portugal"], ["spain", "Spain"], ["france", "France"], ["united-kingdom", "United Kingdom"], ["ireland", "Ireland"],
-  ["germany", "Germany"], ["italy", "Italy"], ["netherlands", "Netherlands"], ["belgium", "Belgium"], ["switzerland", "Switzerland"],
+  ["germany", "Germany"], ["denmark", "Denmark"], ["norway", "Norway"], ["sweden", "Sweden"], ["italy", "Italy"], ["netherlands", "Netherlands"], ["belgium", "Belgium"], ["switzerland", "Switzerland"],
   ["united-states", "United States"], ["canada", "Canada"], ["brazil", "Brazil"], ["world", "Anywhere"]];
 function guessCountry() {
   const tz = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch { return ""; } })();
   const TZ = { "Europe/Lisbon": "portugal", "Atlantic/Madeira": "portugal", "Atlantic/Azores": "portugal", "Europe/Madrid": "spain", "Europe/Paris": "france",
     "Europe/London": "united-kingdom", "Europe/Dublin": "ireland", "Europe/Berlin": "germany", "Europe/Rome": "italy", "Europe/Amsterdam": "netherlands",
-    "Europe/Brussels": "belgium", "Europe/Zurich": "switzerland", "America/Sao_Paulo": "brazil", "America/Toronto": "canada", "America/Vancouver": "canada" };
+    "Europe/Brussels": "belgium", "Europe/Copenhagen": "denmark", "Europe/Oslo": "norway", "Europe/Stockholm": "sweden", "Europe/Zurich": "switzerland", "America/Sao_Paulo": "brazil", "America/Toronto": "canada", "America/Vancouver": "canada" };
   if (TZ[tz]) return TZ[tz];
   if (tz.startsWith("America/")) return "united-states";
   const region = (navigator.language || "").split("-")[1]?.toUpperCase();
-  const R = { PT: "portugal", ES: "spain", FR: "france", GB: "united-kingdom", IE: "ireland", DE: "germany", IT: "italy", NL: "netherlands", BE: "belgium", CH: "switzerland", US: "united-states", CA: "canada", BR: "brazil" };
+  const R = { DK: "denmark", NO: "norway", SE: "sweden", PT: "portugal", ES: "spain", FR: "france", GB: "united-kingdom", IE: "ireland", DE: "germany", IT: "italy", NL: "netherlands", BE: "belgium", CH: "switzerland", US: "united-states", CA: "canada", BR: "brazil" };
   return R[region] || "world";
 }
 const DEFAULT_PROFILE = { allergens: [], diet: "none", diabetic: false, pregnant: false, kids: false, country: null };
@@ -525,10 +525,9 @@ async function renderProduct(code) {
   const panel = (build) => { const id = "x" + ++pid; panels.set(id, build); return id; };
   setHeader(productName(p), { back: true });
 
-  const hlItem = (h, good) => {
-    const id = panel(() => explain(h.key, p, r, ctx));
-    return `<details class="hl-item x" data-x="${id}"><summary><span class="ic">${ic(good ? "check" : "alert")}</span><span class="grow"><b>${esc(h.title)}</b><span class="small muted">${esc(h.sub)}</span></span>${ic("down")}</summary><div class="ex" data-body></div></details>`;
-  };
+  // "Watch out" and "The good" lines jump down to the explanation they come from, and open it.
+  const hlItem = (h, good) => `<button class="hl-item" data-go="${esc(h.key)}"><span class="ic">${ic(good ? "check" : "alert")}</span><span class="grow"><b>${esc(h.title)}</b><span class="small muted">${esc(h.sub)}</span></span>${ic("down")}</button>`;
+
 
   view.innerHTML = `
     ${fromCache ? `<div class="banner info">${ic("wifiOff")}<div>Offline. Showing the copy saved on your phone.</div></div>` : ""}
@@ -562,7 +561,7 @@ async function renderProduct(code) {
     </section>
 
     ${r.highlights.good.length || r.highlights.bad.length ? `<div class="card hl-grid">
-      <p class="small muted tap-hint">Tap any line to see why.</p>
+      <p class="small muted tap-hint">Tap a line to jump to why.</p>
       ${r.highlights.bad.length ? `<div class="hl bad"><h3>Watch out</h3>${r.highlights.bad.map((h) => hlItem(h, false)).join("")}</div>` : ""}
       ${r.highlights.good.length ? `<div class="hl good"><h3>The good</h3>${r.highlights.good.map((h) => hlItem(h, true)).join("")}</div>` : ""}
     </div>` : ""}
@@ -582,13 +581,13 @@ async function renderProduct(code) {
       ${Object.keys(WEIGHTS).map((k) => {
         const part = r.parts[k]; const t = verdict(part.points).tone;
         const id = panel(() => explain(k, p, r, ctx));
-        return `<details class="part x tone-${t}" data-x="${id}"><summary><div class="grow"><div class="part-top"><span>${PART_LABELS[k]}${part.confidence < 1 ? `<span class="est">${part.confidence === 0 ? "NO DATA" : "ESTIMATE"}</span>` : ""}</span><span><span class="wt">${WEIGHTS[k]}% · </span><span class="pts">${Math.round(part.points)}</span></span></div>
+        return `<details class="part x tone-${t}" data-x="${id}" data-part="${k}"><summary><div class="grow"><div class="part-top"><span>${PART_LABELS[k]}${part.confidence < 1 ? `<span class="est">${part.confidence === 0 ? "NO DATA" : "ESTIMATE"}</span>` : ""}</span><span><span class="wt">${WEIGHTS[k]}% · </span><span class="pts">${Math.round(part.points)}</span></span></div>
           <div class="bar"><i data-w="${Math.max(3, part.points)}"></i></div>
           <div class="small muted">${esc(part.detail)}</div></div>${ic("down")}</summary><div class="ex" data-body></div></details>`;
       }).join("")}
     </div>
 
-    <div class="card"><h2>Additives${r.additives.length ? ` (${r.additives.length})` : ""}</h2>
+    <div class="card" id="addCard"><h2>Additives${r.additives.length ? ` (${r.additives.length})` : ""}</h2>
       ${r.additives.length ? `<div class="legend"><span><i style="background:var(--bad)"></i>High concern</span><span><i style="background:var(--poor)"></i>Limit</span><span><i style="background:var(--grey)"></i>Low concern</span></div>` + r.additives.map((a) => {
         const id = panel(() => explainAdditive(a));
         const role = roleWord(a);
@@ -608,7 +607,7 @@ async function renderProduct(code) {
     ${labels.length ? `<div class="card"><h2>Labels and certifications</h2>
       ${labels.map((e) => {
         const short = e.codes.length ? e.codes.map((c) => `${c.code} · organic control body, ${c.country}`).join("; ") : e.info.what ? e.info.what.split(". ")[0].replace(/\.$/, "") : "Label shown on the pack";
-        return `<details class="lab-item x"><summary><span class="ic">${ic(e.info.kind === "organic" ? "leaf" : e.info.kind === "packaging" ? "box" : "shield")}</span><span class="grow"><b>${esc(e.info.name)}</b><span class="small muted">${esc(short)}</span></span>${ic("down")}</summary>
+        return `<details class="lab-item x"${e.info.kind === "organic" ? " data-organic" : ""}><summary><span class="ic">${ic(e.info.kind === "organic" ? "leaf" : e.info.kind === "packaging" ? "box" : "shield")}</span><span class="grow"><b>${esc(e.info.name)}</b><span class="small muted">${esc(short)}</span></span>${ic("down")}</summary>
         <div class="ex">${labelBody(e, p)}</div></details>`;
       }).join("")}</div>` : ""}
 
@@ -626,6 +625,18 @@ async function renderProduct(code) {
     ctx.profiles = PROFILES;
     try { body.innerHTML = explainHTML(panels.get(d.dataset.x)()); } catch (e) { body.innerHTML = `<p class="small muted">Couldn't build this explanation.</p>`; console.error(e); }
     body.dataset.done = "1";
+  }));
+  const TARGET = { salt: "nutrition", sugars: "nutrition", "saturated-fat": "nutrition", fat: "nutrition", fiber: "nutrition", proteins: "nutrition", gmo: "chemicals" };
+  view.querySelectorAll("[data-go]").forEach((b) => (b.onclick = () => {
+    const key = b.dataset.go;
+    let el = null, open = null;
+    if (key === "additives") { el = $("#addCard"); open = el && (el.querySelector("details.add.lvl-high, details.add.lvl-moderate") || null); }
+    else if (key === "organic") { el = view.querySelector("details[data-organic]"); open = el; }
+    if (!el) { el = view.querySelector(`details.part[data-part="${TARGET[key] || key}"]`); open = el; }
+    if (!el) return;
+    if (open && !open.open) open.open = true;
+    el.scrollIntoView({ behavior: "smooth", block: "start" });
+    el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
   }));
   renderIngredients(p, token);
 
@@ -998,7 +1009,7 @@ function renderAbout() {
       <button class="btn block" id="donate">${ic("heart")}Donate</button>
     </div>
     <div class="card"><h2>Data and sources</h2>
-      <p class="small muted" style="margin-top:0">Contains data from <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a>, available under the <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">Open Database License</a>. Basic foods come from the national food tables of Portugal (INSA), Denmark (DTU), France, the UK and the USA.</p>
+      <p class="small muted" style="margin-top:0">Contains data from <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a>, available under the <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">Open Database License</a>. Basic foods come from the national food tables of Portugal (INSA), Denmark (DTU), Norway, Sweden, France, the UK and the USA.</p>
       <a class="btn secondary block" href="#/data">${ic("info")}About our data</a></div>
     <button class="btn ghost block" id="replayIntro">Show the welcome tour again</button>
     <p class="footer-note">Version ${APP_VERSION} · test release</p>`;

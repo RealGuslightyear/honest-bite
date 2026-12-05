@@ -133,19 +133,22 @@ async function run(device, scheme, tag) {
   await page.click('.lab-item summary'); await page.waitForTimeout(200);
   check((await page.textContent('.lab-item .ex')).includes('does NOT mean'), `${tag}: Green Dot explained`);
   check(await page.$('.lab-item .ex a[href^="https://www.pro-e.org"]'), `${tag}: Green Dot official link`);
-  // tap a Watch out line and a score part: explanation with sources opens; two stay open together
-  await page.click('.hl.bad details.hl-item >> nth=0 >> summary'); await page.waitForTimeout(200);
+  // tap a Watch out line: no drop-down, it jumps to its explanation further down and opens it; a second part stays open too
+  await page.click('.hl.bad button.hl-item >> nth=0'); await page.waitForTimeout(1500);
+  const jump = await page.evaluate(() => { const d = document.querySelector('details.part[open], details.add[open]'); return d ? Math.round(d.getBoundingClientRect().top) : null; });
+  check(jump != null && jump >= 0 && jump < 300, `${tag}: Watch out line jumps to its explanation and opens it (top ${jump})`);
+  check(!(await page.$('.hl details')), `${tag}: Watch out lines are not drop-downs`);
   await page.click('details.part >> nth=2 >> summary'); await page.waitForTimeout(200);
   check(await page.$$eval('details.x[open] .ex .refs li', (l) => l.length) > 1, `${tag}: explanations show sources`);
   check(await page.$$eval('details.x[open]', (l) => l.length) >= 2, `${tag}: several panels open together`);
   await page.click('details.add >> nth=0 >> summary'); await page.waitForTimeout(250); await shot('16-doce-explained');
-  check((await page.textContent('details.add[open] .ex')).includes('What it does'), `${tag}: additive explained`);
+  check((await page.textContent('details.add[open] .ex')).match(/concern|Limit it/), `${tag}: additive explained`);
   // Piri-piri: high salt shows the daily reference and similar products
   await go('#/p/5601000000028'); await page.waitForSelector('.verdict'); await page.waitForTimeout(900);
-  const saltIdx = await page.$$eval('.hl.bad details.hl-item', (l) => l.findIndex((d) => d.textContent.includes('High salt')));
-  await page.click(`.hl.bad details.hl-item >> nth=${saltIdx} >> summary`); await page.waitForTimeout(250);
-  const salt = await page.textContent('.hl.bad details.hl-item[open] .ex');
-  check(salt.includes('88% of the daily reference') && salt.includes('hot sauces sold in Europe'), `${tag}: salt explained with reference and similar products`);
+  const saltIdx = await page.$$eval('.hl.bad button.hl-item', (l) => l.findIndex((d) => d.textContent.includes('High salt')));
+  await page.click(`.hl.bad button.hl-item >> nth=${saltIdx}`); await page.waitForTimeout(900);
+  const salt = await page.textContent('details.part[data-part="nutrition"][open] .ex');
+  check(salt.includes("88% of an adult's daily amount"), `${tag}: High salt jumps to the salt explanation`);
   check((await page.textContent('#view')).includes('NOVA 4 · ultra-processed'), `${tag}: NOVA explained in plain words`);
   await shot('17-piri-salt');
   // Parmesan: egg allergen linked to lysozyme

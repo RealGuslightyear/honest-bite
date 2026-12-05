@@ -20,6 +20,26 @@ export const FOOD_SOURCES = {
   "url": "https://doi.org/10.11583/DTU.32312844",
   "foods": 1390
  },
+ "NO": {
+  "name": "Norwegian Food Composition Table 2026 (Matvaretabellen)",
+  "release": "2026",
+  "short": "Norway (Matvaretabellen)",
+  "country": "norway",
+  "credit": "The Norwegian Food Composition Table 2026. The Norwegian Food Safety Authority. www.matvaretabellen.no",
+  "licence": "CC BY 4.0",
+  "url": "https://www.matvaretabellen.no/",
+  "foods": 2121
+ },
+ "SE": {
+  "name": "Swedish Food Agency food database (Livsmedelsdatabasen)",
+  "release": "2026 (record versions dated June 2026), read from the official API on 5 December 2026",
+  "short": "Sweden (Livsmedelsverket)",
+  "country": "sweden",
+  "credit": "Source: The Swedish Food Agency (Livsmedelsverket), food database",
+  "licence": "CC BY 4.0",
+  "url": "https://www.livsmedelsverket.se/",
+  "foods": 2606
+ },
  "CIQUAL": {
   "name": "ANSES-CIQUAL French food composition table 2020",
   "release": "2020",
