@@ -1,0 +1,45 @@
+# Reads ingredient lists from Open Food Facts pack-photo text (Google Cloud Vision OCR published in the
+# openfoodfacts-images AWS open-data bucket) for products that have none typed in.
+# Runs on push to this branch when tools/ingredients/run.json changes. Results land in ingredients-results/.
+name: Read ingredients from pack photos
+on:
+  push:
+    paths: [tools/ingredients/run.json]
+  workflow_dispatch:
+permissions: {contents: write}
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: {chunks: "${{ steps.p.outputs.chunks }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: echo "chunks=$(python3 -c "import json;r=json.load(open('tools/ingredients/run.json'));print(json.dumps(list(range(r['start'],r['start']+r['count']))))")" >> $GITHUB_OUTPUT
+  read:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy: {max-parallel: 20, fail-fast: false, matrix: {chunk: "${{ fromJson(needs.plan.outputs.chunks) }}"}}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          L=$(python3 -c "import json;print(json.load(open('tools/ingredients/run.json'))['list'])")
+          S=$(python3 -c "import json;print(json.load(open('tools/ingredients/run.json'))['size'])")
+          gzip -dc "$L" | sed -n "$(( ${{ matrix.chunk }}*S+1 )),$(( (${{ matrix.chunk }}+1)*S ))p" > part.txt
+          python3 -I tools/ingredients/ocr.py part.txt out.jsonl > /dev/null
+          mkdir -p res && gzip -c out.jsonl > res/$(basename $L .txt.gz)-$(printf %04d ${{ matrix.chunk }}).jsonl.gz
+      - uses: actions/upload-artifact@v4
+        with: {name: "c_${{ matrix.chunk }}", path: res/}
+  save:
+    needs: read
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {path: dl}
+      - run: |
+          mkdir -p ingredients-results && find dl -name '*.jsonl.gz' -exec cp {} ingredients-results/ \;
+          git config user.name "github-actions[bot]"; git config user.email "41898099+github-actions[bot]@users.noreply.github.com"
+          git add ingredients-results && git commit -m "Ingredient lists read from pack photos ($(ls ingredients-results | wc -l) files)" || exit 0
+          for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
