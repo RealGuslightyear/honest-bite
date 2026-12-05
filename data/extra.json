@@ -1,1 +1,53 @@
-{}
+{
+ "5609060032317": {
+  "product_name": "Bebida de Cappuccino",
+  "product_name_en": "Cappuccino drink",
+  "brands": "Go Chill",
+  "quantity": "230 ml",
+  "lang": "pt",
+  "categories_tags": [
+   "en:beverages",
+   "en:coffee-drinks",
+   "en:iced-coffees"
+  ],
+  "countries_tags": [
+   "en:portugal"
+  ],
+  "nutriments": {
+   "energy-kj_100g": 362,
+   "energy-kcal_100g": 86,
+   "fat_100g": 2.7,
+   "saturated-fat_100g": 1.7,
+   "carbohydrates_100g": 12,
+   "sugars_100g": 8.4,
+   "proteins_100g": 3,
+   "salt_100g": 0.2
+  },
+  "nutrition_data_per": "100ml",
+  "source_url": "https://www.elcorteingles.pt/supermercado/0105220644000331-go-chill-bebida-de-cappuccino-embalagem-230-ml/",
+  "source_note": "El Corte Inglés product page (EAN shown). Ingredients not published there."
+ },
+ "5600389821163": {
+  "product_name": "Nutribén Natal Pro Alfa",
+  "product_name_en": "Natal Pro Alfa infant formula",
+  "brands": "Nutribén",
+  "quantity": "800 g",
+  "lang": "pt",
+  "categories_tags": [
+   "en:baby-foods",
+   "en:baby-milks",
+   "en:infant-formulas"
+  ],
+  "countries_tags": [
+   "en:portugal"
+  ],
+  "allergens_tags": [
+   "en:milk",
+   "en:fish",
+   "en:soybeans"
+  ],
+  "nutriments": {},
+  "source_url": "https://www.auchan.pt/pt/o-mundo-do-bebe/preparacao-e-alimentacao-infantil/leite-bebe-e-infantil/leites-especiais/leite-nutriben-natal-pro-alfa-800g/2484241.html",
+  "source_note": "Auchan product page (EAN shown). Allergens from its ingredient list (skimmed milk, fish oil, soy lecithin). Nutrition there is per 100 ml prepared, so not entered as per 100 g."
+ }
+}
