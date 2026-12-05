@@ -7,7 +7,9 @@ import { NUTRI_WORDS, NOVA_WORDS, GREEN_WORDS, SINGLE_INGREDIENT_CATS } from "./
 const cap1 = (t) => t[0].toUpperCase() + t.slice(1);
 export { lookupAdditive };
 
-export const WEIGHTS = { nutrition: 30, additives: 20, processing: 15, pesticides: 15, chemicals: 10, environment: 10 };
+// Set by Augusto 2026-12-05 (nearer Yuka, which is nutrition 60, additives 30, organic 10). Environment is shown for information only.
+export const WEIGHTS = { nutrition: 40, processing: 20, additives: 20, chemicals: 12.5, pesticides: 7.5 };
+export const INFO_PARTS = ["environment"];
 export const PART_LABELS = {
   nutrition: "Nutrition", additives: "Additives", processing: "Processing",
   pesticides: "Pesticides", chemicals: "Chemicals & GMO", environment: "Environment",

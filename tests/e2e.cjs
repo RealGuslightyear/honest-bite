@@ -213,6 +213,7 @@ async function run(device, scheme, tag) {
   await go('#/p/5600000000136'); await page.waitForSelector('.verdict'); await page.waitForTimeout(500);
   const stout = (await page.textContent('#view')).replace(/\s+/g, ' ');
   check(stout.includes('Super Bock: Stout'), `${tag}: title is "Super Bock: Stout"`);
+  check(/Info only, not in the score/.test(stout), `${tag}: environment shown as info only`);
   check(/Barley in EU tests/.test(stout) && /lower climate impact than 84% of foods/.test(stout) && !/Assumed average/i.test(stout), `${tag}: stout uses residue tests and AGRIBALYSE, no "assumed average"`);
   // Not in any database: reported in the background, and the person can photograph the label (read on the phone)
   if (tag === 'light') {

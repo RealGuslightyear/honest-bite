@@ -1,4 +1,4 @@
-import { scoreProduct, WEIGHTS, PART_LABELS, verdict, validBarcode, setProfiles, setCatTypical, setEvidence, ingredientTexts, allergensInText, likelyAllergens } from "./scoring.js";
+import { scoreProduct, WEIGHTS, INFO_PARTS, PART_LABELS, verdict, validBarcode, setProfiles, setCatTypical, setEvidence, ingredientTexts, allergensInText, likelyAllergens } from "./scoring.js";
 import { loadNameModel, loadCatTypical, guessCategory } from "./guess.js";
 import { loadPesticides, loadEnvironment, loadAdditivesEfsa } from "./evidence.js";
 import { loadTagNames, englishTags } from "./tags.js";
@@ -26,7 +26,7 @@ const FIELDS = [
   "lang", "ingredients_lc", "ingredients", "nova_groups_markers", "serving_size", "serving_quantity", "environmental_score_data", "images",
 ].join(",");
 const FETCH_TIMEOUT = 12000;
-const APP_VERSION = "0.11.0";
+const APP_VERSION = "0.12.0";
 // Open Food Facts asks apps to identify themselves. Browsers can't set User-Agent, so we send app_name/app_version.
 const APP_ID = `app_name=HonestBite&app_version=${APP_VERSION}`;
 
@@ -679,10 +679,10 @@ async function renderProduct(code) {
 
     <div class="card"><h2>Why this score</h2>
       <p class="small muted tap-hint">Tap a part to see what's behind it.</p>
-      ${Object.keys(WEIGHTS).map((k) => {
+      ${[...Object.keys(WEIGHTS), ...INFO_PARTS].map((k) => {
         const part = r.parts[k]; const t = verdict(part.points).tone;
         const id = panel(() => explain(k, p, r, ctx));
-        return `<details class="part x tone-${t}" data-x="${id}" data-part="${k}"><summary><div class="grow"><div class="part-top"><span>${PART_LABELS[k]}${part.confidence < 1 ? `<span class="est">${part.confidence === 0 ? "NO DATA" : "ESTIMATE"}</span>` : ""}</span><span><span class="wt">${WEIGHTS[k]}% · </span><span class="pts">${Math.round(part.points)}</span></span></div>
+        return `<details class="part x tone-${t}" data-x="${id}" data-part="${k}"><summary><div class="grow"><div class="part-top"><span>${PART_LABELS[k]}${part.confidence < 1 ? `<span class="est">${part.confidence === 0 ? "NO DATA" : "ESTIMATE"}</span>` : ""}</span><span><span class="wt">${WEIGHTS[k] ? `${WEIGHTS[k]}% · ` : "Info only, not in the score · "}</span><span class="pts">${Math.round(part.points)}</span></span></div>
           <div class="bar"><i data-w="${Math.max(3, part.points)}"></i></div>
           <div class="small muted">${esc(part.detail)}</div></div>${ic("down")}</summary><div class="ex" data-body></div></details>`;
       }).join("")}
@@ -1111,7 +1111,7 @@ async function renderCompare(a, b) {
   const hc = (X) => X.r.additives.filter((x) => x.level !== "low").length;
   view.innerHTML = `<div class="cmp-head">${col(A, "a")}${col(B, "b")}</div>
     <div class="card" style="margin-top:14px"><h2>Side by side</h2>
-      ${Object.keys(WEIGHTS).map((k) => row(PART_LABELS[k], Math.round(A.r.parts[k].points), Math.round(B.r.parts[k].points))).join("")}
+      ${[...Object.keys(WEIGHTS), ...INFO_PARTS].map((k) => row(PART_LABELS[k] + (WEIGHTS[k] ? "" : " (info only)"), Math.round(A.r.parts[k].points), Math.round(B.r.parts[k].points))).join("")}
       ${row("Additives of concern", hc(A), hc(B), false)}
       ${row("Sugar /100g", n(A, "sugars_100g"), n(B, "sugars_100g"), false, (v) => v.toFixed(1) + " g")}
       ${row("Salt /100g", n(A, "salt_100g"), n(B, "salt_100g"), false, (v) => v.toFixed(2) + " g")}
@@ -1162,10 +1162,11 @@ function renderAbout() {
   newRender(); stopScanner(); setHeader("About"); setTab("about");
   view.innerHTML = `
     <div class="card"><h2>How the score works</h2>
-      <p class="small muted" style="margin-top:0">Every product gets one score from 1 to 100, built from six parts:</p>
-      <div class="weights">${Object.keys(WEIGHTS).map((k) => `<div class="w"><span>${PART_LABELS[k]}</span><div class="bar"><i style="width:${WEIGHTS[k] / 30 * 100}%"></i></div><b>${WEIGHTS[k]}%</b></div>`).join("")}</div>
+      <p class="small muted" style="margin-top:0">Every product gets one score from 1 to 100, built from five parts. Nutrition counts most:</p>
+      <div class="weights">${Object.keys(WEIGHTS).map((k) => `<div class="w"><span>${PART_LABELS[k]}</span><div class="bar"><i style="width:${WEIGHTS[k] / 40 * 100}%"></i></div><b>${WEIGHTS[k]}%</b></div>`).join("")}</div>
+      <p class="small muted">Environmental impact is shown on every product for information, but doesn't change the score.</p>
       <p class="small muted">A high-concern additive caps the score at 49, and two or more cap it at 35. Ultra-processed food with poor nutrition is capped at 39. When information is missing we say "Not sure" and still give our best estimate.</p>
-      <p class="small muted" style="margin-bottom:0">Pesticides can't be measured from a barcode. We use organic certification and how much residue that type of food usually carries.</p>
+      <p class="small muted" style="margin-bottom:0">Pesticides can't be measured from a barcode. Organic scores full marks; otherwise we use official residue tests for the main crop (EU, or US for US shoppers).</p>
     </div>
     <div class="card"><h2>Our promise</h2>
       <div class="hl good">
