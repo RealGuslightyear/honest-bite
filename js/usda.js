@@ -33,3 +33,11 @@ export function fillFromUsda(p, row) {
   if (filled.length) p.source_usda = { fdc: row.f, category: row.c, filled };
   return filled;
 }
+
+// Products people reported missing that we researched and added ourselves (data/extra.json, Open Food Facts field
+// names, each with the page the facts came from in "source_url").
+let extraP = null;
+export function extraLookup(code, fetchFn = fetch) {
+  extraP = extraP || fetchFn("data/extra.json").then((r) => (r.ok ? r.json() : {})).catch(() => { extraP = null; return {}; });
+  return extraP.then((d) => { const p = d[keyOf(code)]; return p ? { ...p, code, nutriments: { ...(p.nutriments || {}) } } : null; });
+}
