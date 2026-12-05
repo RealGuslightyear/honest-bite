@@ -138,6 +138,11 @@ async function run(device, scheme, tag) {
   const jump = await page.evaluate(() => { const d = document.querySelector('details.part[open], details.add[open]'); return d ? Math.round(d.getBoundingClientRect().top) : null; });
   check(jump != null && jump >= 0 && jump < 300, `${tag}: Watch out line jumps to its explanation and opens it (top ${jump})`);
   check(!(await page.$('.hl details')), `${tag}: Watch out lines are not drop-downs`);
+  check(await page.isVisible('#returnBtn'), `${tag}: up arrow shown after the jump`);
+  await page.click('#returnBtn'); await page.waitForTimeout(1200);
+  const back = await page.evaluate(() => Math.round(document.querySelector('.hl.bad button.hl-item').getBoundingClientRect().top));
+  check(back > 0 && back < 900 && !(await page.isVisible('#returnBtn')), `${tag}: up arrow takes you back to the Watch out line (top ${back})`);
+  await shot('16a-returned', false);
   await page.click('details.part >> nth=2 >> summary'); await page.waitForTimeout(200);
   check(await page.$$eval('details.x[open] .ex .refs li', (l) => l.length) > 1, `${tag}: explanations show sources`);
   check(await page.$$eval('details.x[open]', (l) => l.length) >= 2, `${tag}: several panels open together`);

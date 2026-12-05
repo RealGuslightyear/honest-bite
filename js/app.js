@@ -18,7 +18,7 @@ const FIELDS = [
   "lang", "ingredients_lc", "ingredients", "nova_groups_markers", "serving_size", "serving_quantity", "environmental_score_data",
 ].join(",");
 const FETCH_TIMEOUT = 12000;
-const APP_VERSION = "0.6.1";
+const APP_VERSION = "0.6.2";
 // Open Food Facts asks apps to identify themselves. Browsers can't set User-Agent, so we send app_name/app_version.
 const APP_ID = `app_name=HonestBite&app_version=${APP_VERSION}`;
 
@@ -201,6 +201,23 @@ function trackDepth() {
   else navDepth = st.d;
 }
 function goBack() { if ((history.state?.d ?? 0) > 0) history.back(); else location.hash = "#/"; }
+
+// Up arrow under the back button after a jump down the page: takes you back to where you tapped.
+const retBtn = document.createElement("button");
+retBtn.className = "icon-btn return-btn"; retBtn.id = "returnBtn"; retBtn.setAttribute("aria-label", "Back to where you were"); retBtn.hidden = true;
+document.body.appendChild(retBtn);
+let retY = 0, retFrom = null;
+function hideReturn() { retBtn.hidden = true; retFrom = null; }
+function showReturn(y, from) {
+  retY = y; retFrom = from; delete retBtn.dataset.armed; retBtn.innerHTML = ic("back"); retBtn.hidden = false;
+}
+retBtn.onclick = () => {
+  const from = retFrom; hideReturn();
+  window.scrollTo({ top: retY, behavior: "smooth" });
+  if (from) { from.classList.remove("flash"); void from.offsetWidth; from.classList.add("flash"); }
+};
+// Gone once you're back near the spot yourself.
+window.addEventListener("scroll", () => { if (!retBtn.hidden && Math.abs(window.scrollY - retY) < 40 && retBtn.dataset.armed) hideReturn(); else if (!retBtn.hidden && Math.abs(window.scrollY - retY) > 200) retBtn.dataset.armed = "1"; }, { passive: true });
 
 // Every render gets a token; slow network results for an old screen are dropped.
 let renderToken = 0;
@@ -635,6 +652,7 @@ async function renderProduct(code) {
     if (!el) { el = view.querySelector(`details.part[data-part="${TARGET[key] || key}"]`); open = el; }
     if (!el) return;
     if (open && !open.open) open.open = true;
+    showReturn(window.scrollY, b);
     el.scrollIntoView({ behavior: "smooth", block: "start" });
     el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
   }));
@@ -1065,6 +1083,7 @@ function updateNet() { $("#netBadge").hidden = navigator.onLine; }
 // ---------- router ----------
 function route() {
   trackDepth();
+  hideReturn(); delete retBtn.dataset.armed;
   window.scrollTo(0, 0);
   view.style.animation = "none"; void view.offsetWidth; view.style.animation = "";
   const h = location.hash || "#/";

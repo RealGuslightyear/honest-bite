@@ -400,3 +400,6 @@ button.hl-item:active { opacity: .7; }
 details.part, #addCard, details.lab-item { scroll-margin-top: 84px; }
 .flash { animation: flash 1.2s ease-out; }
 @keyframes flash { 0% { background: var(--great-bg); } 100% { background: transparent; } }
+/* Up arrow under the back button: back to where you were before a jump */
+.return-btn { position: fixed; z-index: 21; left: max(20px, calc(50vw - 260px)); top: calc(env(safe-area-inset-top) + 72px); background: var(--brand); color: #fff; box-shadow: 0 4px 14px rgba(0,0,0,.28); animation: fadeUp .2s ease both; }
+.return-btn svg.i { width: 20px; height: 20px; transform: rotate(90deg); stroke-width: 2.6; }
