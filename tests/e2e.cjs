@@ -36,6 +36,9 @@ async function run(device, scheme, tag) {
     r.fulfill({ status: 404 });
   });
   await page.route('https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/**', (r) => r.fulfill({ status: 404 }));
+  // Missing-product reports (Google Form). Record what would be sent.
+  const reports = [];
+  await page.route('https://docs.google.com/forms/**', (r) => { reports.push(Object.fromEntries(new URLSearchParams(r.request().postData() || ''))); r.fulfill({ status: 200, body: '' }); });
   // Machine translation of ingredient lists (MyMemory). Fake answer, and record what was sent.
   await page.route('https://api.mymemory.translated.net/**', (route) => {
     const u = new URL(route.request().url()); translations.push(u.searchParams.get('langpair'));
@@ -211,8 +214,8 @@ async function run(device, scheme, tag) {
     const nutPng = await img('Declaração nutricional por 100 g<br>Energia 1950 kJ / 465 kcal<br>Lípidos 18 g<br>dos quais saturados 2,1 g<br>Hidratos de carbono 66 g<br>dos quais açúcares 22 g<br>Fibra 5,2 g<br>Proteínas 7,5 g<br>Sal 0,62 g');
     await lp.close();
     await go('#/p/5601234567892'); await page.waitForSelector('a[href="#/label/5601234567892"]', { timeout: 8000 });
-    const rep = await page.evaluate(() => JSON.parse(localStorage.getItem('fc.reports') || '[]'));
-    check(rep.some((r) => r.code === '5601234567892' && r.reason === 'not found'), `${tag}: missing product reported in the background`);
+    await page.waitForTimeout(300);
+    check(reports.some((r) => r['entry.62849325'] === '5601234567892' && r['entry.413678883'] === 'not found'), `${tag}: missing product reported in the background`);
     await page.click('a[href="#/label/5601234567892"]');
     await page.setInputFiles('#labelFile', { name: 'ing.png', mimeType: 'image/png', buffer: ingPng });
     await page.waitForFunction(() => /nutrition table/.test(document.querySelector('#view h2')?.textContent || ''), null, { timeout: 90000 });
@@ -226,8 +229,8 @@ async function run(device, scheme, tag) {
     await page.click('#lbSave'); await page.waitForSelector('.verdict', { timeout: 10000 }); await page.waitForTimeout(1200);
     const lb = (await page.textContent('#view')).replace(/\s+/g, ' ');
     check(lb.includes('Bolachas de aveia') && lb.includes('your photo of the label'), `${tag}: product scored from the label photo`);
-    const rep2 = await page.evaluate(() => JSON.parse(localStorage.getItem('fc.reports') || '[]'));
-    check(rep2.some((r) => r.reason === 'label photo' && /farinha/i.test(r.text)), `${tag}: label text reported`);
+    check(reports.some((r) => r['entry.413678883'] === 'label photo' && /farinha/i.test(r['entry.661145581'])), `${tag}: label text reported`);
+    check(reports.every((r) => Object.keys(r).every((k) => /^entry\.(62849325|902455777|413678883|296829935|661145581)$/.test(k))), `${tag}: reports carry only the five product fields`);
     await shot('22-label-product');
   }
   // Not in Open Food Facts: found in USDA's US products, with ingredients

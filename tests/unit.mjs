@@ -204,6 +204,19 @@ t("item 11: GMO still lowers the score and says why", () => {
     assert.ok(bis.parts.additives.typical && bis.parts.additives.points < 100);
     setCatTypical(null);
   });
+  t("missing products reported to the form, only product details", async () => {
+    const mem = {}; globalThis.localStorage = { getItem: (k) => mem[k] ?? null, setItem: (k, v) => { mem[k] = v; } };
+    const { reportProduct, flushReports, pendingReports } = await import(APP + "report.js");
+    const sent = [], realFetch = globalThis.fetch;
+    globalThis.fetch = async (url, o) => { sent.push([url, Object.fromEntries(o.body)]); };
+    reportProduct({ code: "5601234567892", country: "portugal", reason: "not found", version: "0.10.0" });
+    await new Promise((r) => setTimeout(r, 10));
+    await flushReports();
+    globalThis.fetch = realFetch;
+    assert.equal(sent.length, 1); assert.match(sent[0][0], /formResponse$/);
+    assert.deepEqual(Object.keys(sent[0][1]).sort(), ["entry.296829935", "entry.413678883", "entry.62849325", "entry.661145581", "entry.902455777"]);
+    assert.equal(sent[0][1]["entry.62849325"], "5601234567892"); assert.equal(pendingReports(), 0);
+  });
   t("foreign tags read in English; USDA fills gaps", async () => {
     const { englishTags, tagKey } = await import(APP + "tags.js");
     const { usdaProduct, fillFromUsda } = await import(APP + "usda.js");

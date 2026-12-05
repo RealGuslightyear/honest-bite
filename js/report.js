@@ -2,8 +2,8 @@
 // so they can be researched and added. Only product details are sent: barcode, country, reason, label text, app version.
 // Reports wait on the phone until they can be sent (offline, or before the form below is set up).
 const FORM = {
-  url: "", // Google Form "formResponse" address
-  fields: { code: "", country: "", reason: "", text: "", version: "" }, // its entry.NNN ids
+  url: "https://docs.google.com/forms/d/e/1FAIpQLSfGDxRA9_1-T0jQWJj6FvnxBnkCxefpbnrbqY1tTIUPy_gr6w/formResponse", // "Honest Bite missing products"
+  fields: { code: "entry.62849325", country: "entry.902455777", reason: "entry.413678883", version: "entry.296829935", text: "entry.661145581" },
 };
 const KEY = "fc.reports";
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch { return []; } };
