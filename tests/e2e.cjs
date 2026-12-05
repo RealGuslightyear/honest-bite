@@ -42,6 +42,8 @@ async function run(device, scheme, tag) {
   // Machine translation of ingredient lists (MyMemory). Fake answer, and record what was sent.
   await page.route('https://api.mymemory.translated.net/**', (route) => {
     const u = new URL(route.request().url()); translations.push(u.searchParams.get('langpair'));
+    const q = u.searchParams.get('q') || '';
+    if (q.length < 30 && !q.includes(',')) return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ responseStatus: 200, responseData: { translatedText: q } }) }); // product names
     route.fulfill({ contentType: 'application/json', body: JSON.stringify({ responseStatus: 200, responseData: { translatedText: 'Sweetened condensed milk, glucose syrup, sugar, water, acidity regulator: sodium citrate, salt, gelling agent: fruit pectin.' } }) });
   });
   const shot = (n, full = true) => page.screenshot({ path: `${SHOTS}/${tag}-${n}.png`, fullPage: full });
@@ -207,6 +209,11 @@ async function run(device, scheme, tag) {
   const wine = (await page.textContent('#view')).replace(/\s+/g, ' ');
   check(/Type guessed from the name: (red )?wines/.test(wine) && wine.includes('No amount is safe for health'), `${tag}: wine guessed and flagged as alcohol`);
   check(/sulphites · likely/i.test(wine) && !/None listed/.test(wine), `${tag}: wine shows likely sulphites, not "None listed"`);
+  // Title "Brand: Product" in English; pesticides and climate from sourced evidence
+  await go('#/p/5600000000136'); await page.waitForSelector('.verdict'); await page.waitForTimeout(500);
+  const stout = (await page.textContent('#view')).replace(/\s+/g, ' ');
+  check(stout.includes('Super Bock: Stout'), `${tag}: title is "Super Bock: Stout"`);
+  check(/Barley in EU tests/.test(stout) && /lower climate impact than 84% of foods/.test(stout) && !/Assumed average/i.test(stout), `${tag}: stout uses residue tests and AGRIBALYSE, no "assumed average"`);
   // Not in any database: reported in the background, and the person can photograph the label (read on the phone)
   if (tag === 'light') {
     const lp = await ctx.newPage();

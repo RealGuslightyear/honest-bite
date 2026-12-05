@@ -247,5 +247,35 @@ t("item 11: GMO still lowers the score and says why", () => {
     const off = { code: "1", nutriments: {}, ingredients_text: "Milk" };
     assert.deepEqual(fillFromUsda(off, row), ["nutrition"]); assert.equal(off.ingredients_text_en, undefined);
   });
+  t("titles are 'Brand: Product' in English, real name first", async () => {
+    const { titleOf, bestName } = await import(APP + "names.js");
+    assert.equal(titleOf({ code: "5601164900349", brands: "Super Bock", product_name: "Super Bock Stout", product_name_fr: "Biere brune" }), "Super Bock: Stout");
+    assert.equal(titleOf({ code: "5601164900349", brands: "Super Bock", product_name_fr: "Biere brune" }, "Dark beer"), "Super Bock: Dark beer");
+    assert.equal(bestName({ code: "5601164900349", product_name_pt: "Stout", product_name_en: "Stout beer" }).lang, "en");
+    assert.equal(titleOf({ brands: "Ferrero", product_name: "Nutella" }), "Ferrero: Nutella");
+  });
+  // Last: loads the evidence data, which changes later scores.
+  t("pesticides and environment use sourced evidence, never 'assumed average'", async () => {
+    const { setEvidence } = await import(APP + "scoring.js");
+    const { setAdditivesEfsa, lookupAdditive } = await import(APP + "additives.js");
+    const { explain, explainAdditive } = await import(APP + "explain.js");
+    const rd = (f) => JSON.parse(fs.readFileSync(new URL("../data/" + f, import.meta.url)));
+    setEvidence({ pesticides: rd("pesticides.json"), environment: rd("environment.json") }); setAdditivesEfsa(rd("additives-efsa.json"));
+    const beer = { code: "5601164900349", brands: "Super Bock", product_name: "Stout", categories_tags: ["en:beverages", "en:alcoholic-beverages", "en:beers", "en:stouts"], ingredients_text: "water, barley malt, hops" };
+    const r = scoreProduct(beer, { country: "portugal" });
+    assert.match(r.parts.pesticides.detail, /Barley in EU tests: 24.2% had residues/);
+    assert.equal(r.parts.environment.env.food, "Beer, dark");
+    assert.equal(r.parts.environment.points, 84);
+    const env = explain("environment", beer, r);
+    assert.ok(env.sources.some((s) => /AGRIBALYSE v3.2/.test(s.t)));
+    assert.ok(explain("pesticides", beer, r).sources.some((s) => /zenodo.org\/records\/3254912/.test(s.u)));
+    const us = scoreProduct({ categories_tags: ["en:apple-juices"], ingredients_text: "apple juice" }, { country: "united-states" });
+    assert.match(us.parts.pesticides.detail, /Apples in US tests/);
+    for (const k of ["nutrition", "additives", "processing", "pesticides", "chemicals", "environment"]) assert.doesNotMatch(scoreProduct({ product_name: "x" }).parts[k].detail, /Assumed average/i);
+    const e100 = explainAdditive(lookupAdditive("en:e100"));
+    assert.ok(e100.rows.some((x) => x.b === "EFSA ADI" && /^3 mg\/kg bw\/day/.test(x.t)));
+    assert.ok(e100.sources.some((s) => s.t === "Source: EFSA OpenFoodTox 3.0 (CC BY-ND 4.0)"));
+    assert.ok(explainAdditive(lookupAdditive("en:e412")).rows.some((x) => x.b === "EFSA ADI" && /^Not deemed necessary/.test(x.t)));
+  });
 }
 console.log(`\n${n} tests passed`);

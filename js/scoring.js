@@ -1,8 +1,10 @@
 // Honest Bite scoring engine. Pure functions: product (Open Food Facts JSON) + profile -> result.
 // Kept free of DOM code so the native app can reuse it unchanged.
+import { cropsOf, pickTest, pesticidePoints, envMatch, ENV_CONFIDENCE } from "./evidence.js";
 import { PESTICIDE_HIGH, PESTICIDE_LOW, ORGANIC_RE, ALLERGENS, KIDS_AVOID } from "./data.js";
 import { lookupAdditive, detectAdditives } from "./additives.js";
 import { NUTRI_WORDS, NOVA_WORDS, GREEN_WORDS, SINGLE_INGREDIENT_CATS } from "./knowledge.js";
+const cap1 = (t) => t[0].toUpperCase() + t.slice(1);
 export { lookupAdditive };
 
 export const WEIGHTS = { nutrition: 30, additives: 20, processing: 15, pesticides: 15, chemicals: 10, environment: 10 };
@@ -75,6 +77,11 @@ export function typicalFor(p) {
 
 // What is typical for each type of product (how processed, how many additives), from 3 million European products.
 let CAT_TYPICAL = null;
+// Residue tests per crop and climate impact per type of food (js/evidence.js), loaded by the app before scoring.
+let PEST = null, ENV = null;
+export function setEvidence({ pesticides, environment } = {}) { if (pesticides) PEST = pesticides; if (environment) ENV = environment; }
+const shopsInUS = (p, profile) => profile?.country ? /united-states|canada/.test(profile.country)
+  : (p.countries_tags || []).some((c) => /united-states|canada/.test(c)) && !(p.countries_tags || []).some((c) => /france|spain|portugal|germany|italy|united-kingdom/.test(c));
 export function setCatTypical(x) { CAT_TYPICAL = x; }
 export function typicalMaking(p) {
   if (!CAT_TYPICAL) return null;
@@ -120,7 +127,7 @@ function rateNutrition(p) {
       const r = rateNutrition({ nutriments: { sugars_100g: t.sugars, "saturated-fat_100g": t.sat, salt_100g: t.salt, fiber_100g: t.fiber, proteins_100g: t.protein } });
       return { points: r.points, confidence: 0.25, typical: t, detail: `No nutrition table for this pack. Typical ${t.cat} used instead (estimate).` };
     }
-    return { points: 55, confidence: 0, detail: "No nutrition data. Assumed average." };
+    return { points: 55, confidence: 0, detail: "No nutrition data yet, so a middle score." };
   }
   let pts = 100;
   const notes = [];
@@ -150,7 +157,7 @@ function rateAdditives(p, additives) {
       return { points: clamp(100 - median * 10, 20, 100), confidence: 0.25, guess: true, typical: t,
         detail: `No ingredient list. Most ${t.cat} list ${median === 0 ? "no additives" : `about ${median} additive${median > 1 ? "s" : ""}`}; ${Math.round(none * 100)}% have none (estimate).` };
     }
-    return { points: 70, confidence: 0, detail: "No ingredient list. Assumed average." };
+    return { points: 70, confidence: 0, detail: "No ingredient list yet, so a middle score." };
   }
   let pts = 100;
   for (const a of additives) pts -= ADDITIVE_PENALTY[a.level];
@@ -174,7 +181,7 @@ function rateProcessing(p, additives) {
       return { points: NOVA_POINTS[mode], confidence: 0.3 * share, guess: true, typical: t,
         detail: `Most ${t.cat} are NOVA ${mode} (${Math.round(share * 100)}% of them) · ${NOVA_WORDS[mode]} (estimate).` };
     }
-    return { points: 50, confidence: 0, detail: "Processing level unknown. Assumed average." };
+    return { points: 50, confidence: 0, detail: "Processing level unknown, so a middle score." };
   }
   if (additives.length >= 2 || nIngr > 8) return { points: 25, confidence: 0.5, detail: "Likely ultra-processed (estimated from ingredients)." };
   if (nIngr <= 2 && additives.length === 0) return { points: 90, confidence: 0.5, detail: "Likely minimally processed (estimated)." };
@@ -185,19 +192,29 @@ export function isOrganic(p) {
   return (p.labels_tags || []).some((t) => ORGANIC_RE.test(t));
 }
 
-function ratePesticides(p) {
+function ratePesticides(p, profile) {
+  const crops = cropsOf(p, PEST);
+  const us = shopsInUS(p, profile);
   if (isOrganic(p)) {
-    return { points: 100, confidence: 1, detail: "Certified organic: synthetic pesticides are restricted (residues are rare but not impossible)." };
+    const t = crops.length ? pickTest(crops[0].crop, us, true) : null;
+    return { points: 100, confidence: 1, crops, test: t, detail: "Certified organic: synthetic pesticides are restricted (residues are rare but not impossible)." };
   }
   if (babyFoodKind(p) && soldInEU(p)) {
     return { points: 90, confidence: 0.8, baby: true, detail: "Baby food: EU law allows at most 0.01 mg/kg of any pesticide." };
+  }
+  for (const { crop } of crops) {
+    const t = pickTest(crop, us);
+    if (!t) continue;
+    const pts = pesticidePoints(t);
+    return { points: pts, confidence: (t.small ? 0.35 : 0.6) * (p.categories_guessed ? 0.8 : 1), crops, test: t, crop: crop.label,
+      detail: `Not organic. ${crop.label} in ${t.where === "us" ? "US" : "EU"} tests: ${t.res}% had residues, ${t.over}% over the limit.` };
   }
   const w = words([...(p.categories_tags || []), ...(p.ingredients_tags || []).slice(0, 3)]);
   const high = PESTICIDE_HIGH.find((k) => matchesKeyword(w, k));
   if (high) return { points: 35, confidence: 0.4, crop: high, risk: "high", detail: "Not organic, and this type of food often carries pesticide residues (estimate)." };
   const low = PESTICIDE_LOW.find((k) => matchesKeyword(w, k));
   if (low) return { points: 75, confidence: 0.4, crop: low, risk: "low", detail: "Not organic, but this type of food usually has low pesticide residues (estimate)." };
-  return { points: 55, confidence: 0.3, detail: "Not certified organic. Pesticide residues unknown (estimate)." };
+  return { points: 55, confidence: 0.3, detail: "Not certified organic. No residue tests found for its main ingredients." };
 }
 
 const CHEMICAL_FLAGS = [
@@ -213,7 +230,7 @@ function rateChemicals(p) {
   const text = ingredientTexts(p).join(" \n ");
   if (!text) {
     const g = rateGmo(p, "");
-    return { points: 70, confidence: 0, detail: "No ingredient list. Assumed average.", found: [], gmo: g.status === "free" ? "free" : "none" };
+    return { points: 70, confidence: 0, detail: "No ingredient list yet, so a middle score.", found: [], gmo: g.status === "free" ? "free" : "none" };
   }
   let pts = 100;
   const found = [];
@@ -251,7 +268,14 @@ function rateEnvironment(p) {
   if (g === "a-plus") return { points: 100, confidence: 1, detail: `Green-Score A+ · ${GREEN_WORDS["a-plus"]}.` };
   if (g === "f") return { points: 5, confidence: 1, detail: `Green-Score F · ${GREEN_WORDS.f}.` };
   const palm = (p.ingredients_analysis_tags || []).includes("en:palm-oil");
-  return { points: palm ? 35 : 55, confidence: 0, detail: palm ? "No environmental score; contains palm oil." : "No environmental score. Assumed average." };
+  const m = envMatch(p, ENV);
+  if (m && m.pct != null) {
+    const pts = Math.round(Math.max(5, Math.min(100, 100 - m.pct - (palm ? 10 : 0))));
+    const what = m.food ? cap1(m.type) : `Foods in the group "${m.group}"`;
+    return { points: pts, confidence: (ENV_CONFIDENCE[m.match] || 0.25) * (p.categories_guessed ? 0.8 : 1), env: m, palm,
+      detail: `${what}: lower climate impact than ${Math.round(100 - m.pct)}% of foods${palm ? "; contains palm oil" : ""} (estimate).` };
+  }
+  return { points: palm ? 35 : 55, confidence: 0, palm, detail: palm ? "Type of product unknown, so no climate figure; contains palm oil." : "Type of product unknown, so no climate figure. Middle score." };
 }
 
 // The 14 EU allergens (Reg. 1169/2011 Annex II), found in ingredient text in the languages we read.
@@ -373,7 +397,7 @@ export function scoreProduct(p, profile) {
     nutrition: rateNutrition(p),
     additives: rateAdditives(p, additives),
     processing: rateProcessing(p, additives),
-    pesticides: ratePesticides(p),
+    pesticides: ratePesticides(p, profile),
     chemicals: rateChemicals(p),
     environment: rateEnvironment(p),
   };

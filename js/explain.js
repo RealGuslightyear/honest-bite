@@ -6,6 +6,7 @@ import { lookupAdditive, roleWord } from "./additives.js";
 import { TOXICANTS } from "./toxicants-data.js";
 import { labelEntries } from "./labels.js";
 import { isOrganic } from "./scoring.js";
+import { pickTest } from "./evidence.js";
 
 const num = (v) => (v === "" || v == null || isNaN(Number(v)) ? null : Number(v));
 const fmt = (v, d = 1) => (v >= 10 ? Math.round(v) : Math.round(v * 10 ** d) / 10 ** d).toString();
@@ -130,7 +131,13 @@ function additiveRows(a) {
     t: roles.length ? cap(roles.map((x) => x.replace(/^[^:]+:\s*/, "")).join("; or ")) + "." : "" });
   rows.push({ b: a.level === "high" ? "High concern" : a.level === "moderate" ? "Limit it" : "Low concern", t: a.why });
   if (a.note) rows.push({ t: a.note });
-  if (a.efsa?.adi) rows.push({ b: "Safe daily amount", t: `about ${Math.round(a.efsa.adi * 70)} mg for an adult, ${Math.round(a.efsa.adi * 20)} mg for a child${a.efsa?.risk === "high" ? ". Some children go over it" : ""}.` });
+  const x = a.tox;
+  if (x && !a.efsa?.adi) {
+    // EFSA OpenFoodTox wording and numbers, unchanged (CC BY-ND).
+    const v = x.value != null ? `${x.qualifier ? x.qualifier + " " : ""}${x.value}${x.value_upper != null && x.value_upper !== x.value ? `-${x.value_upper}` : ""} ${x.unit || ""}`.trim() : "";
+    rows.push({ b: `EFSA ${/^not/i.test(x.kind) ? "ADI" : x.kind}${x.not_allocated ? " (not allocated)" : ""}`, t: `${v || x.kind}${x.evaluated ? ` (${x.evaluated.slice(0, 4)})` : ""}.` });
+    if (x.value != null && x.unit === "mg/kg bw/day" && !x.qualifier) rows.push({ t: `Our sum: about ${Math.round(x.value * 70)} mg a day for a 70 kg adult.` });
+  } else if (a.efsa?.adi) rows.push({ b: "Safe daily amount", t: `about ${Math.round(a.efsa.adi * 70)} mg for an adult, ${Math.round(a.efsa.adi * 20)} mg for a child${a.efsa?.risk === "high" ? ". Some children go over it" : ""}.` });
   else if (a.efsa?.risk === "high") rows.push({ t: "Some people, often children, eat more than the safe amount." });
   if (a.fromText) rows.push({ t: `Listed as "${a.foundAs}".` });
   return rows;
@@ -139,6 +146,10 @@ export function additiveSources(a) {
   const s = [];
   if (a.efsa?.u) s.push({ t: `EFSA evaluation of ${a.name || a.code}${a.efsa.d ? ` (${a.efsa.d.slice(0, 4)})` : ""}`, u: a.efsa.u.replace(/^http:/, "https:") });
   for (const k of a.noteSrc || []) if (SRC[k]) s.push(SRC[k]);
+  if (a.tox && !a.efsa?.adi) {
+    s.push(SRC.openFoodTox);
+    if (a.tox.opinion_doi) s.push({ t: `EFSA: ${a.tox.opinion_title}`, u: `https://doi.org/${a.tox.opinion_doi}` });
+  }
   if (a.wiki) s.push({ t: `Wikipedia: ${a.name || a.code}`, u: a.wiki });
   return s;
 }
@@ -195,13 +206,28 @@ function explainPesticides(p, r) {
     rows.push({ t: "The most toxic pesticides may not be used at all on crops for baby food." });
     return { rows, sources: [r.parts.nutrition.baby === "formula" ? SRC.formulaLaw : SRC.babyFoodLaw, SRC.babyEc] };
   }
+  const where = (t) => (t.where === "us" ? `US tests (${t.year})` : "EU tests (2017)");
+  const testSrc = (t) => (t.where === "us" ? SRC.pdpData : SRC.efsaResidues);
   if (isOrganic(p)) {
     rows.push({ t: "Organic: synthetic pesticides aren't allowed. Residues are rare." });
-    return { rows, sources: [SRC.organicLaw, SRC.organicEu] };
+    if (part.test) rows.push({ b: `Organic ${part.crops[0].crop.label.toLowerCase()} in ${where(part.test)}`, t: `${part.test.res}% had residues, ${part.test.over}% over the limit (${part.test.n} samples).` });
+    return { rows, sources: uniq([SRC.organicLaw, SRC.organicEu, ...(part.test ? [testSrc(part.test)] : [])]) };
   }
-  if (part.crop) rows.push({ t: part.risk === "high"
+  if (part.test) {
+    const t = part.test;
+    rows.push({ b: `${part.crop} in ${where(t)}`, t: `${t.res}% of non-organic samples had residues, ${t.over}% were over the legal limit (${t.n} samples${t.small ? ", a small test" : ""}).` });
+    if (t.top.length) rows.push({ b: "Found most often", t: t.top.join(", ") + "." });
+    for (const { crop } of part.crops.slice(1)) {
+      const o = pickTest(crop, t.where === "us");
+      if (o) { rows.push({ b: `${crop.label} in ${where(o)}`, t: `${o.res}% had residues, ${o.over}% over the limit.` }); sources.push(testSrc(o)); }
+    }
+    rows.push({ t: `How we score it: 100, minus 0.4 per % with residues, minus 6 per % over the limit. ${part.points} points.` });
+    sources.push(testSrc(t));
+  } else if (part.crop) rows.push({ t: part.risk === "high"
     ? `Contains ${part.crop.replace(/r$/, "ries")}, which often carry residues in EU and US tests.`
     : "This type of food usually has few residues in tests." });
+  else rows.push({ t: "None of its main ingredients is in the EU or US residue tests we use, so it gets a middle score." });
+  if (p.categories_guessed && part.test) rows.push({ t: "Type guessed from the name." });
   const recs = pesticideRecords(p);
   for (const x of recs) rows.push({ b: x.name, t: x.summary });
   if (gen) rows.push({ b: "Overall", t: gen.summary });
@@ -220,7 +246,7 @@ const CHEM_ITEMS = [
 ];
 function explainChemicals(p, r) {
   const part = r.parts.chemicals;
-  if (part.confidence === 0) return { rows: [{ t: "No ingredient list, so we couldn't check. We assumed an average score." }], sources: [SRC.off] };
+  if (part.confidence === 0) return { rows: [{ t: "No ingredient list yet, so we couldn't check. It gets a middle score until we have one." }], sources: [SRC.off] };
   const found = new Set(part.found || []);
   const rows = [];
   for (const [k, label, pen, why] of CHEM_ITEMS) if (found.has(k)) rows.push({ b: `Found: ${label}`, t: `−${pen} points. ${why[0].toUpperCase() + why.slice(1)}.` });
@@ -245,8 +271,19 @@ function explainGmo(p, r) {
 function explainEnvironment(p, r) {
   const g = (p.environmental_score_grade || p.ecoscore_grade || "").toLowerCase();
   const rows = [];
+  const part = r.parts.environment;
   if (GREEN_WORDS[g]) rows.push({ t: "Green-Score covers farming, processing, transport and packaging." });
-  else rows.push({ t: "No Green-Score for this product." });
+  else if (part.env) {
+    const m = part.env;
+    rows.push({ t: "No Green-Score for this product, so we use the typical figure for its type." });
+    if (m.food) rows.push({ b: m.food, t: `${m.co2} kg CO2e per kg. Lower climate impact than ${Math.round(100 - m.pct)}% of foods.` });
+    else rows.push({ b: `Foods in the group "${m.group}"`, t: `Typical (middle of ${m.n} foods): ${m.co2} kg CO2e per kg, lower impact than ${Math.round(100 - m.pct)}% of foods.` });
+    if (m.match !== "exact" && m.match !== "same-name") rows.push({ t: `Closest match for "${m.type}"${m.food ? "" : ", a broad type"}.` });
+    if (p.categories_guessed) rows.push({ t: "Type guessed from the name." });
+    rows.push({ t: "Assumes conventional farming and average packaging and transport." });
+    if (part.palm) rows.push({ t: "Contains palm oil, linked to deforestation. −10 points." });
+    return { rows, sources: [SRC.agribalyse, SRC.green] };
+  } else rows.push({ t: "No Green-Score, and we couldn't tell the type of product, so it gets a middle score." });
   const d = p.environmental_score_data || p.ecoscore_data || {};
   const adj = d.adjustments || {};
   const pts = (x) => (x == null ? null : Number(x));

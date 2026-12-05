@@ -8,6 +8,10 @@ import { CLASS_TEXT, ADDITIVE_NOTES } from "./knowledge.js";
 export const norm = (s) => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()
   .split(" ").map((w) => (w.length > 4 && w.endsWith("s") && !w.endsWith("ss") ? w.slice(0, -1) : w)).join(" ");
 
+// EFSA OpenFoodTox 3.0 values per E-number (data/additives-efsa.json), loaded by the app.
+let TOX = null;
+export function setAdditivesEfsa(x) { if (x) TOX = x.additives || x; }
+
 const baseOf = (code) => code.match(/^E\d+/)?.[0] || code;
 
 // "en:e322i" -> full description of the additive.
@@ -25,7 +29,7 @@ export function lookupAdditive(tag) {
   return {
     code, base, name, level, why, classes,
     role: classes.map((c) => CLASS_TEXT[c]).filter(Boolean),
-    efsa, wiki: info.wp || (ADDITIVE_INFO[base] || {}).wp || null,
+    efsa, tox: TOX ? TOX[code] || TOX[base] || null : null, wiki: info.wp || (ADDITIVE_INFO[base] || {}).wp || null,
     vegan: info.vg || null, allergen: notes?.allergen || null, from: notes?.from || null,
     note: notes?.note || null, noteSrc: notes?.src || [],
   };

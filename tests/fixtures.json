@@ -444,5 +444,25 @@
    "saturated-fat_100g": 12,
    "salt_100g": 4.5
   }
+ },
+ "5600000000136": {
+  "code": "5600000000136",
+  "product_name": "Super Bock Stout",
+  "product_name_fr": "Bière brune",
+  "brands": "Super Bock",
+  "lang": "pt",
+  "countries_tags": [
+   "en:portugal"
+  ],
+  "categories_tags": [
+   "en:beverages",
+   "en:alcoholic-beverages",
+   "en:beers",
+   "en:stouts"
+  ],
+  "ingredients_text": "Água, malte de cevada, milho, lúpulo",
+  "nutriments": {
+   "alcohol_100g": 5
+  }
  }
 }

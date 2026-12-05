@@ -1,13 +1,15 @@
-import { scoreProduct, WEIGHTS, PART_LABELS, verdict, validBarcode, setProfiles, setCatTypical, ingredientTexts, allergensInText, likelyAllergens } from "./scoring.js";
+import { scoreProduct, WEIGHTS, PART_LABELS, verdict, validBarcode, setProfiles, setCatTypical, setEvidence, ingredientTexts, allergensInText, likelyAllergens } from "./scoring.js";
 import { loadNameModel, loadCatTypical, guessCategory } from "./guess.js";
+import { loadPesticides, loadEnvironment, loadAdditivesEfsa } from "./evidence.js";
 import { loadTagNames, englishTags } from "./tags.js";
+import { titleOf, bestName, stripBrand, brandOf } from "./names.js";
 import { usdaLookup, usdaProduct, fillFromUsda, extraLookup } from "./usda.js";
 import { readLabel, ingredientsFromLabel, nutritionFromLabel } from "./label-reader.js";
 import { reportProduct, flushReports } from "./report.js";
 import { contaminantNotes, TOXICANTS_AS_OF } from "./contaminants.js";
 import { ALLERGENS } from "./data.js";
 import { explain, explainAdditive } from "./explain.js";
-import { roleWord, norm } from "./additives.js";
+import { roleWord, norm, setAdditivesEfsa } from "./additives.js";
 import { labelEntries } from "./labels.js";
 import { ingredientsPlan, translate, langName } from "./ingredients.js";
 import { loadFoods, searchFoods, foodValue } from "./foods.js";
@@ -16,7 +18,7 @@ import { readIngredientsFromPhotos } from "./photo-text.js";
 
 const API = "https://world.openfoodfacts.org";
 const FIELDS = [
-  "code", "product_name", "product_name_en", "generic_name", "brands", "quantity", "image_front_url", "image_front_small_url",
+  "code", "product_name", "product_name_en", "product_name_pt", "product_name_es", "product_name_fr", "product_name_it", "product_name_de", "product_name_nl", "generic_name", "brands", "quantity", "image_front_url", "image_front_small_url",
   "nutriscore_grade", "nova_group", "ecoscore_grade", "environmental_score_grade", "additives_tags", "labels_tags",
   "allergens_tags", "traces_tags", "ingredients_text", "ingredients_text_en", "ingredients_analysis_tags", "ingredients_tags",
   "ingredients_n", "categories_tags", "nutriments", "countries_tags", "origins_tags", "packaging_tags", "packaging",
@@ -24,7 +26,7 @@ const FIELDS = [
   "lang", "ingredients_lc", "ingredients", "nova_groups_markers", "serving_size", "serving_quantity", "environmental_score_data", "images",
 ].join(",");
 const FETCH_TIMEOUT = 12000;
-const APP_VERSION = "0.10.4";
+const APP_VERSION = "0.11.0";
 // Open Food Facts asks apps to identify themselves. Browsers can't set User-Agent, so we send app_name/app_version.
 const APP_ID = `app_name=HonestBite&app_version=${APP_VERSION}`;
 
@@ -95,8 +97,14 @@ let PROFILES = null;
 // More than half the products in the database have no category. For those, guess the type from the name and brand,
 // so typical values for that type can fill gaps (nutrition, processing, additives). Shown as "guessed" in the app.
 let NAME_MODEL = null;
+// Residue tests, climate figures and EFSA additive values: started at launch so lists and product pages score alike.
+let evidenceP = null;
+const loadEvidence = () => evidenceP || (evidenceP = Promise.all([loadPesticides(), loadEnvironment(), loadAdditivesEfsa()])
+  .then(([pesticides, environment, efsa]) => { setEvidence({ pesticides, environment }); setAdditivesEfsa(efsa); if (!pesticides || !environment || !efsa) evidenceP = null; }));
+loadEvidence();
 async function guessType(p) {
-  englishTags(p, await loadTagNames());
+  const [tagNames] = await Promise.all([loadTagNames(), loadEvidence()]);
+  englishTags(p, tagNames);
   const noIngr = !ingredientTexts(p).length && !(p.additives_tags || []).length;
   if (noIngr || !Number(p.nova_group)) { const t = await loadCatTypical(); if (t) setCatTypical(t); }
   if ((p.categories_tags || []).some((c) => c.startsWith("en:")) || p.categories_guessed) return;
@@ -180,7 +188,7 @@ function addHistory(p, r) {
 }
 
 // ---------- helpers ----------
-function productName(p) { return (p.product_name_en || p.product_name || p.generic_name || "").trim() || "Unnamed product"; }
+function productName(p) { return titleOf(p, p.name_en_translated); }
 function firstBrand(p) { return (p.brands || "").split(",")[0].trim(); }
 function toast(msg, ms = 2600) {
   const t = $("#toast"); t.textContent = msg; t.hidden = false;
@@ -581,6 +589,14 @@ async function renderProduct(code) {
   if (PROFILES === null) { const x = await loadProfiles(); PROFILES = x; setProfiles(x); if (stale(token)) return; }
   await guessType(p);
   if (stale(token)) return;
+  // English title: the real name in English, else the maker's-language name translated (kept on the phone).
+  const bn = bestName(p);
+  if (bn.name && bn.lang !== "en" && !p.name_en_translated) {
+    const toTranslate = stripBrand(bn.name, brandOf(p));
+    const t = await Promise.race([translate(toTranslate, bn.lang || "autodetect", "en", { cacheGet, cacheSet }).catch(() => null), new Promise((r) => setTimeout(() => r(null), 2500))]);
+    if (stale(token)) return;
+    if (t && !/^(MYMEMORY|PLEASE SELECT)/i.test(t)) { p.name_en_translated = t; cacheProduct(p); }
+  }
   const profile = getProfile();
   const r = scoreProduct(p, profile);
   addHistory(p, r);
@@ -610,14 +626,6 @@ async function renderProduct(code) {
   const panel = (build) => { const id = "x" + ++pid; panels.set(id, build); return id; };
   setHeader(productName(p), { back: true });
 
-  // Names in another language get an English one under them (machine translation, kept on the phone).
-  if (!p.product_name_en && p.product_name && p.lang && p.lang !== "en") {
-    translate(p.product_name, p.lang, "en", { cacheGet, cacheSet }).then((t) => {
-      const el = $("#nameEn");
-      if (stale(token) || !el || !t || norm(t) === norm(p.product_name)) return;
-      el.textContent = `In English: ${t}`; el.hidden = false;
-    }).catch(() => {});
-  }
   // "Watch out" and "The good" lines jump down to the explanation they come from, and open it.
   const hlItem = (h, good) => `<button class="hl-item" data-go="${esc(h.key)}"><span class="ic">${ic(good ? "check" : "alert")}</span><span class="grow"><b>${esc(h.title)}</b><span class="small muted">${esc(h.sub)}</span></span>${ic("down")}</button>`;
 
@@ -628,7 +636,7 @@ async function renderProduct(code) {
     ${warns.length ? `<div class="banner warn">${ic("alert")}<div><b>Check this</b><ul>${warns.map((w) => `<li>${esc(w.text)}</li>`).join("")}</ul></div></div>` : ""}
     <section class="result-hero tone-${tone}">
       <div class="ph-row">${thumb(p.image_front_url || p.image_front_small_url)}
-        <div class="grow"><h2>${esc(productName(p))}</h2><div class="small muted name-en" id="nameEn" hidden></div><div class="small muted">${esc([firstBrand(p), p.quantity].filter(Boolean).join(" · "))}</div>${p.categories_guessed ? `<div class="small muted guessed">Type guessed from the name: ${esc(p.categories_guessed.replace(/-/g, " "))}</div>` : ""}</div></div>
+        <div class="grow"><h2>${esc(productName(p))}</h2>${p.name_en_translated ? `<div class="small muted name-en">On the pack: ${esc(bestName(p).name)}</div>` : ""}<div class="small muted">${esc([firstBrand(p), p.quantity].filter(Boolean).join(" · "))}</div>${p.categories_guessed ? `<div class="small muted guessed">Type guessed from the name: ${esc(p.categories_guessed.replace(/-/g, " "))}</div>` : ""}</div></div>
       <div class="score-row">
         <div class="ring" role="img" aria-label="Score ${shown} out of 100">
           <svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="52" fill="none" stroke-width="11"/>
@@ -1036,6 +1044,10 @@ function renderData() {
       ${tables.map((t) => `<div class="credit"><b>${esc(t.short)}</b><span class="small">${esc(t.credit)}</span>
         <span class="small muted">${t.foods.toLocaleString("en")} foods · ${esc(t.licence)}${safeUrl(t.url) ? ` · <a href="${esc(t.url)}" target="_blank" rel="noopener">official site</a>` : ""}</span></div>`).join("")}
       <p class="small muted" style="margin-bottom:0">English names for the Portuguese table were translated by Honest Bite; the original name is shown on each food.</p></div>
+    <div class="card"><h2>Pesticides, climate and additive limits</h2>
+      <p class="small" style="margin-top:0">Pesticide residue tests per crop: <a href="https://zenodo.org/records/3254912" target="_blank" rel="noopener">EFSA EU monitoring 2017</a> (CC BY 4.0) and the <a href="https://www.ams.usda.gov/datasets/pdp/pdpdata" target="_blank" rel="noopener">USDA Pesticide Data Program</a> 2016-2025 (public domain).</p>
+      <p class="small" style="margin-bottom:0">Climate impact when a product has no Green-Score: Source: ADEME, <a href="https://agribalyse.ademe.fr" target="_blank" rel="noopener">AGRIBALYSE v3.2</a> (Licence Ouverte 2.0). Product types linked through the Open Food Facts taxonomy.</p>
+      <p class="small" style="margin-bottom:0">Additive safe daily amounts: Source: <a href="https://zenodo.org/records/19388272" target="_blank" rel="noopener">EFSA OpenFoodTox 3.0</a> (CC BY-ND 4.0). EFSA's numbers and words are shown unchanged.</p></div>
     <div class="card"><h2>Rules and health notes</h2>
       <p class="small muted" style="margin:0">Daily reference intakes and vitamin and mineral references: EU Regulation 1169/2011. High, medium and low: UK Food Standards Agency front-of-pack guidance. Health and contaminant notes: our own evidence study, with every source listed under each note. Label photos are read on the phone with Tesseract (Apache 2.0). Missing translations: MyMemory machine translation, which receives only the ingredient text or product name.</p></div>`;
 }
