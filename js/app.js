@@ -1,4 +1,4 @@
-import { scoreProduct, WEIGHTS, PART_LABELS, verdict, validBarcode } from "./scoring.js";
+import { scoreProduct, WEIGHTS, PART_LABELS, verdict, validBarcode, setProfiles, ingredientTexts, allergensInText } from "./scoring.js";
 import { contaminantNotes, TOXICANTS_AS_OF } from "./contaminants.js";
 import { ALLERGENS } from "./data.js";
 import { explain, explainAdditive } from "./explain.js";
@@ -7,6 +7,7 @@ import { labelEntries } from "./labels.js";
 import { ingredientsPlan, translate, langName } from "./ingredients.js";
 import { loadFoods, searchFoods, foodValue } from "./foods.js";
 import { FOOD_SOURCES } from "./foods-sources.js";
+import { readIngredientsFromPhotos } from "./photo-text.js";
 
 const API = "https://world.openfoodfacts.org";
 const FIELDS = [
@@ -15,10 +16,10 @@ const FIELDS = [
   "allergens_tags", "traces_tags", "ingredients_text", "ingredients_text_en", "ingredients_analysis_tags", "ingredients_tags",
   "ingredients_n", "categories_tags", "nutriments", "countries_tags", "origins_tags", "packaging_tags", "packaging",
   "ingredients_text_pt", "ingredients_text_es", "ingredients_text_fr", "ingredients_text_it", "ingredients_text_de", "ingredients_text_nl",
-  "lang", "ingredients_lc", "ingredients", "nova_groups_markers", "serving_size", "serving_quantity", "environmental_score_data",
+  "lang", "ingredients_lc", "ingredients", "nova_groups_markers", "serving_size", "serving_quantity", "environmental_score_data", "images",
 ].join(",");
 const FETCH_TIMEOUT = 12000;
-const APP_VERSION = "0.6.2";
+const APP_VERSION = "0.7.0";
 // Open Food Facts asks apps to identify themselves. Browsers can't set User-Agent, so we send app_name/app_version.
 const APP_ID = `app_name=HonestBite&app_version=${APP_VERSION}`;
 
@@ -518,6 +519,18 @@ async function renderProduct(code) {
     return;
   }
   if (!p) return renderNotFound(code);
+  // No ingredient list typed in: read it from the pack photos (kept on the phone once found).
+  if (!ingredientTexts(p).length && !p.ingredients_from_photo) {
+    const hit = await cacheGet("ocr2." + code);
+    if (hit && hit.text) { p.ingredients_from_photo = hit.text; p.ingredients_from_photo_lang = hit.lang; p.ingredients_photo = hit.photo; }
+    else if (!hit && navigator.onLine) {
+      readIngredientsFromPhotos(p).then((found) => {
+        cacheSet("ocr2." + code, found ? { ...found, ts: Date.now() } : { text: null, ts: Date.now() });
+        if (found && !stale(token)) { const y = window.scrollY; renderProduct(code).then(() => window.scrollTo(0, y)); }
+      });
+    }
+  }
+  if (PROFILES === null) { const x = await loadProfiles(); PROFILES = x; setProfiles(x); if (stale(token)) return; }
   const profile = getProfile();
   const r = scoreProduct(p, profile);
   addHistory(p, r);
@@ -529,6 +542,8 @@ async function renderProduct(code) {
   const tagName = (t) => t.replace(/^[a-z]{2}:/, "");
   // Allergens from the database, plus allergens we know an additive carries (lysozyme E1105 is made from egg).
   const allergenFrom = new Map((p.allergens_tags || []).map((t) => [tagName(t), null]));
+  const fromText = allergensInText(p);
+  for (const a of fromText) allergenFrom.set(a, null);
   for (const a of r.additives) if (a.allergen && !allergenFrom.get(a.allergen)) allergenFrom.set(a.allergen, `${(a.name || a.code).toLowerCase()} (${a.code})`);
   const allergens = [...allergenFrom.keys()];
   const traces = (p.traces_tags || []).map(tagName).filter((t) => !allergens.includes(t));
@@ -618,6 +633,7 @@ async function renderProduct(code) {
     <div class="card"><h2>Allergens</h2>
       ${allergens.length ? `<div class="chips">${allergens.map((a) => `<span class="chip ${myAllergens.has(a) ? "hit" : ""}">${esc(a.replace(/-/g, " "))}${allergenFrom.get(a) ? `<span class="from"> · from ${esc(allergenFrom.get(a))}</span>` : ""}</span>`).join("")}</div>` : `<p class="muted" style="margin:0">None listed.</p>`}
       ${traces.length ? `<p class="small muted" style="margin:12px 0 0">May contain traces of ${esc(traces.map((t) => t.replace(/-/g, " ")).join(", "))}.</p>` : ""}
+      ${fromText.length ? `<p class="small muted" style="margin:10px 0 0">Found by reading the ingredient list.</p>` : ""}
       <p class="small muted" style="margin:10px 0 0">If you have an allergy, always check the package too.</p>
     </div>
 
@@ -724,17 +740,18 @@ async function renderIngredients(p, token) {
     let orig = false;
     t.onclick = () => { orig = !orig; $("#ingText").textContent = orig ? plan.original : text; t.textContent = orig ? "Show in English" : "Show original"; };
   };
-  if (plan.kind === "label") { body.innerHTML = `<div class="ingredients">${esc(plan.text)}</div>`; return; }
+  const photoNote = plan.photo ? ` Read automatically from a <a href="${esc(safeUrl(p.ingredients_photo) || "#")}" target="_blank" rel="noopener">photo of the label</a>, so check the pack.` : "";
+  if (plan.kind === "label") { body.innerHTML = `<div class="ingredients">${esc(plan.text)}</div>${photoNote ? `<p class="small muted ing-note">${photoNote.trim()}</p>` : ""}`; return; }
   if (plan.kind === "names") { body.innerHTML = withToggle(plan.text, `Written from the database's ingredient names. The pack is in ${esc(origName)}.`); wire(plan.text); return; }
   body.innerHTML = `<div class="ingredients muted">Translating from ${esc(origName)}…</div>`;
   try {
     const text = await translate(plan.original, plan.origLang, "en", { cacheGet, cacheSet });
     if (stale(token)) return;
-    body.innerHTML = withToggle(text, `Translated automatically from ${esc(origName)}. Check the pack if you have an allergy.`);
+    body.innerHTML = withToggle(text, `Translated automatically from ${esc(origName)}.${photoNote || " Check the pack if you have an allergy."}`);
     wire(text);
   } catch {
     if (stale(token)) return;
-    body.innerHTML = showOriginal(`Shown in ${esc(origName)}, as on the pack. We couldn't translate it right now.`);
+    body.innerHTML = showOriginal(`Shown in ${esc(origName)}, as on the pack. We couldn't translate it right now.${photoNote}`);
   }
 }
 
@@ -1116,7 +1133,7 @@ window.addEventListener("pagehide", stopScanner);
 
 updateNet();
 migrateCache();
-loadProfiles().then((x) => { PROFILES = x; });
+loadProfiles().then((x) => { PROFILES = x; setProfiles(x); });
 route();
 if (!store.get("introSeen", false)) showIntro();
 flushQueue();

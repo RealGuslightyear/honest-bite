@@ -85,6 +85,20 @@ export function explainNutrient(key, p, r, ctx) {
 function explainNutrition(p, r, ctx) {
   const g = (p.nutriscore_grade || "").toLowerCase();
   const rows = [];
+  const part = r.parts.nutrition;
+  if (part.baby === "formula") {
+    rows.push({ t: "EU law sets the minimum and maximum of every nutrient in baby formula, so all formulas on sale must meet a baby's needs." });
+    rows.push({ t: "Nutri-Score isn't used for baby formula." });
+    rows.push({ t: "Breast milk is still the best food for babies, where possible." });
+    return { rows, sources: [SRC.formulaLaw, SRC.babyEc] };
+  }
+  if (part.typical) {
+    const t = part.typical, f = (v) => (v == null ? "?" : fmt(v));
+    rows.push({ t: `Nobody has entered this pack's nutrition table yet. Typical ${t.cat} (${t.n.toLocaleString("en")} packs) have:` });
+    rows.push({ b: "Sugars", t: `${f(t.sugars)} g` }, { b: "Saturated fat", t: `${f(t.sat)} g` }, { b: "Salt", t: `${f(t.salt)} g per 100 g.` });
+    rows.push({ t: "We use these until the real numbers are added." });
+    return { rows, sources: [{ t: "Open Food Facts export, 4 Dec 2026: label values by category (Europe)", u: "https://world.openfoodfacts.org/data" }] };
+  }
   if (NUTRI_WORDS[g]) rows.push({ t: "Nutri-Score: A is best, E is worst." });
   else rows.push({ t: "No Nutri-Score, so we estimated from the label." });
   const list = [];
@@ -120,6 +134,7 @@ export function explainAdditive(a) { return { rows: additiveRows(a), sources: un
 
 function explainAdditives(p, r) {
   const part = r.parts.additives;
+  if (part.baby) return { rows: [{ t: "No ingredient list yet. EU law lets baby food use only a short list of additives, so we expect few." }], sources: [SRC.additivesLaw, SRC.babyEc] };
   if (part.guess) return { rows: [{ t: "No ingredient list. Single-ingredient foods like this almost never have additives, so we guess none." }], sources: [SRC.off] };
   if (part.confidence === 0) return { rows: [{ t: "No ingredient list, so we couldn't check." }], sources: [SRC.off] };
   if (!r.additives.length) return { rows: [{ t: "No additives in the ingredients." }], sources: [SRC.additivesLaw, SRC.off] };
@@ -152,6 +167,11 @@ function explainPesticides(p, r) {
   const part = r.parts.pesticides;
   const gen = tox("pesticide_residues_general");
   const rows = [], sources = [];
+  if (part.baby) {
+    rows.push({ t: "Baby food sold in the EU may hold at most 0.01 mg/kg of any pesticide. The EU calls this \"no detectable residues\"." });
+    rows.push({ t: "The most toxic pesticides may not be used at all on crops for baby food." });
+    return { rows, sources: [r.parts.nutrition.baby === "formula" ? SRC.formulaLaw : SRC.babyFoodLaw, SRC.babyEc] };
+  }
   if (isOrganic(p)) {
     rows.push({ t: "Organic: synthetic pesticides aren't allowed. Residues are rare." });
     return { rows, sources: [SRC.organicLaw, SRC.organicEu] };

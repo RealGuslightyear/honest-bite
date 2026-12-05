@@ -358,5 +358,52 @@
    "saturated-fat_100g": 89
   },
   "environmental_score_grade": "d"
+ },
+ "8430094308225": {
+  "code": "8430094308225",
+  "product_name": "Nutriben innova 1",
+  "brands": "Nutriben",
+  "categories_tags": [
+   "en:baby-foods",
+   "en:baby-milks"
+  ],
+  "countries_tags": [
+   "en:spain"
+  ],
+  "nutriscore_grade": "not-applicable",
+  "environmental_score_grade": "b",
+  "nutriments": {},
+  "images": {
+   "uploaded": {
+    "1": {
+     "uploaded_t": 1
+    },
+    "2": {
+     "uploaded_t": 2
+    }
+   },
+   "selected": {
+    "front": {
+     "es": {
+      "imgid": "1"
+     }
+    }
+   }
+  }
+ },
+ "5600000000099": {
+  "code": "5600000000099",
+  "product_name": "Bolachas sem dados",
+  "brands": "Test",
+  "categories_tags": [
+   "en:snacks",
+   "en:sweet-snacks",
+   "en:biscuits-and-cakes",
+   "en:biscuits"
+  ],
+  "countries_tags": [
+   "en:portugal"
+  ],
+  "nutriments": {}
  }
 }

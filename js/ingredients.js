@@ -39,6 +39,12 @@ function fromNames(list, lang) {
 export function ingredientsPlan(p, lang = APP_LANG) {
   const own = (p["ingredients_text_" + lang] || "").trim();
   if (own) return { kind: "label", text: own, lang };
+  // Read from a photo of the label (see photo-text.js): shown as such, and translated if needed.
+  if (p.ingredients_from_photo && !(p.ingredients_text || "").trim() && !Object.keys(p).some((k) => /^ingredients_text_[a-z]{2}$/.test(k) && p[k])) {
+    const ol = p.ingredients_from_photo_lang || "";
+    if (ol === lang) return { kind: "label", text: p.ingredients_from_photo, lang, photo: true };
+    return { kind: "translate", original: p.ingredients_from_photo, origLang: ol, photo: true };
+  }
   const origLang = p.ingredients_lc || p.lang || "";
   const original = (p.ingredients_text || "").trim() || Object.keys(p).filter((k) => /^ingredients_text_[a-z]{2}$/.test(k) && p[k]).map((k) => p[k])[0] || "";
   if (!original && !p.ingredients) return null;

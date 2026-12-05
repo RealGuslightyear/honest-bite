@@ -149,4 +149,36 @@ t("item 11: GMO still lowers the score and says why", () => {
   assert.ok(r.parts.chemicals.points <= 85);
   assert.ok(explain("gmo", p, r).rows.some((x) => /glyphosate/.test(x.t)));
 });
+{
+  const { babyFoodKind, setProfiles, allergensInText } = await import(APP + "scoring.js");
+  const { ingredientsFromText, imagePath, photoIds } = await import(APP + "photo-text.js");
+  t("baby formula detected and scored from EU rules", () => {
+    const p = fx["8430094308225"]; assert.equal(babyFoodKind(p), "formula");
+    const r = scoreProduct(p);
+    assert.equal(r.parts.pesticides.points, 90); assert.ok(r.parts.pesticides.baby);
+    assert.equal(r.parts.nutrition.baby, "formula");
+    assert.ok(r.highlights.good.some((h) => h.title === "Strict pesticide limits"));
+    assert.ok(r.confidence > 14, "more is known than before: " + r.confidence);
+    assert.equal(babyFoodKind({ product_name: "Aptamil 2", brands: "Aptamil" }), "formula");
+    assert.equal(babyFoodKind(fx["3017624010701"]), null);
+  });
+  t("missing nutrition uses typical values for the type, as an estimate", () => {
+    setProfiles(JSON.parse(fs.readFileSync(new URL("../data/category-profiles.json", import.meta.url))));
+    const r = scoreProduct(fx["5600000000099"]);
+    assert.ok(r.parts.nutrition.typical && r.parts.nutrition.typical.cat === "biscuits"); assert.ok(r.parts.nutrition.confidence < 0.5);
+    setProfiles(null);
+  });
+  t("ingredient list read from photo text", () => {
+    const es = ingredientsFromText("NUTRIBEN innova 1\nIngredientes: leche desnatada, aceites vegetales (girasol, colza), lactosa, suero de leche, emulsionante (lecitina de soja), vitaminas.\n\nInformación nutricional por 100 ml");
+    assert.equal(es.lang, "es"); assert.match(es.text, /^leche desnatada/); assert.ok(!/Información/.test(es.text));
+    assert.equal(ingredientsFromText("Best before 2027"), null);
+    assert.equal(imagePath("8430094308225"), "843/009/430/8225"); assert.equal(imagePath("96385074"), "96385074");
+    assert.deepEqual(photoIds(fx["8430094308225"]), ["2", "1"]);
+    const nb = { ...fx["8430094308225"], ingredients_from_photo: es.text };
+    const blocked = scoreProduct(nb, { allergens: ["milk"] });
+    assert.ok(blocked.blocked, "milk allergy blocks formula read from photo");
+    assert.deepEqual(allergensInText(fx["8410000000012"]), [], "cocoa butter is not milk");
+    assert.deepEqual(allergensInText({ ingredients_text: "Leite de coco, manteiga de cacau, leite em pó" }), ["milk"]);
+  });
+}
 console.log(`\n${n} tests passed`);

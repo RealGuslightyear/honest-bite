@@ -20,7 +20,7 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 export const TEXT_LANGS = ["en", "pt", "es", "fr", "it", "de", "nl"];
 export function ingredientTexts(p) {
   const seen = new Set(), out = [];
-  for (const t of [p.ingredients_text_en, p.ingredients_text, ...TEXT_LANGS.map((l) => p["ingredients_text_" + l])]) {
+  for (const t of [p.ingredients_text_en, p.ingredients_text, ...TEXT_LANGS.map((l) => p["ingredients_text_" + l]), p.ingredients_from_photo]) {
     const v = (t || "").trim();
     if (v && !seen.has(v)) { seen.add(v); out.push(v); }
   }
@@ -37,14 +37,61 @@ function matchesKeyword(wordList, k) {
   return wordList.some((w) => (k.length >= 5 ? w.startsWith(k) : w === k || w === k + "s" || w === k + "es"));
 }
 
+// ---------- foods for babies ----------
+// EU law sets their make-up and caps every pesticide at 0.01 mg/kg (Delegated Regulation 2016/127 for formula,
+// Directive 2006/125 for baby foods and baby cereals). Nutri-Score does not apply to them.
+const FORMULA_CATS = ["infant-formulas", "infant-formula", "follow-on-formulas", "baby-milks", "first-age-milks", "second-age-milks", "growing-up-milks", "infant-milks"];
+const BABY_CATS = ["baby-foods", "baby-food", "baby-cereals", "baby-meals", "baby-desserts", "cereals-for-babies", "baby-purees", ...FORMULA_CATS];
+const FORMULA_NAME_RE = /\b(infant formula|first infant milk|follow[- ]on (formula|milk)|leche (de )?(inicio|continuaci[oó]n|crecimiento)|leite (de )?(transi[cç][aã]o|crescimento|lactentes|in[ií]cio)|lait (1er|2[eè]me|premier|deuxi[eè]me) [aâ]ge|lait infantile|s[aä]uglingsmilch|folgemilch|anfangsmilch|latte (di proseguimento|per lattanti))\b/i;
+const BABY_BRAND_RE = /\b(nutrib[eé]n|aptamil|blemil|nidina|almir[oó]n|bl[eé]dina|hipp|holle|babybio|gallia|guigoz|modilac|enfamil|similac|nan (optipro|supreme|expert)|nestl[eé] nan|hero baby|bebivita|milupa)\b/i;
+const EU_TAGS = ["portugal", "spain", "france", "germany", "italy", "netherlands", "belgium", "austria", "ireland", "denmark", "sweden", "finland",
+  "poland", "greece", "czech-republic", "romania", "hungary", "slovakia", "slovenia", "croatia", "bulgaria", "luxembourg", "lithuania", "latvia", "estonia", "cyprus", "malta", "european-union"];
+const nameOf = (p) => `${p.product_name || ""} ${p.product_name_en || ""} ${p.generic_name || ""}`;
+export function babyFoodKind(p) {
+  const cats = (p.categories_tags || []).map((t) => t.replace(/^[a-z]{2}:/, ""));
+  if (cats.some((c) => FORMULA_CATS.includes(c)) || FORMULA_NAME_RE.test(nameOf(p))) return "formula";
+  if (cats.some((c) => BABY_CATS.includes(c))) return "baby";
+  // A baby-food brand with a stage number ("Innova 1", "Aptamil 2") is formula.
+  if (BABY_BRAND_RE.test(`${nameOf(p)} ${p.brands || ""}`) && /\b[1-4]\b/.test(nameOf(p)) && !/cereal|pap|papilla|pot|pur[eé]/i.test(nameOf(p))) return "formula";
+  return null;
+}
+export const soldInEU = (p) => (p.countries_tags || []).some((t) => EU_TAGS.includes(t.replace(/^[a-z]{2}:/, "")));
+
+// "Typical for this type of product" figures (middle values from pack labels), used only when the pack's own numbers are missing.
+let PROFILES = null;
+export function setProfiles(x) { PROFILES = x; }
+export function typicalFor(p) {
+  if (!PROFILES) return null;
+  const cats = (p.categories_tags || []).filter((c) => c.startsWith("en:")).map((c) => c.slice(3));
+  for (let i = cats.length - 1; i >= 0; i--) {
+    const row = PROFILES.cats[cats[i]];
+    if (row && row[0] >= 20) {
+      const get = (k) => { const v = row[1 + PROFILES.keys.indexOf(k)]; return v ? v[1] : null; };
+      return { cat: cats[i].replace(/-/g, " "), n: row[0], sugars: get("sugars_g"), sat: get("sat_fat_g"), salt: get("salt_g"), fiber: get("fiber_g"), protein: get("protein_g") };
+    }
+  }
+  return null;
+}
+
 function rateNutrition(p) {
   const g = (p.nutriscore_grade || "").toLowerCase();
   if (GRADE_POINTS[g] != null) {
     return { points: GRADE_POINTS[g], confidence: 1, detail: `Nutri-Score ${g.toUpperCase()} · ${NUTRI_WORDS[g]}.` };
   }
+  if (babyFoodKind(p) === "formula") {
+    return { points: 80, confidence: soldInEU(p) ? 0.7 : 0.4, baby: "formula",
+      detail: soldInEU(p) ? "Baby formula: EU law sets what it must contain. Nutri-Score doesn't apply." : "Baby formula: the law sets what it must contain. Nutri-Score doesn't apply." };
+  }
   const n = p.nutriments || {};
   const has = ["sugars_100g", "saturated-fat_100g", "salt_100g"].filter((k) => n[k] !== "" && n[k] != null && !isNaN(Number(n[k])));
-  if (has.length === 0) return { points: 55, confidence: 0, detail: "No nutrition data. Assumed average." };
+  if (has.length === 0) {
+    const t = typicalFor(p);
+    if (t && (t.sugars != null || t.sat != null || t.salt != null)) {
+      const r = rateNutrition({ nutriments: { sugars_100g: t.sugars, "saturated-fat_100g": t.sat, salt_100g: t.salt, fiber_100g: t.fiber, proteins_100g: t.protein } });
+      return { points: r.points, confidence: 0.25, typical: t, detail: `No nutrition table for this pack. Typical ${t.cat} used instead (estimate).` };
+    }
+    return { points: 55, confidence: 0, detail: "No nutrition data. Assumed average." };
+  }
   let pts = 100;
   const notes = [];
   const num = (v) => (v === "" || v == null || isNaN(Number(v)) ? undefined : Number(v));
@@ -65,6 +112,7 @@ function rateAdditives(p, additives) {
     // No ingredient list. Single-ingredient foods (oil, honey, rice...) almost never have additives: best guess, marked "not sure".
     const single = Number(p.ingredients_n) === 1 || hasTag(p.categories_tags, SINGLE_INGREDIENT_CATS) || [1, 2].includes(Number(p.nova_group));
     if (single) return { points: 90, confidence: 0.3, guess: true, detail: "No ingredient list, but this is a single-ingredient food, so probably no additives (not sure)." };
+    if (babyFoodKind(p) && soldInEU(p)) return { points: 85, confidence: 0.3, guess: true, baby: true, detail: "No ingredient list. EU baby food may only use a short list of additives (estimate)." };
     return { points: 70, confidence: 0, detail: "No ingredient list. Assumed average." };
   }
   let pts = 100;
@@ -95,6 +143,9 @@ export function isOrganic(p) {
 function ratePesticides(p) {
   if (isOrganic(p)) {
     return { points: 100, confidence: 1, detail: "Certified organic: synthetic pesticides are restricted (residues are rare but not impossible)." };
+  }
+  if (babyFoodKind(p) && soldInEU(p)) {
+    return { points: 90, confidence: 0.8, baby: true, detail: "Baby food: EU law allows at most 0.01 mg/kg of any pesticide." };
   }
   const w = words([...(p.categories_tags || []), ...(p.ingredients_tags || []).slice(0, 3)]);
   const high = PESTICIDE_HIGH.find((k) => matchesKeyword(w, k));
@@ -155,10 +206,39 @@ function rateEnvironment(p) {
   return { points: palm ? 35 : 55, confidence: 0, detail: palm ? "No environmental score; contains palm oil." : "No environmental score. Assumed average." };
 }
 
+// The 14 EU allergens (Reg. 1169/2011 Annex II), found in ingredient text in the languages we read.
+// Used only when the database lists no allergens, for example when the list was read from a photo.
+const ALLERGEN_WORDS = {
+  gluten: /\b(wheat|barley|rye|oats?|spelt|gluten|trigo|cevada|centeio|aveia|espelta|cebada|centeno|avena|bl[eé]|orge|seigle|avoine|[eé]peautre|grano|orzo|segale|weizen|gerste|roggen|hafer|dinkel|tarwe|gerst|rogge|haver)\b/i,
+  milk: /\b(milk|lactose|whey|casein(ate)?s?|butter|cream|cheese|yogh?urt|leite|lactose|soro de leite|manteiga|nata|queijo|leche|lactosa|suero (de leche|l[aá]cteo)|mantequilla|queso|lait|lactos[ée]rum|beurre|cr[eè]me|fromage|latte|lattosio|siero di latte|burro|formaggio|milch|laktose|molke|sahne|k[aä]se|melk|lactose|wei|boter|kaas)\b/i,
+  eggs: /\b(eggs?|ovos?|huevos?|oeufs?|œufs?|uova|uovo|eier?|eieren)\b/i,
+  nuts: /\b(almonds?|hazelnuts?|walnuts?|cashews?|pecans?|pistachios?|macadamias?|am[eê]ndoas?|avel[aã]s?|nozes|cajus?|almendras?|avellanas?|nueces|anacardos?|amandes?|noisettes?|noix|mandorle|nocciole|noci|mandeln?|haseln[uü]sse|waln[uü]sse|amandelen|hazelnoten|walnoten)\b/i,
+  peanuts: /\b(peanuts?|groundnuts?|amendoins?|cacahuetes?|man[ií]|arachides?|cacahu[eè]tes?|arachidi|erdn[uü]sse|pinda)\b/i,
+  soybeans: /\b(soy|soya|soja|soia|sojabohnen)\b/i,
+  fish: /\b(fish|peixe|pescado|poisson|pesce|fisch|vis|anchov(y|ies)|tuna|salmon|cod|atum|bacalhau|at[uú]n|salm[oó]n|bacalao)\b/i,
+  crustaceans: /\b(crustaceans?|shrimps?|prawns?|crab|lobster|crust[aá]ceos?|camar[aã]o|gambas?|cangrejo|crevettes?|crabe|crostacei|gamberi|krebstiere|garnelen|schaaldieren)\b/i,
+  molluscs: /\b(molluscs?|mussels?|squid|octopus|clams?|moluscos?|mexilh[aã]o|lulas?|polvo|mejill[oó]n|calamar|mollusques?|moules?|molluschi|weichtiere|weekdieren)\b/i,
+  celery: /\b(celery|celeriac|aipo|apio|c[eé]leri|sedano|sellerie|selderij)\b/i,
+  mustard: /\b(mustard|mostarda|mostaza|moutarde|senape|senf|mosterd)\b/i,
+  "sesame-seeds": /\b(sesame|s[eé]samo|s[eé]same|sesamo|sesam)\b/i,
+  "sulphur-dioxide-and-sulphites": /\b(sulphites?|sulfites?|sulphur dioxide|sulfitos?|sulfiti|sulfite?|di[oó]xido de enxofre|anhydride sulfureux)\b/i,
+  lupin: /\b(lupin[es]?|tremo[cç]o|altramuz|lupine|lupini)\b/i,
+};
+export function allergensInText(p) {
+  if ((p.allergens_tags || []).length) return [];
+  // Plant "butters", "milks" and "creams" are not dairy.
+  const text = ingredientTexts(p).join(" \n ")
+    .replace(/\b(cocoa|cacao|cacau|shea|karit[eé]|peanut|coconut|coco|almond|oat|rice|soy|soya|kakao|kokos|mango)[ -]?(butter|milk|cream|drink)\b/gi, " ")
+    .replace(/\b(manteiga|manteca|beurre|burro|leite|leche|lait|latte|nata|crema|cr[eè]me|bebida) (de |di |d'|du )?(cacau|cacao|karit[eé]|coco|cocco|am[eê]ndoa|almendra|amande|avena|aveia|arroz|riz|soja|soia|kakao)\b/gi, " ")
+    .replace(/\b(kakaobutter|sheabutter|kokosmilch)\b/gi, " ");
+  if (!text.trim()) return [];
+  return Object.entries(ALLERGEN_WORDS).filter(([, re]) => re.test(text)).map(([k]) => k);
+}
+
 function personalWarnings(p, profile, additives) {
   const out = [];
   if (!profile) return out;
-  const contains = new Set([...(p.allergens_tags || []).map((t) => t.replace(/^[a-z]{2}:/, "")), ...additives.map((a) => a.allergen).filter(Boolean)]);
+  const contains = new Set([...(p.allergens_tags || []).map((t) => t.replace(/^[a-z]{2}:/, "")), ...allergensInText(p), ...additives.map((a) => a.allergen).filter(Boolean)]);
   const allergenTags = new Set([...contains, ...(p.traces_tags || []).map((t) => t.replace(/^[a-z]{2}:/, ""))]);
   for (const [key, label] of ALLERGENS) {
     if (!profile.allergens?.includes(key)) continue;
@@ -267,6 +347,8 @@ function highlights(p, parts, additives) {
   if (ingredientTexts(p).length && additives.length === 0) add(good, "additives", "No additives", "Nothing artificial added");
   if (high.length) add(bad, "additives", `${high.length} high-concern additive${high.length > 1 ? "s" : ""}`, high.map(nm).join(", "));
   else if (mod.length) add(bad, "additives", `${mod.length} additive${mod.length > 1 ? "s" : ""} to limit`, mod.map(nm).join(", "));
+  if (parts.pesticides.baby) add(good, "pesticides", "Strict pesticide limits", "EU baby food rules: 0.01 mg/kg at most");
+  if (parts.nutrition.baby === "formula") add(good, "nutrition", "Nutrients set by law", "EU rules for baby formula");
   if (parts.pesticides.points <= 35) add(bad, "pesticides", "Pesticide risk", "This food type often carries residues");
   const found = parts.chemicals.found || [];
   if (found.includes("hydrogenated fat (trans fats)")) add(bad, "chemicals", "Hydrogenated fat", "Source of trans fats");

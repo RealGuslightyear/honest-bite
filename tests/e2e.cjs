@@ -30,7 +30,12 @@ async function run(device, scheme, tag) {
     if (u.pathname.includes('/search')) return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ products: Object.values(fx) }) });
     route.fulfill({ status: 404, body: '' });
   });
-  await page.route('**/images.openfoodfacts.org/**', r => r.fulfill({ status: 404 }));
+  await page.route('**/images.openfoodfacts.org/**', (r) => {
+    const u = r.request().url();
+    if (u.endsWith('/843/009/430/8225/2.json')) return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ responses: [{ fullTextAnnotation: { text: 'Nutribén Innova 1\nIngredientes: leche desnatada, aceites vegetales (girasol, colza), lactosa, suero de leche, emulsionante (lecitina de soja), vitaminas.\n\nInformación nutricional' } }] }) });
+    r.fulfill({ status: 404 });
+  });
+  await page.route('https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/**', (r) => r.fulfill({ status: 404 }));
   // Machine translation of ingredient lists (MyMemory). Fake answer, and record what was sent.
   await page.route('https://api.mymemory.translated.net/**', (route) => {
     const u = new URL(route.request().url()); translations.push(u.searchParams.get('langpair'));
@@ -183,6 +188,13 @@ async function run(device, scheme, tag) {
   check(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('fc.p.')).length) === 0, `${tag}: no products in localStorage`);
   // fonts are local
   check(await page.evaluate(() => document.fonts.check('800 20px "Plus Jakarta Sans"')), `${tag}: font loaded locally`);
+  // Baby formula with no typed-in data: EU baby food rules, and the ingredient list read from a pack photo
+  await go('#/p/8430094308225'); await page.waitForSelector('.verdict'); await page.waitForTimeout(2500);
+  const nb = await page.textContent('#view');
+  check(nb.includes('Strict pesticide limits') && nb.includes('Nutrients set by law'), `${tag}: baby formula gets EU baby food rules`);
+  check(/Allergens\s*milk/i.test(nb.replace(/\s+/g, ' ')) || (await page.$$eval('.chip', (l) => l.map((x) => x.textContent))).some((t) => /milk/.test(t)), `${tag}: milk allergen found in photo text`);
+  check(nb.includes('photo of the label'), `${tag}: ingredients read from a pack photo and labelled`);
+  await shot('19-nutriben');
   // horizontal overflow check on every main screen
   for (const h of ['#/', '#/p/3017624010701', '#/p/5601000000011', '#/p/3700000000042', '#/history', '#/profile', '#/about', '#/data', '#/f/INSA%3A636', '#/f/SR%3A171688', '#/search/banana', '#/compare/3017624010701/3274080005003']) {
     await go(h); await page.waitForTimeout(500);

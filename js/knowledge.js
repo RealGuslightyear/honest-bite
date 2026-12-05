@@ -19,6 +19,9 @@ export const SRC = {
   off: { t: "Open Food Facts (Open Database License)", u: "https://world.openfoodfacts.org" },
   lysozymeCheese: { t: "Ara (2023): why some cheeses say they contain egg", u: "https://en.ara.cat/food/why-do-some-cured-and-semi-cured-cheeses-indicate-the-label-that-they-contain-egg_1_5919487.html" },
   pdp: { t: "USDA Pesticide Data Program", u: "https://www.ams.usda.gov/pdp" },
+  formulaLaw: { t: "EU infant and follow-on formula: Delegated Regulation (EU) 2016/127", u: "https://eur-lex.europa.eu/eli/reg_del/2016/127/oj" },
+  babyFoodLaw: { t: "EU baby foods and baby cereals: Directive 2006/125/EC", u: "https://eur-lex.europa.eu/eli/dir/2006/125/oj" },
+  babyEc: { t: "European Commission: food for infants and young children", u: "https://food.ec.europa.eu/food-safety/labelling-and-nutrition/specific-groups/food-infants-and-young-children_en" },
 };
 
 // Plain words for each score scale (item 10: always say what a letter or number means).
