@@ -211,7 +211,10 @@ const CHEMICAL_FLAGS = [
 
 function rateChemicals(p) {
   const text = ingredientTexts(p).join(" \n ");
-  if (!text) return { points: 70, confidence: 0, detail: "No ingredient list. Assumed average.", found: [], gmo: "none" };
+  if (!text) {
+    const g = rateGmo(p, "");
+    return { points: 70, confidence: 0, detail: "No ingredient list. Assumed average.", found: [], gmo: g.status === "free" ? "free" : "none" };
+  }
   let pts = 100;
   const found = [];
   for (const [re, pen, label] of CHEMICAL_FLAGS) if (re.test(text)) { pts -= pen; found.push(label); }

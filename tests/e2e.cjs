@@ -203,6 +203,14 @@ async function run(device, scheme, tag) {
   await go('#/p/5600000000112'); await page.waitForSelector('.verdict'); await page.waitForTimeout(1500);
   const wine = (await page.textContent('#view')).replace(/\s+/g, ' ');
   check(/Type guessed from the name: (red )?wines/.test(wine) && wine.includes('No amount is safe for health'), `${tag}: wine guessed and flagged as alcohol`);
+  // Not in Open Food Facts: found in USDA's US products, with ingredients
+  await go('#/p/020526048195'); await page.waitForSelector('.verdict'); await page.waitForTimeout(1500);
+  const us = (await page.textContent('#view')).replace(/\s+/g, ' ');
+  check(us.includes('Gummy Sour Worms') && us.includes('USDA FoodData Central') && /High sugar/.test(us), `${tag}: US product found in USDA data`);
+  // Types and labels in French and German read in English
+  await go('#/p/5600000000129'); await page.waitForSelector('.verdict'); await page.waitForTimeout(1500);
+  const fr = (await page.textContent('#view')).replace(/\s+/g, ' ');
+  check(fr.includes('Organic') && fr.includes('Non-GMO'), `${tag}: French organic and German GMO-free labels understood`);
   // horizontal overflow check on every main screen
   for (const h of ['#/', '#/p/3017624010701', '#/p/5601000000011', '#/p/3700000000042', '#/history', '#/profile', '#/about', '#/data', '#/f/INSA%3A636', '#/f/SR%3A171688', '#/search/banana', '#/compare/3017624010701/3274080005003']) {
     await go(h); await page.waitForTimeout(500);

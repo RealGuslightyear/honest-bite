@@ -56,7 +56,7 @@ export function ingredientsPlan(p, lang = APP_LANG) {
 }
 
 // Free machine translation (MyMemory, 500 characters per request, a few thousand a day without an account).
-// Only the ingredient text is sent, nothing about the person. Results are kept on the phone.
+// Only the ingredient text or product name is sent, nothing about the person. Results are kept on the phone.
 const TR_URL = "https://api.mymemory.translated.net/get";
 export async function translate(text, from, to = APP_LANG, { cacheGet, cacheSet, timeout = 9000 } = {}) {
   const key = `tr.${from}.${to}.${text.length}.${hash(text)}`;

@@ -1,9 +1,11 @@
 import { scoreProduct, WEIGHTS, PART_LABELS, verdict, validBarcode, setProfiles, setCatTypical, ingredientTexts, allergensInText } from "./scoring.js";
 import { loadNameModel, loadCatTypical, guessCategory } from "./guess.js";
+import { loadTagNames, englishTags } from "./tags.js";
+import { usdaLookup, usdaProduct, fillFromUsda } from "./usda.js";
 import { contaminantNotes, TOXICANTS_AS_OF } from "./contaminants.js";
 import { ALLERGENS } from "./data.js";
 import { explain, explainAdditive } from "./explain.js";
-import { roleWord } from "./additives.js";
+import { roleWord, norm } from "./additives.js";
 import { labelEntries } from "./labels.js";
 import { ingredientsPlan, translate, langName } from "./ingredients.js";
 import { loadFoods, searchFoods, foodValue } from "./foods.js";
@@ -20,7 +22,7 @@ const FIELDS = [
   "lang", "ingredients_lc", "ingredients", "nova_groups_markers", "serving_size", "serving_quantity", "environmental_score_data", "images",
 ].join(",");
 const FETCH_TIMEOUT = 12000;
-const APP_VERSION = "0.8.0";
+const APP_VERSION = "0.9.0";
 // Open Food Facts asks apps to identify themselves. Browsers can't set User-Agent, so we send app_name/app_version.
 const APP_ID = `app_name=HonestBite&app_version=${APP_VERSION}`;
 
@@ -92,6 +94,7 @@ let PROFILES = null;
 // so typical values for that type can fill gaps (nutrition, processing, additives). Shown as "guessed" in the app.
 let NAME_MODEL = null;
 async function guessType(p) {
+  englishTags(p, await loadTagNames());
   const noIngr = !ingredientTexts(p).length && !(p.additives_tags || []).length;
   if (noIngr || !Number(p.nova_group)) { const t = await loadCatTypical(); if (t) setCatTypical(t); }
   if ((p.categories_tags || []).some((c) => c.startsWith("en:")) || p.categories_guessed) return;
@@ -99,8 +102,11 @@ async function guessType(p) {
   applyGuess(p);
 }
 function applyGuess(p) {
+  englishTags(p);
   if (!NAME_MODEL || p.categories_guessed || (p.categories_tags || []).some((c) => c.startsWith("en:"))) return p;
-  const g = guessCategory(NAME_MODEL, p.product_name_en || p.product_name || p.generic_name || "", p.brands);
+  // Types written in another language that we couldn't translate ("ca:cervesa-ipa") are words worth reading too.
+  const foreign = [...(p.categories_tags || []).map((t) => t.replace(/^[a-z]{2}:/, "").replace(/-/g, " ")), p.source_usda?.category || ""].join(" ");
+  const g = guessCategory(NAME_MODEL, `${p.product_name_en || p.product_name || p.generic_name || ""} ${foreign}`, p.brands);
   if (g) { p.categories_tags = [...(p.categories_tags || []), ...g.tags]; p.categories_guessed = g.tags[g.tags.length - 1].slice(3); }
   return p;
 }
@@ -350,7 +356,14 @@ async function loadAlternatives(p, r, token) {
 }
 async function loadProduct(code) {
   try {
-    const p = await fetchProduct(code);
+    let p = await fetchProduct(code);
+    // Open Food Facts doesn't have it, or lacks the ingredients or nutrition: try USDA's US packaged foods.
+    const n = p && p.nutriments ? p.nutriments : {};
+    if (!p || !ingredientTexts(p).length || n.sugars_100g == null) {
+      const row = await usdaLookup(code);
+      if (row && !p && !row.fill) p = usdaProduct(code, row);
+      else if (row && p) fillFromUsda(p, row);
+    }
     if (p) await cacheProduct(p);
     return { p, fromCache: false };
   } catch (e) {
@@ -577,6 +590,14 @@ async function renderProduct(code) {
   const panel = (build) => { const id = "x" + ++pid; panels.set(id, build); return id; };
   setHeader(productName(p), { back: true });
 
+  // Names in another language get an English one under them (machine translation, kept on the phone).
+  if (!p.product_name_en && p.product_name && p.lang && p.lang !== "en") {
+    translate(p.product_name, p.lang, "en", { cacheGet, cacheSet }).then((t) => {
+      const el = $("#nameEn");
+      if (stale(token) || !el || !t || norm(t) === norm(p.product_name)) return;
+      el.textContent = `In English: ${t}`; el.hidden = false;
+    }).catch(() => {});
+  }
   // "Watch out" and "The good" lines jump down to the explanation they come from, and open it.
   const hlItem = (h, good) => `<button class="hl-item" data-go="${esc(h.key)}"><span class="ic">${ic(good ? "check" : "alert")}</span><span class="grow"><b>${esc(h.title)}</b><span class="small muted">${esc(h.sub)}</span></span>${ic("down")}</button>`;
 
@@ -587,7 +608,7 @@ async function renderProduct(code) {
     ${warns.length ? `<div class="banner warn">${ic("alert")}<div><b>Check this</b><ul>${warns.map((w) => `<li>${esc(w.text)}</li>`).join("")}</ul></div></div>` : ""}
     <section class="result-hero tone-${tone}">
       <div class="ph-row">${thumb(p.image_front_url || p.image_front_small_url)}
-        <div class="grow"><h2>${esc(productName(p))}</h2><div class="small muted">${esc([firstBrand(p), p.quantity].filter(Boolean).join(" · "))}</div>${p.categories_guessed ? `<div class="small muted guessed">Type guessed from the name: ${esc(p.categories_guessed.replace(/-/g, " "))}</div>` : ""}</div></div>
+        <div class="grow"><h2>${esc(productName(p))}</h2><div class="small muted name-en" id="nameEn" hidden></div><div class="small muted">${esc([firstBrand(p), p.quantity].filter(Boolean).join(" · "))}</div>${p.categories_guessed ? `<div class="small muted guessed">Type guessed from the name: ${esc(p.categories_guessed.replace(/-/g, " "))}</div>` : ""}</div></div>
       <div class="score-row">
         <div class="ring" role="img" aria-label="Score ${shown} out of 100">
           <svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="52" fill="none" stroke-width="11"/>
@@ -669,7 +690,7 @@ async function renderProduct(code) {
     <div class="card" id="alts"><h2>Better choices</h2>
       ${navigator.onLine ? `<div class="list-item"><div class="sk" style="width:52px;height:52px;border-radius:12px"></div><div class="grow"><div class="sk" style="height:14px;width:60%"></div><div class="sk" style="height:12px;width:30%;margin-top:6px"></div></div></div>` : `<p class="small muted" style="margin:0">Available when you're online.</p>`}
     </div>
-    <p class="footer-note">Barcode ${esc(code)} · Contains data from <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a>, available under the Open Database License. <a href="${API}/product/${encodeURIComponent(code)}" target="_blank" rel="noopener">See this product there</a>. We inform, you decide.</p>`;
+    <p class="footer-note">Barcode ${esc(code)} · ${p.source_usda?.whole ? `From <a href="https://fdc.nal.usda.gov/food-details/${esc(p.source_usda.fdc)}/nutrients" target="_blank" rel="noopener">USDA FoodData Central</a> (Branded Foods), as declared by the maker.` : `Contains data from <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a>, available under the Open Database License. <a href="${API}/product/${encodeURIComponent(code)}" target="_blank" rel="noopener">See this product there</a>.${p.source_usda ? ` The ${p.source_usda.filled.join(" and ")} come from <a href="https://fdc.nal.usda.gov/food-details/${esc(p.source_usda.fdc)}/nutrients" target="_blank" rel="noopener">USDA FoodData Central</a>.` : ""}`} We inform, you decide.</p>`;
 
   // Explanations are built the first time a line is opened (several can stay open at once).
   view.querySelectorAll("details.x[data-x]").forEach((d) => d.addEventListener("toggle", () => {
@@ -927,14 +948,16 @@ function renderData() {
       <p class="small muted" style="margin:0">Every number in Honest Bite is copied from a named, published source. We never average tables or fill in gaps: when a source gives no number, we say so.</p></div>
     <div class="card"><h2>Packaged products</h2>
       <p class="small" style="margin-top:0">Contains data from <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a>, available under the <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">Open Database License</a>.</p>
-      <p class="small muted" style="margin-bottom:0">Product names, ingredients, labels and nutrition as printed on the pack, added by volunteers. Also additive names and EU safety evaluations, label and certifier lists, and the "compared with similar products" figures (European pack labels, export of 4 December 2026).</p></div>
+      <p class="small muted" style="margin-bottom:0">Product names, ingredients, labels and nutrition as printed on the pack, added by volunteers. Also additive names and EU safety evaluations, label and certifier lists, and the "compared with similar products" figures (European pack labels, export of 4 December 2026).</p>
+      <p class="small" style="margin-bottom:0">US products Open Food Facts doesn't have, or has without ingredients or nutrition (121,834 products): <a href="https://fdc.nal.usda.gov/" target="_blank" rel="noopener">USDA FoodData Central</a>, Branded Foods, October 2026. Public domain.</p>
+      <p class="small muted" style="margin-bottom:0">Product types and labels written in other languages are shown in English using Open Food Facts' own lists of types and labels. Product names get an automatic English translation (MyMemory).</p></div>
     <div class="card"><h2>Basic foods (no barcode)</h2>
       <p class="small muted" style="margin-top:0">National food composition tables, measured or compiled by public food institutes:</p>
       ${tables.map((t) => `<div class="credit"><b>${esc(t.short)}</b><span class="small">${esc(t.credit)}</span>
         <span class="small muted">${t.foods.toLocaleString("en")} foods · ${esc(t.licence)}${safeUrl(t.url) ? ` · <a href="${esc(t.url)}" target="_blank" rel="noopener">official site</a>` : ""}</span></div>`).join("")}
       <p class="small muted" style="margin-bottom:0">English names for the Portuguese table were translated by Honest Bite; the original name is shown on each food.</p></div>
     <div class="card"><h2>Rules and health notes</h2>
-      <p class="small muted" style="margin:0">Daily reference intakes and vitamin and mineral references: EU Regulation 1169/2011. High, medium and low: UK Food Standards Agency front-of-pack guidance. Health and contaminant notes: our own evidence study, with every source listed under each note. Missing ingredient translations: MyMemory machine translation, which receives only the ingredient text.</p></div>`;
+      <p class="small muted" style="margin:0">Daily reference intakes and vitamin and mineral references: EU Regulation 1169/2011. High, medium and low: UK Food Standards Agency front-of-pack guidance. Health and contaminant notes: our own evidence study, with every source listed under each note. Missing translations: MyMemory machine translation, which receives only the ingredient text or product name.</p></div>`;
 }
 
 function renderHistory(pickFor) {
@@ -1154,6 +1177,7 @@ window.addEventListener("pagehide", stopScanner);
 updateNet();
 migrateCache();
 loadProfiles().then((x) => { PROFILES = x; setProfiles(x); });
+loadTagNames();
 route();
 if (!store.get("introSeen", false)) showIntro();
 flushQueue();

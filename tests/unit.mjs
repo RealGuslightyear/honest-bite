@@ -204,5 +204,19 @@ t("item 11: GMO still lowers the score and says why", () => {
     assert.ok(bis.parts.additives.typical && bis.parts.additives.points < 100);
     setCatTypical(null);
   });
+  t("foreign tags read in English; USDA fills gaps", async () => {
+    const { englishTags, tagKey } = await import(APP + "tags.js");
+    const { usdaProduct, fillFromUsda } = await import(APP + "usda.js");
+    const map = JSON.parse(fs.readFileSync(new URL("../data/tag-en.json", import.meta.url)));
+    assert.equal(tagKey("de:EG-Öko-Verordnung"), "de:eg-oko-verordnung");
+    const p = englishTags({ categories_tags: ["fr:charcuteries-diverses"], labels_tags: ["fr:ab-agriculture-biologique"] }, map);
+    assert.ok(p.categories_tags.includes("en:prepared-meats")); assert.ok(p.labels_tags.includes("en:eu-organic"));
+    assert.ok(scoreProduct(p).organic);
+    const row = { n: "Gummy Worms", b: "X", c: "Candy", f: "1", nu: { sugars_100g: 46 }, i: "Corn syrup, sugar, gelatin" };
+    const u = usdaProduct("020526048195", row);
+    assert.equal(u.ingredients_text_en, row.i); assert.equal(u.nutriments.sugars_100g, 46);
+    const off = { code: "1", nutriments: {}, ingredients_text: "Milk" };
+    assert.deepEqual(fillFromUsda(off, row), ["nutrition"]); assert.equal(off.ingredients_text_en, undefined);
+  });
 }
 console.log(`\n${n} tests passed`);

@@ -423,5 +423,26 @@
    "en:portugal"
   ],
   "nutriments": {}
+ },
+ "5600000000129": {
+  "code": "5600000000129",
+  "product_name": "Saucisson sec",
+  "brands": "Test",
+  "lang": "fr",
+  "categories_tags": [
+   "fr:charcuteries-diverses"
+  ],
+  "labels_tags": [
+   "fr:ab-agriculture-biologique",
+   "de:ohne-gentechnik"
+  ],
+  "countries_tags": [
+   "en:france"
+  ],
+  "nutriments": {
+   "sugars_100g": 1,
+   "saturated-fat_100g": 12,
+   "salt_100g": 4.5
+  }
  }
 }
