@@ -81,6 +81,7 @@ export function explainNutrient(key, p, r, ctx) {
   return { rows: nutrientRows(key, p, ctx), sources: nutrientSources(key, ctx) };
 }
 
+const TYP = { t: "Open Food Facts export, 4 Dec 2026: typical values by type of product (Europe)", u: "https://world.openfoodfacts.org/data" };
 // ---------- the six parts ----------
 function explainNutrition(p, r, ctx) {
   const g = (p.nutriscore_grade || "").toLowerCase();

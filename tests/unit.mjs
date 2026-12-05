@@ -202,6 +202,11 @@ t("item 11: GMO still lowers the score and says why", () => {
     const bis = scoreProduct({ product_name: "x", categories_tags: ["en:snacks", "en:sweet-snacks", "en:biscuits-and-cakes", "en:biscuits"] });
     assert.ok(bis.parts.processing.typical && bis.parts.processing.points === 20, "biscuits are usually NOVA 4");
     assert.ok(bis.parts.additives.typical && bis.parts.additives.points < 100);
+    // Every part explains itself, also when built from typical values (0.8.0 crashed here: "Couldn't build this explanation")
+    for (const k of Object.keys(rh.parts)) { const e = explain(k, honey, rh, { country: "portugal" }); assert.ok(e && (e.rows.length || (e.list || []).length), "explains " + k); }
+    const stout = { product_name: "Biere brune", brands: "Super Bock", categories_tags: ["en:beverages", "en:alcoholic-beverages", "en:beers", "en:stouts"] };
+    const rs = scoreProduct(stout);
+    for (const k of Object.keys(rs.parts)) { const e = explain(k, stout, rs, { country: "portugal" }); assert.ok(e && (e.rows.length || (e.list || []).length), "explains " + k); }
     setCatTypical(null);
   });
   t("missing products reported to the form, only product details", async () => {
