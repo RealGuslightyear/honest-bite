@@ -403,3 +403,12 @@ details.part, #addCard, details.lab-item { scroll-margin-top: 84px; }
 /* Up arrow under the back button: back to where you were before a jump */
 .return-btn { position: fixed; z-index: 21; left: max(20px, calc(50vw - 260px)); top: calc(env(safe-area-inset-top) + 72px); background: var(--brand); color: #fff; box-shadow: 0 4px 14px rgba(0,0,0,.28); animation: fadeUp .2s ease both; }
 .return-btn svg.i { width: 20px; height: 20px; transform: rotate(90deg); stroke-width: 2.6; }
+
+/* Read the label: editable fields */
+.input { display: block; width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; color: var(--text); background: var(--bg);
+  border: 1.5px solid var(--faint); border-radius: 12px; padding: 10px 12px; margin: 6px 0 14px; outline: 0; }
+.input:focus { border-color: var(--brand); }
+textarea.input { resize: vertical; line-height: 1.45; }
+label.nrow { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+label.nrow .input.num { display: inline-block; width: 90px; margin: 4px 0; text-align: right; padding: 6px 10px; }
+.name-en { margin-top: 2px; }

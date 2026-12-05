@@ -2,6 +2,8 @@ import { scoreProduct, WEIGHTS, PART_LABELS, verdict, validBarcode, setProfiles,
 import { loadNameModel, loadCatTypical, guessCategory } from "./guess.js";
 import { loadTagNames, englishTags } from "./tags.js";
 import { usdaLookup, usdaProduct, fillFromUsda } from "./usda.js";
+import { readLabel, ingredientsFromLabel, nutritionFromLabel } from "./label-reader.js";
+import { reportProduct, flushReports } from "./report.js";
 import { contaminantNotes, TOXICANTS_AS_OF } from "./contaminants.js";
 import { ALLERGENS } from "./data.js";
 import { explain, explainAdditive } from "./explain.js";
@@ -22,7 +24,7 @@ const FIELDS = [
   "lang", "ingredients_lc", "ingredients", "nova_groups_markers", "serving_size", "serving_quantity", "environmental_score_data", "images",
 ].join(",");
 const FETCH_TIMEOUT = 12000;
-const APP_VERSION = "0.9.0";
+const APP_VERSION = "0.10.0";
 // Open Food Facts asks apps to identify themselves. Browsers can't set User-Agent, so we send app_name/app_version.
 const APP_ID = `app_name=HonestBite&app_version=${APP_VERSION}`;
 
@@ -354,6 +356,19 @@ async function loadAlternatives(p, r, token) {
     $("#altRetry").onclick = () => { box.innerHTML = head + `<p class="small muted" style="margin:0">Loading…</p>`; loadAlternatives(p, r, token); };
   }
 }
+// What the person read from their own label photo, kept on the phone. Fills only what the databases lack.
+async function withUserLabel(code, p) {
+  const u = await cacheGet("user." + code);
+  if (!u) return p;
+  if (!p) p = { code, product_name: u.name || "", brands: "", categories_tags: [], nutriments: {}, countries_tags: [], lang: "en", from_user_label: true };
+  if (u.name && !p.product_name) p.product_name = u.name;
+  if (u.ingredients && !ingredientTexts(p).length) { p.ingredients_from_photo = u.ingredients; p.ingredients_from_photo_lang = ""; p.ingredients_by_user = true; }
+  const n = p.nutriments || {};
+  if (u.nutrition && Object.keys(u.nutrition).length && n.sugars_100g == null && n["saturated-fat_100g"] == null && n.salt_100g == null) {
+    p.nutriments = { ...n, ...u.nutrition }; p.nutrition_by_user = true;
+  }
+  return p;
+}
 async function loadProduct(code) {
   try {
     let p = await fetchProduct(code);
@@ -364,10 +379,11 @@ async function loadProduct(code) {
       if (row && !p && !row.fill) p = usdaProduct(code, row);
       else if (row && p) fillFromUsda(p, row);
     }
+    p = await withUserLabel(code, p);
     if (p) await cacheProduct(p);
     return { p, fromCache: false };
   } catch (e) {
-    const p = await getCachedProduct(code);
+    const p = await withUserLabel(code, await getCachedProduct(code));
     if (!p && e instanceof BusyError) return { p: null, busy: true };
     return { p, fromCache: !!p, offline: !p };
   }
@@ -567,6 +583,7 @@ async function renderProduct(code) {
   const profile = getProfile();
   const r = scoreProduct(p, profile);
   addHistory(p, r);
+  if (!ingredientTexts(p).length && (p.nutriments || {}).sugars_100g == null && !p.from_user_label) reportProduct({ code: p.code, country: profile.country, reason: "no ingredients or nutrition", version: APP_VERSION });
   const shown = r.blocked ? r.personalScore : r.score;
   const tone = r.verdict.tone;
   const blocks = r.warnings.filter((w) => w.severity === "block");
@@ -771,6 +788,12 @@ function labelBody(e, p) {
 async function renderIngredients(p, token) {
   const card = $("#ingCard"), body = $("#ingBody");
   const plan = ingredientsPlan(p);
+  if (card && !plan) {
+    card.hidden = false;
+    body.innerHTML = `<p class="small muted" style="margin-top:0">No ingredient list for this product yet.</p><a class="btn secondary block" href="#/label/${esc(p.code)}">${ic("scan")}Photograph the label</a>`;
+    $("#ingDetails").open = true;
+    return;
+  }
   if (!card || !plan) return;
   card.hidden = false;
   const origName = langName(plan.origLang || "");
@@ -781,7 +804,7 @@ async function renderIngredients(p, token) {
     let orig = false;
     t.onclick = () => { orig = !orig; $("#ingText").textContent = orig ? plan.original : text; t.textContent = orig ? "Show in English" : "Show original"; };
   };
-  const photoNote = plan.photo ? ` Read automatically from a <a href="${esc(safeUrl(p.ingredients_photo) || "#")}" target="_blank" rel="noopener">photo of the label</a>, so check the pack.` : "";
+  const photoNote = p.ingredients_by_user ? " Read from your photo of the label, so check it." : plan.photo ? ` Read automatically from a <a href="${esc(safeUrl(p.ingredients_photo) || "#")}" target="_blank" rel="noopener">photo of the label</a>, so check the pack.` : "";
   if (plan.kind === "label") { body.innerHTML = `<div class="ingredients">${esc(plan.text)}</div>${photoNote ? `<p class="small muted ing-note">${photoNote.trim()}</p>` : ""}`; return; }
   if (plan.kind === "names") { body.innerHTML = withToggle(plan.text, `Written from the database's ingredient names. The pack is in ${esc(origName)}.`); wire(plan.text); return; }
   body.innerHTML = `<div class="ingredients muted">Translating from ${esc(origName)}…</div>`;
@@ -796,14 +819,65 @@ async function renderIngredients(p, token) {
   }
 }
 
+// Photograph the label: ingredients first, then the nutrition table (optional). Read on the phone, checked by the person.
+function renderLabel(code) {
+  const token = newRender(); stopScanner(); setHeader("Read the label", { back: true }); setTab("scan");
+  const country = getProfile().country;
+  const got = { ingredients: "", nutrition: {}, name: "" };
+  const step = (title, hint, next, skip) => {
+    view.innerHTML = `<div class="card"><h2>${title}</h2><p class="small muted">${hint}</p>
+      <label class="btn block">${ic("scan")}Take a photo<input type="file" accept="image/*" capture="environment" id="labelFile" hidden></label>
+      ${skip ? `<div style="height:10px"></div><button class="btn secondary block" id="labelSkip">${skip}</button>` : ""}
+      <p class="small muted" id="labelStatus" style="margin-bottom:0"></p></div>
+      <p class="small muted" style="margin:0 4px">The photo is read on your phone and isn't uploaded.</p>`;
+    if (skip) $("#labelSkip").onclick = () => next(null);
+    $("#labelFile").onchange = async (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const st = $("#labelStatus");
+      st.textContent = "Reading the label…";
+      try {
+        const text = await readLabel(f, country, (k) => { if (!stale(token)) st.textContent = `Reading the label… ${Math.round(k * 100)}%`; });
+        if (!stale(token)) next(text);
+      } catch { if (!stale(token)) st.textContent = "We couldn't read it. Try again with the text flat, sharp and well lit."; }
+    };
+  };
+  const review = () => {
+    const n = got.nutrition, rows = [["energy-kcal_100g", "Energy", "kcal"], ["fat_100g", "Fat", "g"], ["saturated-fat_100g", "Saturated fat", "g"],
+      ["sugars_100g", "Sugars", "g"], ["fiber_100g", "Fibre", "g"], ["proteins_100g", "Protein", "g"], ["salt_100g", "Salt", "g"]];
+    view.innerHTML = `<div class="card"><h2>Check what we read</h2><p class="small muted">Fix anything that's wrong, then see the score.</p>
+      <label class="small"><b>Product name</b> (optional)<input class="input" id="lbName" value="${esc(got.name)}"></label>
+      <label class="small"><b>Ingredients</b><textarea class="input" id="lbIngr" rows="6">${esc(got.ingredients)}</textarea></label>
+      <div class="small"><b>Nutrition per 100 g</b></div>
+      ${rows.map(([k, lab, u]) => `<label class="nrow small"><span>${lab}</span><span><input class="input num" inputmode="decimal" data-k="${k}" value="${n[k] ?? ""}"> ${u}</span></label>`).join("")}
+      <div style="height:12px"></div><button class="btn block" id="lbSave">See the score</button></div>`;
+    $("#lbSave").onclick = async () => {
+      const nutrition = {};
+      view.querySelectorAll("input[data-k]").forEach((i) => { const v = parseFloat(String(i.value).replace(",", ".")); if (!isNaN(v)) nutrition[i.dataset.k] = v; });
+      const u = { name: $("#lbName").value.trim(), ingredients: $("#lbIngr").value.trim(), nutrition, ts: Date.now() };
+      await cacheSet("user." + code, u);
+      reportProduct({ code, country, reason: "label photo", version: APP_VERSION,
+        text: [u.name && `Name: ${u.name}`, u.ingredients && `Ingredients: ${u.ingredients}`, Object.keys(nutrition).length && `Nutrition per 100 g: ${JSON.stringify(nutrition)}`].filter(Boolean).join("\n") });
+      location.replace("#/p/" + code);
+    };
+  };
+  step("Photograph the ingredients", "Fill the photo with the ingredient list.", (text) => {
+    if (text) got.ingredients = ingredientsFromLabel(text);
+    step("Now the nutrition table", "The table with energy, fat, sugars and salt.", (t2) => {
+      if (t2) got.nutrition = nutritionFromLabel(t2);
+      review();
+    }, "Skip, there's no table");
+  }, "Skip, there's no list");
+}
+
 function renderNotFound(code) {
   setHeader("Not found", { back: true });
   const valid = validBarcode(code);
-  if (valid) addMissing(code);
+  if (valid) { addMissing(code); reportProduct({ code, country: getProfile().country, reason: "not found", version: APP_VERSION }); }
   view.innerHTML = `<div class="empty"><div class="art">${ic("search")}</div>
     <h2>${valid ? "We don't know this one yet" : "That barcode doesn't look right"}</h2>
-    <p>${valid ? `Barcode <b>${esc(code)}</b> isn't in the open food database yet. Soon you'll be able to photograph the label and we'll read it for you.` : `<b>${esc(code)}</b> isn't a valid barcode. Check the digits and try again.`}</p>
-    ${valid ? `<a class="btn block" href="${API}/cgi/product.pl?type=add&code=${encodeURIComponent(code)}" target="_blank" rel="noopener">${ic("plus")}Add it for everyone</a><div style="height:10px"></div>` : ""}
+    <p>${valid ? `Barcode <b>${esc(code)}</b> isn't in any food database we use yet. Photograph the label and we'll read it for you. We've also noted it, so it gets added.` : `<b>${esc(code)}</b> isn't a valid barcode. Check the digits and try again.`}</p>
+    ${valid ? `<a class="btn block" href="#/label/${esc(code)}">${ic("scan")}Photograph the label</a><div style="height:10px"></div>` : ""}
     <a class="btn secondary block" href="#/">Scan another</a></div>`;
 }
 
@@ -957,7 +1031,7 @@ function renderData() {
         <span class="small muted">${t.foods.toLocaleString("en")} foods · ${esc(t.licence)}${safeUrl(t.url) ? ` · <a href="${esc(t.url)}" target="_blank" rel="noopener">official site</a>` : ""}</span></div>`).join("")}
       <p class="small muted" style="margin-bottom:0">English names for the Portuguese table were translated by Honest Bite; the original name is shown on each food.</p></div>
     <div class="card"><h2>Rules and health notes</h2>
-      <p class="small muted" style="margin:0">Daily reference intakes and vitamin and mineral references: EU Regulation 1169/2011. High, medium and low: UK Food Standards Agency front-of-pack guidance. Health and contaminant notes: our own evidence study, with every source listed under each note. Missing translations: MyMemory machine translation, which receives only the ingredient text or product name.</p></div>`;
+      <p class="small muted" style="margin:0">Daily reference intakes and vitamin and mineral references: EU Regulation 1169/2011. High, medium and low: UK Food Standards Agency front-of-pack guidance. Health and contaminant notes: our own evidence study, with every source listed under each note. Label photos are read on the phone with Tesseract (Apache 2.0). Missing translations: MyMemory machine translation, which receives only the ingredient text or product name.</p></div>`;
 }
 
 function renderHistory(pickFor) {
@@ -1078,7 +1152,7 @@ function renderAbout() {
     <div class="card"><h2>Our promise</h2>
       <div class="hl good">
         <div class="hl-item"><span class="ic">${ic("check")}</span><div class="grow"><b>Free for everyone</b><span class="small muted">No ads, no paywall, no sign-up.</span></div></div>
-        <div class="hl-item"><span class="ic">${ic("shield")}</span><div class="grow"><b>Private</b><span class="small muted">Your history and profile never leave this phone.</span></div></div>
+        <div class="hl-item"><span class="ic">${ic("shield")}</span><div class="grow"><b>Private</b><span class="small muted">Your history and profile never leave this phone. When a product is missing, we send only its barcode, country and label text, so we can add it.</span></div></div>
         <div class="hl-item"><span class="ic">${ic("family")}</span><div class="grow"><b>We inform, you decide</b><span class="small muted">We show every reason. The choice is always yours.</span></div></div>
       </div>
     </div>
@@ -1099,7 +1173,7 @@ function renderAbout() {
 const SLIDES = [
   ["scan", "Scan any food", "Point your camera at the barcode on anything you buy, from the supermarket to the petrol station."],
   ["flask", "See what's really inside", "Additives, processing, pesticides, GMOs and nutrition, in one score from 1 to 100."],
-  ["family", "Made for your family", "Add allergies and diets in your profile and we'll warn you. No sign-up, and nothing leaves your phone."],
+  ["family", "Made for your family", "Add allergies and diets in your profile and we'll warn you. No sign-up, and nothing about you leaves your phone."],
 ];
 function showIntro() {
   if (document.querySelector(".intro")) return;
@@ -1149,6 +1223,7 @@ function route() {
   const h = location.hash || "#/";
   let m;
   if ((m = h.match(/^#\/p\/(\d{4,14})$/))) return renderProduct(m[1]);
+  if ((m = h.match(/^#\/label\/(\d{4,14})$/))) return renderLabel(m[1]);
   if ((m = h.match(/^#\/f\/(.+)$/))) { let id; try { id = decodeURIComponent(m[1]); } catch { id = m[1]; } return renderFood(id); }
   if (h === "#/data") return renderData();
   if ((m = h.match(/^#\/search\/(.+)$/))) { let q; try { q = decodeURIComponent(m[1]); } catch { q = m[1]; } return renderSearch(q); }
@@ -1166,7 +1241,7 @@ document.querySelectorAll("#tabbar button").forEach((b) => (b.onclick = () => {
 }));
 $("#backBtn").onclick = goBack;
 window.addEventListener("hashchange", route);
-window.addEventListener("online", () => { updateNet(); flushQueue(); });
+window.addEventListener("online", () => { updateNet(); flushQueue(); flushReports(); });
 window.addEventListener("offline", updateNet);
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) { if (scanner) { stopScanner(); store.set("resumeCam", true); } }
@@ -1178,6 +1253,7 @@ updateNet();
 migrateCache();
 loadProfiles().then((x) => { PROFILES = x; setProfiles(x); });
 loadTagNames();
+flushReports();
 route();
 if (!store.get("introSeen", false)) showIntro();
 flushQueue();

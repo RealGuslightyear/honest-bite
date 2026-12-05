@@ -21,6 +21,8 @@ Locally: `python3 -m http.server 8000` in this folder, then open http://localhos
 - `data/name-cats.json`: guesses a product's type from its name and brand when the database has no category (57% of European products). Loaded only when needed.
 - `data/tag-en.json`: English names for product types and labels that the database holds in other languages (from Open Food Facts' own lists; a type with no English name gets its nearest broader English type).
 - `data/usda/NNN.json`: US packaged foods from USDA FoodData Central (Branded Foods, Oct 2026, public domain) that Open Food Facts lacks, or has without ingredients or nutrition. One file per last three barcode digits.
+- `vendor/tesseract/`: Tesseract.js 7 (Apache 2.0) and language files (eng, por, spa, fra, deu, ita; MIT) for reading label photos on the phone. Loaded only when someone photographs a label.
+- `js/report.js`: missing products are reported in the background (barcode, country, reason, label text, app version) to a Google Form set in `FORM`. Reports wait on the phone until it is set.
 - `data/cat-typical.json`: for each type of product, how processed it usually is (NOVA) and how many additives it usually lists. Used, marked as an estimate, when a product has no ingredient list.
 - `data/foods.json`, `js/foods-sources.js`: basic foods with no barcode (21,782) from the national food tables of Portugal (INSA), Denmark (DTU), France (ANSES-CIQUAL), the UK (CoFID), Norway (Matvaretabellen), Sweden (Livsmedelsverket) and the USA (USDA SR Legacy and Foundation Foods), with each table's required credit. Values copied, never averaged. Loaded on the first name search.
 - `js/foods.js`: basic-food search (English and original names; the person's own country's table first)

@@ -203,6 +203,33 @@ async function run(device, scheme, tag) {
   await go('#/p/5600000000112'); await page.waitForSelector('.verdict'); await page.waitForTimeout(1500);
   const wine = (await page.textContent('#view')).replace(/\s+/g, ' ');
   check(/Type guessed from the name: (red )?wines/.test(wine) && wine.includes('No amount is safe for health'), `${tag}: wine guessed and flagged as alcohol`);
+  // Not in any database: reported in the background, and the person can photograph the label (read on the phone)
+  if (tag === 'light') {
+    const lp = await ctx.newPage();
+    const img = async (html) => { await lp.setContent(`<body style="margin:0;background:#fff"><div style="font:28px Arial;padding:30px;width:900px;line-height:1.5">${html}</div></body>`); return lp.screenshot({ type: 'png' }); };
+    const ingPng = await img('Bolachas de aveia<br><br>Ingredientes: farinha de trigo, flocos de aveia (25%), açúcar, óleo de girassol, xarope de glucose, sal, levedante: carbonato de sódio.');
+    const nutPng = await img('Declaração nutricional por 100 g<br>Energia 1950 kJ / 465 kcal<br>Lípidos 18 g<br>dos quais saturados 2,1 g<br>Hidratos de carbono 66 g<br>dos quais açúcares 22 g<br>Fibra 5,2 g<br>Proteínas 7,5 g<br>Sal 0,62 g');
+    await lp.close();
+    await go('#/p/5601234567892'); await page.waitForSelector('a[href="#/label/5601234567892"]', { timeout: 8000 });
+    const rep = await page.evaluate(() => JSON.parse(localStorage.getItem('fc.reports') || '[]'));
+    check(rep.some((r) => r.code === '5601234567892' && r.reason === 'not found'), `${tag}: missing product reported in the background`);
+    await page.click('a[href="#/label/5601234567892"]');
+    await page.setInputFiles('#labelFile', { name: 'ing.png', mimeType: 'image/png', buffer: ingPng });
+    await page.waitForFunction(() => /nutrition table/.test(document.querySelector('#view h2')?.textContent || ''), null, { timeout: 90000 });
+    await page.setInputFiles('#labelFile', { name: 'nut.png', mimeType: 'image/png', buffer: nutPng });
+    await page.waitForSelector('#lbIngr', { timeout: 90000 });
+    const ing = await page.inputValue('#lbIngr'); const sugar = await page.inputValue('input[data-k="sugars_100g"]'); const salt = await page.inputValue('input[data-k="salt_100g"]');
+    check(/farinha de trigo/i.test(ing) && /aveia/i.test(ing), `${tag}: ingredients read from photo: ${ing.slice(0, 80)}`);
+    check(sugar === '22' && salt === '0.62', `${tag}: nutrition read from photo: sugar ${sugar}, salt ${salt}`);
+    await shot('21-label-review');
+    await page.fill('#lbName', 'Bolachas de aveia');
+    await page.click('#lbSave'); await page.waitForSelector('.verdict', { timeout: 10000 }); await page.waitForTimeout(1200);
+    const lb = (await page.textContent('#view')).replace(/\s+/g, ' ');
+    check(lb.includes('Bolachas de aveia') && lb.includes('your photo of the label'), `${tag}: product scored from the label photo`);
+    const rep2 = await page.evaluate(() => JSON.parse(localStorage.getItem('fc.reports') || '[]'));
+    check(rep2.some((r) => r.reason === 'label photo' && /farinha/i.test(r.text)), `${tag}: label text reported`);
+    await shot('22-label-product');
+  }
   // Not in Open Food Facts: found in USDA's US products, with ingredients
   await go('#/p/020526048195'); await page.waitForSelector('.verdict'); await page.waitForTimeout(1500);
   const us = (await page.textContent('#view')).replace(/\s+/g, ' ');
