@@ -71,8 +71,8 @@ async function fetchOcr(url, signal) {
   return r.fullTextAnnotation?.text || r.textAnnotations?.[0]?.description || "";
 }
 // Returns { text, lang, photo } or null. Never throws.
-export async function readIngredientsFromPhotos(p, { timeout = 8000 } = {}) {
-  const ids = photoIds(p);
+export async function readIngredientsFromPhotos(p, { timeout = 8000, max = 6 } = {}) {
+  const ids = photoIds(p).slice(0, max);
   if (!ids.length) return null;
   const path = imagePath(p.code);
   const ctl = new AbortController();

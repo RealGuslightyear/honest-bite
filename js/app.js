@@ -16,6 +16,8 @@ import { ingredientsPlan, translate, langName } from "./ingredients.js";
 import { loadFoods, searchFoods, foodValue } from "./foods.js";
 import { FOOD_SOURCES } from "./foods-sources.js";
 import { readIngredientsFromPhotos, photoPackLookup } from "./photo-text.js";
+import { tidyProduct, cleanList, compareLists } from "./quality.js";
+import { lookupAdditive } from "./additives.js";
 
 const API = "https://world.openfoodfacts.org";
 const FIELDS = [
@@ -27,7 +29,7 @@ const FIELDS = [
   "lang", "ingredients_lc", "ingredients", "nova_groups_markers", "serving_size", "serving_quantity", "environmental_score_data", "images",
 ].join(",");
 const FETCH_TIMEOUT = 12000;
-const APP_VERSION = "0.16.0";
+const APP_VERSION = "0.17.0";
 // Crashes are reported in the background (js/crash.js): error, place in our code, screen, version, rough device type.
 const logCrash = watchCrashes(APP_VERSION);
 // Open Food Facts asks apps to identify themselves. Browsers can't set User-Agent, so we send app_name/app_version.
@@ -580,10 +582,13 @@ async function renderProduct(code) {
     return;
   }
   if (!p) return renderNotFound(code);
+  // Cut label text that isn't part of the ingredient list, set aside text that isn't a list at all, check the nutrition table.
+  tidyProduct(p);
   // No ingredient list typed in: read it from the pack photos (kept on the phone once found).
   if (!ingredientTexts(p).length && !p.ingredients_from_photo) {
     const hit = (await cacheGet("ocr2." + code)) || (await photoPackLookup(code));
-    if (hit && hit.text) { p.ingredients_from_photo = hit.text; p.ingredients_from_photo_lang = hit.lang; p.ingredients_photo = hit.photo; }
+    const hitOk = hit && hit.text && !cleanList(hit.text).doubt; // a recipe or other pack text read by mistake is not used
+    if (hitOk) { p.ingredients_from_photo = hit.text; p.ingredients_from_photo_lang = hit.lang; p.ingredients_photo = hit.photo; tidyProduct(p); }
     else if (!hit && navigator.onLine) {
       readIngredientsFromPhotos(p).then((found) => {
         cacheSet("ocr2." + code, found ? { ...found, ts: Date.now() } : { text: null, ts: Date.now() });
@@ -750,6 +755,7 @@ async function renderProduct(code) {
     el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
   }));
   renderIngredients(p, token);
+  checkAgainstPhoto(p, token);
 
   // animate score ring, number and bars
   requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -803,13 +809,31 @@ function labelBody(e, p) {
   return parts.join("");
 }
 
+// A typed ingredient list can be out of date or miss an additive. In the background we read the list from the pack
+// photo too and compare the additives each one names (once per product, kept on the phone). Wording is not compared:
+// machine-read letters are too unreliable for that.
+async function checkAgainstPhoto(p, token) {
+  const typed = ingredientTexts(p).filter((t) => t !== p.ingredients_from_photo);
+  if (!typed.length || p.ingredients_by_user || p.from_user_label) return;
+  let c = await cacheGet("cmp1." + p.code);
+  if (!c && navigator.onLine) {
+    const found = await readIngredientsFromPhotos(p, { max: 2 });
+    c = { codes: [], ts: Date.now() };
+    if (found) for (const t of typed) { const r = compareLists(t, found.text); if (r) { c = { codes: r.onlyPhoto, photo: found.photo, ts: Date.now() }; break; } }
+    cacheSet("cmp1." + p.code, c);
+  }
+  if (!c || !c.codes.length || stale(token)) return;
+  p.photo_extra = c;
+  renderIngredients(p, token);
+}
+
 // ---------- ingredients in the app's language ----------
 async function renderIngredients(p, token) {
   const card = $("#ingCard"), body = $("#ingBody");
   const plan = ingredientsPlan(p);
   if (card && !plan) {
     card.hidden = false;
-    body.innerHTML = `<p class="small muted" style="margin-top:0">No ingredient list for this product yet.</p><a class="btn secondary block" href="#/label/${esc(p.code)}">${ic("scan")}Photograph the label</a>`;
+    body.innerHTML = `<p class="small muted" style="margin-top:0">${p.ingredients_rejected ? "The text entered for this product isn't an ingredient list, so we don't use it." : "No ingredient list for this product yet."}</p><a class="btn secondary block" href="#/label/${esc(p.code)}">${ic("scan")}Photograph the label</a>`;
     $("#ingDetails").open = true;
     return;
   }
@@ -823,14 +847,19 @@ async function renderIngredients(p, token) {
     let orig = false;
     t.onclick = () => { orig = !orig; $("#ingText").textContent = orig ? plan.original : text; t.textContent = orig ? "Show in English" : "Show original"; };
   };
-  const photoNote = p.ingredients_by_user ? " Read from your photo of the label, so check it." : plan.photo ? ` Read automatically from a <a href="${esc(safeUrl(p.ingredients_photo) || "#")}" target="_blank" rel="noopener">photo of the label</a>, so check the pack.` : "";
-  if (plan.kind === "label") { body.innerHTML = `<div class="ingredients">${esc(plan.text)}</div>${photoNote ? `<p class="small muted ing-note">${photoNote.trim()}</p>` : ""}`; return; }
-  if (plan.kind === "names") { body.innerHTML = withToggle(plan.text, `Written from the database's ingredient names. The pack is in ${esc(origName)}.`); wire(plan.text); return; }
+  // Additives a pack photo names that the typed list doesn't (see checkAgainstPhoto).
+  const extra = (p.photo_extra?.codes || []).map((c) => { const a = lookupAdditive(c); return a.name ? `${a.name.toLowerCase()} (${a.code})` : a.code; });
+  const extraNote = extra.length ? `<p class="small ing-note"><b>Check the pack.</b> A <a href="${esc(safeUrl(p.photo_extra.photo) || "#")}" target="_blank" rel="noopener">photo of the label</a> also names ${esc(extra.join(", "))}. The recipe may have changed.</p>` : "";
+  const cutNote = p.quality?.cut ? " Other label text removed." : "";
+  const photoNote0 = p.ingredients_by_user ? " Read from your photo of the label, so check it." : plan.photo ? ` Read automatically from a <a href="${esc(safeUrl(p.ingredients_photo) || "#")}" target="_blank" rel="noopener">photo of the label</a>, so check the pack.` : "";
+  const photoNote = photoNote0 + cutNote;
+  if (plan.kind === "label") { body.innerHTML = `<div class="ingredients">${esc(plan.text)}</div>${photoNote ? `<p class="small muted ing-note">${photoNote.trim()}</p>` : ""}${extraNote}`; return; }
+  if (plan.kind === "names") { body.innerHTML = withToggle(plan.text, `Written from the database's ingredient names. The pack is in ${esc(origName)}.${cutNote}`) + extraNote; wire(plan.text); return; }
   body.innerHTML = `<div class="ingredients muted">Translating${origName ? ` from ${esc(origName)}` : ""}…</div>`;
   try {
     const text = await translate(plan.original, plan.origLang, "en", { cacheGet, cacheSet });
     if (stale(token)) return;
-    body.innerHTML = withToggle(text, `Translated automatically${origName ? ` from ${esc(origName)}` : ""}.${photoNote || " Check the pack if you have an allergy."}`);
+    body.innerHTML = withToggle(text, `Translated automatically${origName ? ` from ${esc(origName)}` : ""}.${photoNote || " Check the pack if you have an allergy."}`) + extraNote;
     wire(text);
   } catch {
     if (stale(token)) return;

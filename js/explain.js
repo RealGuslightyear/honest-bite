@@ -120,6 +120,7 @@ function explainNutrition(p, r, ctx) {
     if (nr.length) list.push(nr[0]);
   }
   if (!list.length) rows.push({ t: "No nutrition table for this product." });
+  if (part.doubt?.length) rows.push({ b: "Check the pack.", t: `The values entered for this product don't add up: ${part.doubt.join("; ")}.` });
   return { rows, list, sources: uniq([SRC.nutriscore, ...nutrientSources("nutrition", ctx)]) };
 }
 

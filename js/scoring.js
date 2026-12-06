@@ -106,7 +106,18 @@ export function isAlcoholic(p) {
 // Food supplements and sports powders: eaten in tiny or measured doses, so a per-100 g nutrition score says little.
 const SUPPLEMENT_CATS = ["dietary-supplements", "food-supplements", "bodybuilding-supplements", "protein-powders", "vitamins"];
 
+// Label values that cannot all be true (see quality.js) halve our confidence in the nutrition part.
+const SCORED_CLASH = /saturated|sugars|100 g/;
 function rateNutrition(p) {
+  const r = rateNutritionRaw(p);
+  const bad = (p.quality?.nutrition || []);
+  if (bad.length && !r.alcohol && !r.typical && !r.baby && !r.supplement) {
+    r.doubt = bad;
+    if (bad.some((b) => SCORED_CLASH.test(b))) r.confidence *= 0.5;
+  }
+  return r;
+}
+function rateNutritionRaw(p) {
   if (isAlcoholic(p)) {
     return { points: 10, confidence: p.categories_guessed ? 0.4 : 0.8, alcohol: true, detail: "Alcoholic drink: no amount of alcohol is safe for health (WHO)." };
   }
@@ -126,7 +137,7 @@ function rateNutrition(p) {
   if (has.length === 0) {
     const t = typicalFor(p);
     if (t && (t.sugars != null || t.sat != null || t.salt != null)) {
-      const r = rateNutrition({ nutriments: { sugars_100g: t.sugars, "saturated-fat_100g": t.sat, salt_100g: t.salt, fiber_100g: t.fiber, proteins_100g: t.protein } });
+      const r = rateNutritionRaw({ nutriments: { sugars_100g: t.sugars, "saturated-fat_100g": t.sat, salt_100g: t.salt, fiber_100g: t.fiber, proteins_100g: t.protein } });
       return { points: r.points, confidence: 0.25, typical: t, detail: `No nutrition table for this pack. Typical ${t.cat} used instead (estimate).` };
     }
     return { points: 55, confidence: 0, detail: "No nutrition data yet, so a middle score." };
