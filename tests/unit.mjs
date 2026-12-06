@@ -391,6 +391,9 @@ t("maker product sheets fill only what Open Food Facts is missing", async () => 
   assert.deepEqual(fillFromExtra(yog, extra["5603722522970"]), ["ingredients"]); assert.equal(yog.nutriments.sugars_100g, 4.9); assert.match(yog.ingredients_text_pt, /sucralose/);
   const full = { code: "x", ingredients_text: "a, b", nutriments: { sugars_100g: 1 } };
   assert.deepEqual(fillFromExtra(full, extra["56090727"]), []); assert.equal(full.source_fill, undefined);
+  const shop = { code: "8410500031831", nutriments: { sugars_100g: 3.1 } };
+  assert.deepEqual(fillFromExtra(shop, extra["8410500031831"]), ["ingredients"]); assert.equal(shop.source_fill.shop, "Auchan"); assert.match(shop.source_fill.url, /^https:\/\/www\.auchan\.pt\//);
+  for (const [code, row] of Object.entries(extra)) if (row.fill) assert.ok(/^https:\/\//.test(row.source_url), "source for " + code);
 });
 
 await chain;

@@ -44,7 +44,7 @@ export function fillFromExtra(p, row) {
   const hasIngr = ["en", "pt", "es", "fr", "it", "de", "nl"].some((l) => p["ingredients_text_" + l]) || p.ingredients_text;
   const key = Object.keys(row).find((k) => /^ingredients_text_[a-z]{2}$/.test(k) && row[k]);
   if (key && !hasIngr) { p[key] = row[key]; p.ingredients_lc = key.slice(-2); filled.push("ingredients"); }
-  if (filled.length) p.source_fill = { url: row.source_url, filled };
+  if (filled.length) p.source_fill = { url: row.source_url, filled, shop: row.source_shop || null };
   return filled;
 }
 
