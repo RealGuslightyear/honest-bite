@@ -4,7 +4,7 @@ import { loadPesticides, loadEnvironment, loadAdditivesEfsa } from "./evidence.j
 import { loadTagNames, englishTags } from "./tags.js";
 import { titleOf, bestName, stripBrand, brandOf } from "./names.js";
 import { usdaLookup, usdaProduct, fillFromUsda, fillFromExtra, extraLookup } from "./usda.js";
-import { readLabelParts, readFront, bestIngredients, labelCountry, readNutrition, nameFromIngredients } from "./label-reader.js";
+import { readLabelParts, readFront, repairSavedLabel, bestIngredients, labelCountry, readNutrition, nameFromIngredients } from "./label-reader.js";
 import { reportProduct, flushReports } from "./report.js";
 import { watchCrashes } from "./crash.js";
 import { contaminantNotes, TOXICANTS_AS_OF } from "./contaminants.js";
@@ -372,12 +372,14 @@ async function loadAlternatives(p, r, token) {
 }
 // What the person read from their own label photo, kept on the phone. Fills only what the databases lack.
 async function withUserLabel(code, p) {
-  const u = await cacheGet("user." + code);
+  let u = await cacheGet("user." + code);
   if (!u) return p;
+  if (!u.v) { u = { ...repairSavedLabel(u), v: APP_VERSION }; await cacheSet("user." + code, u); }
   if (!p) p = { code, product_name: u.name || "", brands: "", categories_tags: [], nutriments: {}, countries_tags: [], lang: "en", from_user_label: true };
   if (u.name && !p.product_name) p.product_name = u.name;
   if (u.brand && !p.brands) p.brands = u.brand;
-  if (u.ingredients && !ingredientTexts(p).length) { p.ingredients_from_photo = u.ingredients; p.ingredients_from_photo_lang = u.lang || ""; p.ingredients_by_user = true; }
+  if (p.ingredients_by_user && !u.ingredients) { delete p.ingredients_from_photo; delete p.ingredients_by_user; }
+  if (u.ingredients && (p.ingredients_by_user || !ingredientTexts(p).length)) { p.ingredients_from_photo = u.ingredients; p.ingredients_from_photo_lang = u.lang || ""; p.ingredients_by_user = true; }
   const n = p.nutriments || {};
   if (u.nutrition && Object.keys(u.nutrition).length && n.sugars_100g == null && n["saturated-fat_100g"] == null && n.salt_100g == null) {
     p.nutriments = { ...n, ...u.nutrition }; p.nutrition_by_user = true;
@@ -916,7 +918,7 @@ function renderLabel(code) {
     $("#lbSave").onclick = async () => {
       const nutrition = {};
       view.querySelectorAll("input[data-k]").forEach((i) => { const v = parseFloat(String(i.value).replace(",", ".")); if (!isNaN(v)) nutrition[i.dataset.k] = v; });
-      const u = { name: $("#lbName").value.trim(), brand: $("#lbBrand").value.trim(), ingredients: $("#lbIngr").value.trim(), lang: got.lang || "", nutrition, ts: Date.now() };
+      const u = { v: APP_VERSION, name: $("#lbName").value.trim(), brand: $("#lbBrand").value.trim(), ingredients: $("#lbIngr").value.trim(), lang: got.lang || "", nutrition, ts: Date.now() };
       await cacheSet("user." + code, u);
       reportProduct({ code, country, reason: "label photo", version: APP_VERSION,
         text: [u.brand && `Brand: ${u.brand}`, u.name && `Name: ${u.name}`, got.front && `Front of pack: ${got.front}`, u.ingredients && `Ingredients: ${u.ingredients}`, Object.keys(nutrition).length && `Nutrition per 100 g: ${JSON.stringify(nutrition)}`].filter(Boolean).join("\n") });

@@ -334,3 +334,16 @@ export function bestIngredients(r) {
   const b = readIngredients(r.text);
   return realWords(b.text) > realWords(a.text) ? b : a.text ? a : b;
 }
+// Labels saved before 0.17.4 could hold the whole label text (nutrition table, address...) as the ingredient list.
+// Clean them with today's rules; if no list can be found in it, drop it so the product asks for a new photo.
+export function repairSavedLabel(u) {
+  const out = { ...u };
+  const t = String(u.ingredients || "");
+  if (t && /ingr[eé]d|ingredi|zutat|nutri|kcal|energ|best before|consumir|conservar|www\.|produced|produzido/i.test(t)) {
+    const r = readIngredients(t);
+    out.ingredients = r.text;
+    if (r.text && r.lang) out.lang = r.lang;
+  }
+  if (!out.name && out.ingredients) out.name = nameFromIngredients(out.ingredients) || "";
+  return out;
+}
