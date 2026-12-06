@@ -51,10 +51,21 @@ const TABLE_HEAD = /^[^\p{L}]{0,2}(declara|nutri|informa[cç]|n[äa]hrwert|valeu
 // read well. Pass 1 reads the whole photo to find where the ingredient list and the nutrition table are. Pass 2 reads
 // each of those parts again on its own, enlarged so its letters are about 32 pixels high (the size Tesseract reads best).
 // Returns { text: whole photo, ingredients: text of the ingredient list area, table: text of the nutrition table area }.
+// A photo turned by 90, 180 or 270 degrees, as a canvas (at most 3000 px on the long side).
+function turned(img, deg) {
+  const k = Math.min(1, 3000 / Math.max(img.width, img.height));
+  const w = Math.round(img.width * k), h = Math.round(img.height * k);
+  const c = document.createElement("canvas");
+  c.width = deg % 180 ? h : w; c.height = deg % 180 ? w : h;
+  const g = c.getContext("2d");
+  g.translate(c.width / 2, c.height / 2); g.rotate((deg * Math.PI) / 180);
+  g.drawImage(img, -w / 2, -h / 2, w, h);
+  return c;
+}
 export async function readLabelParts(file, country, onProgress = () => {}) {
   const T = await loadLib();
-  const bmp = await createImageBitmap(file);
-  const W = bmp.width, H = bmp.height;
+  const photo = await createImageBitmap(file);
+  let bmp = photo, W = bmp.width, H = bmp.height;
   let stage = 0, stages = 3;
   const worker = await T.createWorker(ocrLangs(country), 1, {
     workerPath: BASE + "worker.min.js", corePath: BASE, langPath: BASE + "lang", gzip: true,
@@ -62,18 +73,29 @@ export async function readLabelParts(file, country, onProgress = () => {}) {
   });
   try {
     const k1 = Math.min(1, 2000 / Math.max(W, H));
-    const { data } = await worker.recognize(draw(bmp, [0, 0, W, H], k1), {}, { blocks: true });
-    const words = wordsOf(data);
+    let { data } = await worker.recognize(draw(bmp, [0, 0, W, H], k1), {}, { blocks: true });
+    let words = wordsOf(data);
+    // Photo taken upside down or sideways: no heading found, so try it turned, and keep the way that reads.
+    const found = (ws) => ws.some((w) => ING_HEAD.test(w.text) || TABLE_HEAD.test(w.text));
+    if (!found(words)) {
+      for (const deg of [180, 90, 270]) {
+        const c = turned(photo, deg);
+        const kk = Math.min(1, 2000 / Math.max(c.width, c.height));
+        const r = await worker.recognize(draw(c, [0, 0, c.width, c.height], kk), {}, { blocks: true });
+        if (found(wordsOf(r.data))) { bmp = c; W = c.width; H = c.height; data = r.data; words = wordsOf(r.data); break; }
+      }
+    }
+    const k1b = Math.min(1, 2000 / Math.max(W, H));
     const out = { text: data.text || "", ingredients: "", table: "" };
     // The area to read again: from the heading down, as wide as the clearly read words beside and below it.
     const area = (w, linesDown, fit) => {
-      const lh = Math.max(8, (w.bbox.y1 - w.bbox.y0) / k1);
-      const x = Math.max(0, w.bbox.x0 / k1 - lh), y = Math.max(0, w.bbox.y0 / k1 - lh * 0.4);
+      const lh = Math.max(8, (w.bbox.y1 - w.bbox.y0) / k1b);
+      const x = Math.max(0, w.bbox.x0 / k1b - lh), y = Math.max(0, w.bbox.y0 / k1b - lh * 0.4);
       const yEnd = y + lh * linesDown;
-      let right = w.bbox.x1 / k1;
+      let right = w.bbox.x1 / k1b;
       for (const o of words) {
-        const ox0 = o.bbox.x0 / k1, oy0 = o.bbox.y0 / k1;
-        if (o.confidence >= 60 && oy0 >= y && oy0 <= yEnd && ox0 >= x && ox0 - right < lh * 4) right = Math.max(right, o.bbox.x1 / k1);
+        const ox0 = o.bbox.x0 / k1b, oy0 = o.bbox.y0 / k1b;
+        if (o.confidence >= 60 && oy0 >= y && oy0 <= yEnd && ox0 >= x && ox0 - right < lh * 4) right = Math.max(right, o.bbox.x1 / k1b);
       }
       const width = Math.min(W - x, fit ? Math.max(lh * 12, Math.min(lh * 40, right - x + lh)) : lh * 20);
       return [x, y, width, Math.min(H - y, lh * linesDown), Math.min(3, Math.max(0.25, 48 / lh))];
@@ -104,7 +126,7 @@ export async function readLabelParts(file, country, onProgress = () => {}) {
     // Tables: wrinkles make each reading miss different rows, so read it two ways and keep both.
     if (tab) { stage++; [out.table, out.tableImg] = await read(area(tab, 16, false), ["6", "4"]); stage++; }
     return out;
-  } finally { await worker.terminate(); bmp.close && bmp.close(); }
+  } finally { await worker.terminate(); photo.close && photo.close(); }
 }
 
 // Front of the pack: the biggest clearly read words are usually the product name; a short word in capitals, the brand.
@@ -116,21 +138,25 @@ export async function readFront(file, country, onProgress = () => {}) {
     logger: (m) => { if (m.status === "recognizing text") onProgress(m.progress); },
   });
   try {
-    const k = Math.min(1, 1200 / Math.max(bmp.width, bmp.height));
-    const { data } = await worker.recognize(draw(bmp, [0, 0, bmp.width, bmp.height], k), {}, { blocks: true });
-    return { text: data.text || "", ...frontLines(data) };
+    for (const deg of [0, 180]) {
+      const src = deg ? turned(bmp, deg) : bmp;
+      const k = Math.min(1, 1200 / Math.max(src.width, src.height));
+      const { data } = await worker.recognize(draw(src, [0, 0, src.width, src.height], k), {}, { blocks: true });
+      const r = { text: data.text || "", ...frontLines(data) };
+      if (r.name || deg) return r;
+    }
   } finally { await worker.terminate(); bmp.close && bmp.close(); }
 }
 export function frontLines(data) {
   const lines = [];
   for (const b of data.blocks || []) for (const p of b.paragraphs || []) for (const l of p.lines || []) {
     const words = (l.words || []).filter((w) => w.confidence >= 65 && /^\p{L}[\p{L}'’-]{1,}[.,]?$/u.test(w.text)).map((w) => w.text.replace(/[.,]$/, ""));
-    if (words.some((w) => w.length >= 4)) lines.push({ text: words.join(" "), h: l.bbox.y1 - l.bbox.y0 });
+    if (words.some((w) => w.length >= 5)) lines.push({ text: words.join(" "), h: l.bbox.y1 - l.bbox.y0 });
   }
   lines.sort((a, b) => b.h - a.h);
   const cap = (t) => (t === t.toUpperCase() ? t[0] + t.slice(1).toLowerCase() : t);
   const brandLine = lines.find((l) => /^\p{Lu}{3,}( \p{Lu}{3,})?$/u.test(l.text));
-  const nameLines = lines.filter((l) => l !== brandLine).slice(0, 2).map((l) => l.text.split(" ").map(cap).join(" "));
+  const nameLines = lines.filter((l) => l !== brandLine).slice(0, 1).map((l) => l.text.split(" ").map(cap).join(" "));
   return { name: nameLines.join(" ").slice(0, 60), brand: brandLine ? brandLine.text.split(" ").map(cap).join(" ") : "" };
 }
 
@@ -170,7 +196,7 @@ export function cleanIngredients(raw) {
   return t.length >= 3 ? t.slice(0, 1500) : "";
 }
 
-const HEAD_RE = /(ingredientes|ingredients|ingr[ée]dients|ingredienti|zutaten|ingredi[ëe]nten|ingredienser|sk[łl]adniki)\s*[:：.;]?/i;
+const HEAD_RE = /(ingredientes?|ingredients?|ingr[ée]dients?|ingredienti|zutaten|ingredi[ëe]nten|ingredienser|sk[łl]adniki)\s*[:：.;]?/i;
 // Returns { text, lang } ("" when no ingredient list could be found in the photo).
 export function readIngredients(text, { area = false } = {}) {
   let src = String(text || "");
