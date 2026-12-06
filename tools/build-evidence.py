@@ -80,7 +80,11 @@ CROPS = [
     ("milk", "Milk", None, "Milk", ["milks", "butters", "creams"], []),
 ]
 
-efsa = {x["product"]: x for x in load("pesticides/eu-efsa-2017-per-product.json")["products"] if x.get("product")}
+# Per name, the unprocessed product with the most samples (the list is sorted by samples, largest first).
+efsa = {}
+for x in load("pesticides/eu-efsa-2017-per-product.json")["products"]:
+    n = x.get("product")
+    if n and (n not in efsa or (efsa[n]["processed"] and not x["processed"])): efsa[n] = x
 pdp = {}
 for x in load("pesticides/usda-pdp-2016-2025.json")["summaries"]:
     c = x["commodity"]
@@ -94,8 +98,13 @@ def us_row(name):
     x = pdp.get(name)
     if not x: return None
     g = lambda k: [x[k]["samples"], x[k]["with_any_residue_pct"], x[k]["over_us_limit_or_no_tolerance_pct"]] if x.get(k) and x[k].get("samples") else None
-    top = [t["pesticide"] for t in (x.get("not_organic") or x["all"]).get("top_residues", [])[:3]]
-    return {"name": name, "year": x["year"], "not_organic": g("not_organic"), "organic": g("organic"), "top": top}
+    base = x.get("not_organic") or x["all"]
+    # EFSA values copied unchanged (CC BY-ND): [kind, qualifier, value, unit, year evaluated, DOI].
+    ref = lambda v, kind: [kind, v.get("qualifier"), v["value"], v["unit"], (v.get("evaluated") or "")[:4], v.get("opinion_doi")] if v and v.get("value") is not None else None
+    top = [{"n": t["pesticide"], "pct": t["found_in_pct"], "adi": ref(t.get("eu_adi"), "ADI"), "arfd": ref(t.get("eu_arfd"), "ARfD")}
+           for t in base.get("top_residues", [])[:8]]
+    return {"name": name, "year": x["year"], "not_organic": g("not_organic"), "organic": g("organic"),
+            "median": base.get("median_residues_per_sample"), "imported": base.get("imported_pct"), "top": top}
 crops = []
 for key, label, eu, us, cats, words in CROPS:
     e, u = eu and eu_row(eu), us and us_row(us)
