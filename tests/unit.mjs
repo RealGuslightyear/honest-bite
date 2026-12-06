@@ -415,5 +415,33 @@ t("maker product sheets fill only what Open Food Facts is missing", async () => 
   for (const [code, row] of Object.entries(extra)) if (row.fill) assert.ok(/^https:\/\//.test(row.source_url), "source for " + code);
 });
 
+t("regional versions: Coca-Cola and Fanta, USA vs Europe", async () => {
+  const { detectVersion, versionLabel, prefixMarkets } = await import(APP + "versions.js");
+  const D = JSON.parse(fs.readFileSync(new URL("../data/versions.json", import.meta.url)));
+  const usCoke = fx["0049000028904"], euCoke = fx["5449000000996"], usFanta = fx["0049000014235"];
+  // A European scanning American Coca-Cola: American version, high fructose corn syrup instead of sugar, with a sourced reason.
+  let v = detectVersion(usCoke, "portugal", D);
+  assert.equal(v.kind, "other"); assert.equal(versionLabel(v.market), "American version");
+  assert.ok(v.diff.more.includes("hfcs") && v.diff.fewer.includes("sugar"));
+  assert.ok(v.reasons.some((r) => r.id === "hfcs" && /^https:\/\//.test(r.src[1])));
+  // An American scanning European Coca-Cola: European version.
+  v = detectVersion(euCoke, "united-states", D);
+  assert.equal(v.kind, "other"); assert.equal(versionLabel(v.market), "European version");
+  // Each one in its own market: standard version, naming the others.
+  v = detectVersion(euCoke, "portugal", D); assert.equal(v.kind, "standard"); assert.ok(v.others.some((o) => o.market === "us"));
+  v = detectVersion(usCoke, "united-states", D); assert.equal(v.kind, "standard");
+  // American Fanta in Portugal: colours that need an EU warning, and the reason says so.
+  v = detectVersion(usFanta, "portugal", D);
+  assert.equal(versionLabel(v.market), "American version"); assert.ok(v.diff.more.includes("E129"));
+  assert.ok(v.reasons.some((r) => r.id === "southampton"));
+  // Unknown product with titanium dioxide, scanned in the EU: made for another market. Not flagged in the USA.
+  const tio2 = { code: "0000000000017", product_name: "Candy", brands: "Nobody", ingredients_text: "sugar, titanium dioxide", additives_tags: ["en:e171"] };
+  assert.equal(detectVersion(tio2, "portugal", D).kind, "foreign");
+  assert.equal(detectVersion(tio2, "united-states", D), null);
+  // Plain products with no versions: nothing to say.
+  assert.equal(detectVersion(fx["3274080005003"], "portugal", D), null);
+  assert.deepEqual(prefixMarkets("5449000000996"), ["eu", "uk"]); assert.deepEqual(prefixMarkets("0049000028904"), ["us", "ca"]);
+});
+
 await chain;
 console.log(`\n${n} tests passed`);
