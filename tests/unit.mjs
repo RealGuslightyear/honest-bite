@@ -361,5 +361,15 @@ t("typed list against pack photo: only additives the photo adds are reported", a
   assert.equal(compareLists(typed, "Ingredientes: 1 lata de leite de coco, 3 colheres de sopa de cacau em pó, manteiga para untar. Preparação: junte tudo num tacho"), null);
 });
 
+t("label photo: only the ingredient list is kept, never the whole label", async () => {
+  const { readIngredients, nameFromIngredients } = await import(APP + "label-reader.js");
+  // Real text read from a photo of a sesame paste label (barcode 5600231105076), 6 Dec 2026.
+  const ocr = `NUTRITIONAL INFORMATION 4 Se 7 ONAL MW. A\nA : - 27836, rs" €. 1195 o [Total Fats 603g mm |=!\nof which saturated| 95g = DA. Saturated fats: - 0\nCarbohydrates HI ) of which sugars [109 f° j ES is\n0 AT ~ =1 po Ingredients: e : : | "am 100%\nSESAME seeds: (Non-EU) ground. Store in a\ncool, dry place. Best before: see lid. = | {\nProduced in Greece by: oo | pr í urogreece\nUnipessoal. LDA = : | S o j Www.gregogal.com . |`;
+  const r = readIngredients(ocr);
+  assert.equal(r.text, "100% SESAME seeds: (Non-EU) ground."); assert.equal(r.lang, "en");
+  assert.equal(nameFromIngredients(r.text), "Sesame seeds");
+  assert.equal(readIngredients("Ingredientes: farinha de trigo, açúcar, sal.\nConservar em local fresco e seco.").text, "farinha de trigo, açúcar, sal.");
+  assert.equal(readIngredients("TOTAL 12 | = kcal 300\nBest before end").text, "", "no list found: nothing, not the whole label");
+});
 await chain;
 console.log(`\n${n} tests passed`);

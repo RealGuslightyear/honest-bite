@@ -238,12 +238,12 @@ async function run(device, scheme, tag) {
     check(/farinha de trigo/i.test(ing) && /aveia/i.test(ing), `${tag}: ingredients read from photo: ${ing.slice(0, 80)}`);
     check(sugar === '22' && salt === '0.62', `${tag}: nutrition read from photo: sugar ${sugar}, salt ${salt}`);
     await shot('21-label-review');
-    check(/bolachas de aveia/i.test(await page.inputValue('#lbName')), `${tag}: name read from the front photo: ${await page.inputValue('#lbName')}`);
+    check(/bolachas de aveia/i.test(await page.inputValue('#lbName')) && /quinta teste/i.test(await page.inputValue('#lbBrand')), `${tag}: name and brand read from the front photo: ${await page.inputValue('#lbBrand')} / ${await page.inputValue('#lbName')}`);
     await page.fill('#lbName', 'Bolachas de aveia');
     await page.click('#lbSave'); await page.waitForSelector('.verdict', { timeout: 10000 }); await page.waitForTimeout(1200);
     const lb = (await page.textContent('#view')).replace(/\s+/g, ' ');
     check(lb.includes('Bolachas de aveia') && lb.includes('your photo of the label'), `${tag}: product scored from the label photo`);
-    check(reports.some((r) => r['entry.413678883'] === 'label photo' && /farinha/i.test(r['entry.661145581']) && /Front of pack: .*QUINTA TESTE/i.test(r['entry.661145581'])), `${tag}: label text reported`);
+    check(reports.some((r) => r['entry.413678883'] === 'label photo' && /farinha/i.test(r['entry.661145581']) && /Brand: Quinta Teste/i.test(r['entry.661145581'])), `${tag}: label text reported`);
     const crashes = reports.filter((r) => r['entry.413678883'] === 'crash');
     check(!crashes.length, `${tag}: no crashes during the run${crashes.length ? ': ' + crashes.map((r) => r['entry.661145581']).join(' | ') : ''}`);
     check(reports.every((r) => Object.keys(r).every((k) => /^entry\.(62849325|902455777|413678883|296829935|661145581)$/.test(k))), `${tag}: reports carry only the five product fields`);

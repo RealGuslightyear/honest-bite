@@ -4,7 +4,7 @@ import { loadPesticides, loadEnvironment, loadAdditivesEfsa } from "./evidence.j
 import { loadTagNames, englishTags } from "./tags.js";
 import { titleOf, bestName, stripBrand, brandOf } from "./names.js";
 import { usdaLookup, usdaProduct, fillFromUsda, extraLookup } from "./usda.js";
-import { readLabel, ingredientsFromLabel, nutritionFromLabel } from "./label-reader.js";
+import { readLabelParts, readFront, readIngredients, readNutrition, nameFromIngredients } from "./label-reader.js";
 import { reportProduct, flushReports } from "./report.js";
 import { watchCrashes } from "./crash.js";
 import { contaminantNotes, TOXICANTS_AS_OF } from "./contaminants.js";
@@ -29,7 +29,7 @@ const FIELDS = [
   "lang", "ingredients_lc", "ingredients", "nova_groups_markers", "serving_size", "serving_quantity", "environmental_score_data", "images",
 ].join(",");
 const FETCH_TIMEOUT = 12000;
-const APP_VERSION = "0.16.0";
+const APP_VERSION = "0.17.0";
 // Crashes are reported in the background (js/crash.js): error, place in our code, screen, version, rough device type.
 const logCrash = watchCrashes(APP_VERSION);
 // Open Food Facts asks apps to identify themselves. Browsers can't set User-Agent, so we send app_name/app_version.
@@ -376,7 +376,8 @@ async function withUserLabel(code, p) {
   if (!u) return p;
   if (!p) p = { code, product_name: u.name || "", brands: "", categories_tags: [], nutriments: {}, countries_tags: [], lang: "en", from_user_label: true };
   if (u.name && !p.product_name) p.product_name = u.name;
-  if (u.ingredients && !ingredientTexts(p).length) { p.ingredients_from_photo = u.ingredients; p.ingredients_from_photo_lang = ""; p.ingredients_by_user = true; }
+  if (u.brand && !p.brands) p.brands = u.brand;
+  if (u.ingredients && !ingredientTexts(p).length) { p.ingredients_from_photo = u.ingredients; p.ingredients_from_photo_lang = u.lang || ""; p.ingredients_by_user = true; }
   const n = p.nutriments || {};
   if (u.nutrition && Object.keys(u.nutrition).length && n.sugars_100g == null && n["saturated-fat_100g"] == null && n.salt_100g == null) {
     p.nutriments = { ...n, ...u.nutrition }; p.nutrition_by_user = true;
@@ -854,11 +855,11 @@ async function renderIngredients(p, token) {
   const photoNote = photoNote0 + cutNote;
   if (plan.kind === "label") { body.innerHTML = `<div class="ingredients">${esc(plan.text)}</div>${photoNote ? `<p class="small muted ing-note">${photoNote.trim()}</p>` : ""}${extraNote}`; return; }
   if (plan.kind === "names") { body.innerHTML = withToggle(plan.text, `Written from the database's ingredient names. The pack is in ${esc(origName)}.${cutNote}`) + extraNote; wire(plan.text); return; }
-  body.innerHTML = `<div class="ingredients muted">Translating from ${esc(origName)}…</div>`;
+  body.innerHTML = `<div class="ingredients muted">Translating${origName ? ` from ${esc(origName)}` : ""}…</div>`;
   try {
     const text = await translate(plan.original, plan.origLang, "en", { cacheGet, cacheSet });
     if (stale(token)) return;
-    body.innerHTML = withToggle(text, `Translated automatically from ${esc(origName)}.${photoNote || " Check the pack if you have an allergy."}`) + extraNote;
+    body.innerHTML = withToggle(text, `Translated automatically${origName ? ` from ${esc(origName)}` : ""}.${photoNote || " Check the pack if you have an allergy."}`) + extraNote;
     wire(text);
   } catch {
     if (stale(token)) return;
@@ -867,17 +868,13 @@ async function renderIngredients(p, token) {
 }
 
 // Photograph the label: ingredients first, then the nutrition table (optional). Read on the phone, checked by the person.
-// The longest lines read from the front of a pack are usually the brand and name ("SUPER BOCK", "Stout").
-function frontName(text) {
-  const lines = String(text).split(/\n+/).map((l) => l.replace(/[^\p{L}\p{N}&'’ .-]/gu, " ").replace(/\s+/g, " ").trim()).filter((l) => /\p{L}{3}/u.test(l) && l.length <= 40);
-  return lines.slice(0, 2).join(" ").slice(0, 60);
-}
 
 function renderLabel(code) {
-  const token = newRender(); stopScanner(); setHeader("Read the label", { back: true }); setTab("scan");
+  const token = newRender(); stopScanner(); setHeader("Add this product", { back: true }); setTab("scan");
   const country = getProfile().country;
-  const got = { ingredients: "", nutrition: {}, name: "", front: "" };
-  const step = (title, hint, next, skip) => {
+  const got = { ingredients: "", nutrition: {}, unsure: [], name: "", brand: "", front: "", lang: "", ingImg: "", tabImg: "" };
+  // reader(file, progress) does the reading; next(result) gets it, or null when skipped.
+  const step = (title, hint, reader, next, skip) => {
     view.innerHTML = `<div class="card"><h2>${title}</h2><p class="small muted">${hint}</p>
       <label class="btn block">${ic("scan")}Take a photo<input type="file" accept="image/*" capture="environment" id="labelFile" hidden></label>
       ${skip ? `<div style="height:10px"></div><button class="btn secondary block" id="labelSkip">${skip}</button>` : ""}
@@ -890,38 +887,57 @@ function renderLabel(code) {
       const st = $("#labelStatus");
       st.textContent = "Reading the label…";
       try {
-        const text = await readLabel(f, country, (k) => { if (!stale(token)) st.textContent = `Reading the label… ${Math.round(k * 100)}%`; });
-        if (!stale(token)) next(text);
-      } catch { if (!stale(token)) st.textContent = "We couldn't read it. Try again with the text flat, sharp and well lit."; }
+        const r = await reader(f, (k) => { if (!stale(token)) st.textContent = `Reading the label… ${Math.round(k * 100)}%`; });
+        if (!stale(token)) next(r);
+      } catch (err) { logCrash(err); if (!stale(token)) st.textContent = "We couldn't read it. Try again with the text flat, sharp and well lit."; }
     };
   };
   const review = () => {
     const n = got.nutrition, rows = [["energy-kcal_100g", "Energy", "kcal"], ["fat_100g", "Fat", "g"], ["saturated-fat_100g", "Saturated fat", "g"],
-      ["sugars_100g", "Sugars", "g"], ["fiber_100g", "Fibre", "g"], ["proteins_100g", "Protein", "g"], ["salt_100g", "Salt", "g"]];
-    view.innerHTML = `<div class="card"><h2>Check what we read</h2><p class="small muted">Fix anything that's wrong, then see the score.</p>
-      <label class="small"><b>Product name</b> (optional)<input class="input" id="lbName" value="${esc(got.name)}"></label>
-      <label class="small"><b>Ingredients</b><textarea class="input" id="lbIngr" rows="6">${esc(got.ingredients)}</textarea></label>
-      <div class="small"><b>Nutrition per 100 g</b></div>
-      ${rows.map(([k, lab, u]) => `<label class="nrow small"><span>${lab}</span><span><input class="input num" inputmode="decimal" data-k="${k}" value="${n[k] ?? ""}"> ${u}</span></label>`).join("")}
+      ["carbohydrates_100g", "Carbohydrate", "g"], ["sugars_100g", "Sugars", "g"], ["fiber_100g", "Fibre", "g"], ["proteins_100g", "Protein", "g"], ["salt_100g", "Salt", "g"]];
+    const unsure = new Set(got.unsure);
+    const pic = (src) => (src ? `<img class="lb-crop" src="${src}" alt="The part of your photo we read">` : "");
+    view.innerHTML = `<div class="card"><h2>Check what we read</h2><p class="small muted">Compare with the pack and fix anything that's wrong, then see the score.</p>
+      <label class="small"><b>Brand</b><input class="input" id="lbBrand" value="${esc(got.brand)}" placeholder="e.g. Gregogal"></label>
+      <label class="small"><b>Product name</b><input class="input" id="lbName" value="${esc(got.name)}" placeholder="e.g. Tahini"></label>
+      ${pic(got.ingImg)}
+      ${got.ingredients ? "" : `<p class="small" style="color:var(--poor)">No ingredient list was read. Type it from the pack, or go back and take the photo again.</p>`}
+      <label class="small"><b>Ingredients</b><textarea class="input" id="lbIngr" rows="5">${esc(got.ingredients)}</textarea></label>
+      ${pic(got.tabImg)}
+      <div class="small"><b>Nutrition per 100 g</b>${unsure.size ? ` <span style="color:var(--poor)">· check the marked ones</span>` : ""}</div>
+      ${rows.map(([k, lab, u]) => `<label class="nrow small${unsure.has(k) ? " lb-unsure" : ""}"><span>${lab}${unsure.has(k) ? " ⚠" : ""}</span><span><input class="input num" inputmode="decimal" data-k="${k}" value="${n[k] ?? ""}"> ${u}</span></label>`).join("")}
       <div style="height:12px"></div><button class="btn block" id="lbSave">See the score</button></div>`;
     $("#lbSave").onclick = async () => {
       const nutrition = {};
       view.querySelectorAll("input[data-k]").forEach((i) => { const v = parseFloat(String(i.value).replace(",", ".")); if (!isNaN(v)) nutrition[i.dataset.k] = v; });
-      const u = { name: $("#lbName").value.trim(), ingredients: $("#lbIngr").value.trim(), nutrition, ts: Date.now() };
+      const u = { name: $("#lbName").value.trim(), brand: $("#lbBrand").value.trim(), ingredients: $("#lbIngr").value.trim(), lang: got.lang || "", nutrition, ts: Date.now() };
       await cacheSet("user." + code, u);
       reportProduct({ code, country, reason: "label photo", version: APP_VERSION,
-        text: [u.name && `Name: ${u.name}`, got.front && `Front of pack: ${got.front}`, u.ingredients && `Ingredients: ${u.ingredients}`, Object.keys(nutrition).length && `Nutrition per 100 g: ${JSON.stringify(nutrition)}`].filter(Boolean).join("\n") });
+        text: [u.brand && `Brand: ${u.brand}`, u.name && `Name: ${u.name}`, got.front && `Front of pack: ${got.front}`, u.ingredients && `Ingredients: ${u.ingredients}`, Object.keys(nutrition).length && `Nutrition per 100 g: ${JSON.stringify(nutrition)}`].filter(Boolean).join("\n") });
       location.replace("#/p/" + code);
     };
   };
-  // Step 1 of 2: the ingredient list (the one that matters; any nutrition table in it is read too). Step 2 of 2: the front.
-  step("1 of 2: Photograph the ingredient list", "Only the list that starts with \"Ingredients\". Not the front of the pack. Fill the photo with the list, flat and sharp.", (text) => {
-    if (text) { got.ingredients = ingredientsFromLabel(text); got.nutrition = nutritionFromLabel(text); }
-    step("2 of 2: Photograph the front", "The front of the pack, with the name and brand.", (front) => {
-      if (front) { got.front = front.replace(/\s+/g, " ").trim().slice(0, 300); got.name = frontName(front); }
-      review();
-    }, "Skip the front");
-  }, "Skip, there's no ingredient list");
+  // Step 1 of 2: the ingredient list (and the nutrition table, if it's in the same photo). Step 2 of 2: the front.
+  const front = () => step("2 of 2: Photograph the front", "The front of the pack, with the name and brand.", (f, pr) => readFront(f, country, pr), (r) => {
+    if (r) { got.front = r.text.replace(/\s+/g, " ").trim().slice(0, 300); if (r.name) got.name = r.name; if (r.brand) got.brand = r.brand; }
+    review();
+  }, "Skip the front");
+  const ingredients = (retry) => {
+    step("1 of 2: Photograph the ingredient list", "Only the list that starts with \"Ingredients\". Not the front of the pack. Get close so the list fills most of the photo, flat and sharp. Include the nutrition table if it's next to it.",
+      (f, pr) => readLabelParts(f, country, pr), (r) => {
+        if (!r) return front();
+        const ing = r.ingredients ? readIngredients(r.ingredients, { area: true }) : { text: "" };
+        const found = ing.text ? ing : readIngredients(r.text);
+        const nut = readNutrition(r.table || r.text);
+        if (Object.keys(nut.values).length) { got.nutrition = nut.values; got.unsure = nut.unsure; got.tabImg = r.tableImg || ""; }
+        if (!found.text) return ingredients(true);
+        got.ingredients = found.text; got.lang = found.lang; got.ingImg = r.ingredientsImg || "";
+        if (!got.name) got.name = nameFromIngredients(found.text);
+        front();
+      }, "Skip, there's no ingredient list");
+    if (retry) $("#labelStatus").textContent = "We couldn't find the ingredient list in that photo. Take it again closer, with the word \"Ingredients\" in the photo.";
+  };
+  ingredients(false);
 }
 
 function renderNotFound(code) {
