@@ -371,6 +371,15 @@ t("label photo: only the ingredient list is kept, never the whole label", async 
   assert.equal(readIngredients("Ingredientes: farinha de trigo, açúcar, sal.\nConservar em local fresco e seco.").text, "farinha de trigo, açúcar, sal.");
   assert.equal(readIngredients("TOTAL 12 | = kcal 300\nBest before end").text, "", "no list found: nothing, not the whole label");
 });
+t("label reader repairs a misread nutrition table (oat flour photo)", async () => {
+  const { readNutrition, readIngredients } = await import(APP + "label-reader.js");
+  // Real text read from an upright photo of Seara oat flour, 6 Dec 2026 (label: 6.5 / 1.3 / 58 / 1.0 / 11 / 14 / 0).
+  const table = "Energia 1540k]/370kcal\n~— Lipidos panificação\n\n6,58\n~— dos quais saturados 1.3¢ conferindo\nHidratos de Carbono 588\ndos quais açúcares 1.28 biscoitos\nFibra 11g : !\nProteínas 148 Sopas e doces.\nSal 0g";
+  const r = readNutrition(table);
+  assert.deepEqual(r.values, { "energy-kcal_100g": 370, fat_100g: 6.5, "saturated-fat_100g": 1.3, carbohydrates_100g: 58, sugars_100g: 1.2, fiber_100g: 11, proteins_100g: 14, salt_100g: 0 });
+  assert.deepEqual(r.unsure.sort(), ["carbohydrates_100g", "fat_100g", "proteins_100g", "sugars_100g"]);
+  assert.equal(readIngredients("Ingrediente: Aveia Integral EE\nde produção biológica. — I o S Comercializado por").text, "Aveia Integral de produção biológica.");
+});
 t("maker product sheets fill only what Open Food Facts is missing", async () => {
   const { fillFromExtra } = await import(APP + "usda.js");
   const extra = JSON.parse(fs.readFileSync(new URL("../data/extra.json", import.meta.url)));
