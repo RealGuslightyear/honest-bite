@@ -6,6 +6,7 @@ import { titleOf, bestName, stripBrand, brandOf } from "./names.js";
 import { usdaLookup, usdaProduct, fillFromUsda, extraLookup } from "./usda.js";
 import { readLabel, ingredientsFromLabel, nutritionFromLabel } from "./label-reader.js";
 import { reportProduct, flushReports } from "./report.js";
+import { watchCrashes } from "./crash.js";
 import { contaminantNotes, TOXICANTS_AS_OF } from "./contaminants.js";
 import { ALLERGENS } from "./data.js";
 import { explain, explainAdditive } from "./explain.js";
@@ -26,7 +27,9 @@ const FIELDS = [
   "lang", "ingredients_lc", "ingredients", "nova_groups_markers", "serving_size", "serving_quantity", "environmental_score_data", "images",
 ].join(",");
 const FETCH_TIMEOUT = 12000;
-const APP_VERSION = "0.12.1";
+const APP_VERSION = "0.13.0";
+// Crashes are reported in the background (js/crash.js): error, place in our code, screen, version, rough device type.
+const logCrash = watchCrashes(APP_VERSION);
 // Open Food Facts asks apps to identify themselves. Browsers can't set User-Agent, so we send app_name/app_version.
 const APP_ID = `app_name=HonestBite&app_version=${APP_VERSION}`;
 
@@ -360,6 +363,7 @@ async function loadAlternatives(p, r, token) {
       : `<p class="small muted" style="margin:0">${r.score >= 75 ? "This is already one of the best in its category." : specific ? `No clearly better ${esc(catName(specific))} found in the database yet.` : "This product has no category in the database, so we can't compare it."}</p>`);
   } catch (e) {
     if (stale(token)) return;
+    if (!(e instanceof BusyError)) logCrash(e);
     box.innerHTML = head + `<p class="small muted" style="margin:0 0 10px">${e instanceof BusyError ? "The food database is busy right now." : "Couldn't load suggestions right now."}</p><button class="btn secondary sm" id="altRetry">Try again</button>`;
     $("#altRetry").onclick = () => { box.innerHTML = head + `<p class="small muted" style="margin:0">Loading…</p>`; loadAlternatives(p, r, token); };
   }
@@ -728,7 +732,7 @@ async function renderProduct(code) {
     const body = d.querySelector("[data-body]");
     if (!d.open || !body || body.dataset.done) return;
     ctx.profiles = PROFILES;
-    try { body.innerHTML = explainHTML(panels.get(d.dataset.x)()); } catch (e) { body.innerHTML = `<p class="small muted">Couldn't build this explanation.</p>`; console.error(e); }
+    try { body.innerHTML = explainHTML(panels.get(d.dataset.x)()); } catch (e) { body.innerHTML = `<p class="small muted">Couldn't build this explanation.</p>`; console.error(e); logCrash(e); }
     body.dataset.done = "1";
   }));
   const TARGET = { salt: "nutrition", sugars: "nutrition", "saturated-fat": "nutrition", fat: "nutrition", fiber: "nutrition", proteins: "nutrition", gmo: "chemicals" };
@@ -1049,7 +1053,8 @@ function renderData() {
       <p class="small" style="margin-bottom:0">Climate impact when a product has no Green-Score: Source: ADEME, <a href="https://agribalyse.ademe.fr" target="_blank" rel="noopener">AGRIBALYSE v3.2</a> (Licence Ouverte 2.0). Product types linked through the Open Food Facts taxonomy.</p>
       <p class="small" style="margin-bottom:0">Additive safe daily amounts: Source: <a href="https://zenodo.org/records/19388272" target="_blank" rel="noopener">EFSA OpenFoodTox 3.0</a> (CC BY-ND 4.0). EFSA's numbers and words are shown unchanged.</p></div>
     <div class="card"><h2>Rules and health notes</h2>
-      <p class="small muted" style="margin:0">Daily reference intakes and vitamin and mineral references: EU Regulation 1169/2011. High, medium and low: UK Food Standards Agency front-of-pack guidance. Health and contaminant notes: our own evidence study, with every source listed under each note. Label photos are read on the phone with Tesseract (Apache 2.0). Missing translations: MyMemory machine translation, which receives only the ingredient text or product name.</p></div>`;
+      <p class="small muted" style="margin:0">Daily reference intakes and vitamin and mineral references: EU Regulation 1169/2011. High, medium and low: UK Food Standards Agency front-of-pack guidance. Health and contaminant notes: our own evidence study, with every source listed under each note. Label photos are read on the phone with Tesseract (Apache 2.0). Missing translations: MyMemory machine translation, which receives only the ingredient text or product name.</p>
+      <p class="small muted" style="margin-bottom:0">When a product is missing or the app hits an error, it quietly tells us: the barcode or the error, the app version and the type of phone (like "iPhone, Safari"). Nothing about you.</p></div>`;
 }
 
 function renderHistory(pickFor) {

@@ -6,7 +6,7 @@ import { lookupAdditive, roleWord } from "./additives.js";
 import { TOXICANTS } from "./toxicants-data.js";
 import { labelEntries } from "./labels.js";
 import { isOrganic } from "./scoring.js";
-import { pickTest } from "./evidence.js";
+import { pickTest, residuesOn, efsaValue } from "./evidence.js";
 
 const num = (v) => (v === "" || v == null || isNaN(Number(v)) ? null : Number(v));
 const fmt = (v, d = 1) => (v >= 10 ? Math.round(v) : Math.round(v * 10 ** d) / 10 ** d).toString();
@@ -216,7 +216,15 @@ function explainPesticides(p, r) {
   if (part.test) {
     const t = part.test;
     rows.push({ b: `${part.crop} in ${where(t)}`, t: `${t.res}% of non-organic samples had residues, ${t.over}% were over the legal limit (${t.n} samples${t.small ? ", a small test" : ""}).` });
-    if (t.top.length) rows.push({ b: "Found most often", t: t.top.join(", ") + "." });
+    const found = residuesOn(part.crops.find((c) => c.crop.label === part.crop)?.crop);
+    if (found) {
+      rows.push({ b: `Pesticides found most often on ${part.crop.toLowerCase()} (US tests, ${found.year})`,
+        t: `${found.median != null ? `Typically ${found.median} different residues per sample. ` : ""}Samples are washed first, as you would at home.` });
+      for (const x of found.top.slice(0, 5)) rows.push({ b: x.n, t: `On ${Math.round(x.pct)}% of samples.${x.adi ? ` EFSA safe daily amount (ADI): ${efsaValue(x.adi)}.` : " No EFSA safe daily amount on record."}${x.arfd ? ` Single-meal limit (ARfD): ${efsaValue(x.arfd)}.` : ""}` });
+      if (t.where === "eu") rows.push({ t: "The EU doesn't publish which pesticides it finds per crop as open data, so these are from the USDA." });
+      rows.push({ t: "USDA: finding a residue is not by itself a safety finding." });
+      sources.push(SRC.pdpData, SRC.openFoodTox);
+    }
     for (const { crop } of part.crops.slice(1)) {
       const o = pickTest(crop, t.where === "us");
       if (o) { rows.push({ b: `${crop.label} in ${where(o)}`, t: `${o.res}% had residues, ${o.over}% over the limit.` }); sources.push(testSrc(o)); }

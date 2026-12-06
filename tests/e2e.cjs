@@ -239,6 +239,8 @@ async function run(device, scheme, tag) {
     const lb = (await page.textContent('#view')).replace(/\s+/g, ' ');
     check(lb.includes('Bolachas de aveia') && lb.includes('your photo of the label'), `${tag}: product scored from the label photo`);
     check(reports.some((r) => r['entry.413678883'] === 'label photo' && /farinha/i.test(r['entry.661145581'])), `${tag}: label text reported`);
+    const crashes = reports.filter((r) => r['entry.413678883'] === 'crash');
+    check(!crashes.length, `${tag}: no crashes during the run${crashes.length ? ': ' + crashes.map((r) => r['entry.661145581']).join(' | ') : ''}`);
     check(reports.every((r) => Object.keys(r).every((k) => /^entry\.(62849325|902455777|413678883|296829935|661145581)$/.test(k))), `${tag}: reports carry only the five product fields`);
     await shot('22-label-product');
   }

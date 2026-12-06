@@ -5,7 +5,8 @@ const APP = process.env.APP || new URL("../js/", import.meta.url).pathname;
 const { scoreProduct, validBarcode, lookupAdditive } = await import(APP + "scoring.js");
 const { contaminantNotes } = await import(APP + "contaminants.js");
 const fx = JSON.parse(fs.readFileSync(new URL("./fixtures.json", import.meta.url)));
-let n = 0; const t = (name, fn) => { fn(); n++; console.log("ok -", name); };
+// Tests run one after another (some swap globals like fetch and localStorage).
+let n = 0, chain = Promise.resolve(); const t = (name, fn) => { chain = chain.then(async () => { await fn(); n++; console.log("ok -", name); }); };
 
 t("barcode check digits", () => {
   assert.ok(validBarcode("3017624010701")); assert.ok(validBarcode("5449000000996")); assert.ok(validBarcode("96385074"));
@@ -263,7 +264,7 @@ t("item 11: GMO still lowers the score and says why", () => {
     setEvidence({ pesticides: rd("pesticides.json"), environment: rd("environment.json") }); setAdditivesEfsa(rd("additives-efsa.json"));
     const beer = { code: "5601164900349", brands: "Super Bock", product_name: "Stout", categories_tags: ["en:beverages", "en:alcoholic-beverages", "en:beers", "en:stouts"], ingredients_text: "water, barley malt, hops" };
     const r = scoreProduct(beer, { country: "portugal" });
-    assert.match(r.parts.pesticides.detail, /Barley in EU tests: 24.2% had residues/);
+    assert.match(r.parts.pesticides.detail, /Barley in EU tests: 50.9% had residues/);
     assert.equal(r.parts.environment.env.food, "Beer, dark");
     assert.equal(r.parts.environment.points, 84);
     const env = explain("environment", beer, r);
@@ -271,11 +272,37 @@ t("item 11: GMO still lowers the score and says why", () => {
     assert.ok(explain("pesticides", beer, r).sources.some((s) => /zenodo.org\/records\/3254912/.test(s.u)));
     const us = scoreProduct({ categories_tags: ["en:apple-juices"], ingredients_text: "apple juice" }, { country: "united-states" });
     assert.match(us.parts.pesticides.detail, /Apples in US tests/);
+    const ex = explain("pesticides", { categories_tags: ["en:apple-juices"], ingredients_text: "apple juice" }, us);
+    assert.ok(ex.rows.some((x) => x.b === "Diphenylamine (DPA)" && /EFSA safe daily amount \(ADI\): 0.075 mg\/kg bw\/day/.test(x.t)), "named pesticides with EFSA ADI");
+    const eu = scoreProduct({ categories_tags: ["en:apple-juices"], ingredients_text: "apple juice" }, { country: "portugal" });
+    assert.ok(eu.parts.pesticides.test.n > 1000, "EU apples use the big sample, not a small sub-product");
+    assert.ok(explain("pesticides", { categories_tags: ["en:apple-juices"] }, eu).rows.some((x) => /doesn't publish which pesticides/.test(x.t)));
     for (const k of ["nutrition", "additives", "processing", "pesticides", "chemicals", "environment"]) assert.doesNotMatch(scoreProduct({ product_name: "x" }).parts[k].detail, /Assumed average/i);
     const e100 = explainAdditive(lookupAdditive("en:e100"));
     assert.ok(e100.rows.some((x) => x.b === "EFSA ADI" && /^3 mg\/kg bw\/day/.test(x.t)));
     assert.ok(e100.sources.some((s) => s.t === "Source: EFSA OpenFoodTox 3.0 (CC BY-ND 4.0)"));
     assert.ok(explainAdditive(lookupAdditive("en:e412")).rows.some((x) => x.b === "EFSA ADI" && /^Not deemed necessary/.test(x.t)));
   });
+  t("crashes reported once, nothing personal, network errors ignored", async () => {
+    const mem = {}; globalThis.localStorage = { getItem: (k) => mem[k] ?? null, setItem: (k, v) => { mem[k] = v; } };
+    const realFetch = globalThis.fetch, sent = [];
+    globalThis.fetch = async (url, o) => { sent.push(Object.fromEntries(o.body)); };
+    const { reportCrash, deviceType } = await import(APP + "crash.js");
+    const err = new Error("x is undefined"); err.stack = "TypeError: x is undefined\n    at explain (https://a.github.io/honest-bite/js/explain.js:12:5)\n    at https://evil.example/ext.js:1:1";
+    const o = { version: "0.13.0", route: "#/p/5601234567892", ua: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit Version/18.0 Mobile/15E148 Safari/604.1", origin: "https://a.github.io" };
+    assert.equal(reportCrash(err, o), true);
+    assert.equal(reportCrash(err, o), false, "same error only once per version");
+    assert.equal(reportCrash(new TypeError("Failed to fetch"), o), false, "offline is not a crash");
+    const ext = new Error("boom"); ext.stack = "Error: boom\n at https://evil.example/ext.js:1:1";
+    assert.equal(reportCrash(ext, o), false, "errors from other sites are ignored");
+    await new Promise((r) => setTimeout(r, 20));
+    globalThis.fetch = realFetch;
+    const row = sent.find((x) => x["entry.413678883"] === "crash");
+    assert.ok(row); assert.match(row["entry.62849325"], /^crash-/);
+    assert.match(row["entry.661145581"], /Where: js\/explain.js:12:5/); assert.doesNotMatch(row["entry.661145581"], /evil/);
+    assert.equal(row["entry.902455777"], "");
+    assert.equal(deviceType(o.ua), "iPhone/iPad, Safari");
+  });
 }
+await chain;
 console.log(`\n${n} tests passed`);

@@ -48,6 +48,15 @@ export function pickTest(crop, us, organic = false) {
   return { where, name: t.name, n, res, over, year: where === "us" ? t.year : 2017, top: t.top || [], small: n < MIN_SAMPLES };
 }
 
+// Which pesticides were found on a crop. Only the USDA publishes this per crop as open data (EFSA's open file has counts only).
+export function residuesOn(crop) {
+  const u = crop && crop.us;
+  if (!u || !(u.top || []).length || typeof u.top[0] !== "object") return null;
+  return { year: u.year, median: u.median, top: u.top };
+}
+// EFSA value as published (CC BY-ND): "0.075 mg/kg bw/day".
+export const efsaValue = (v) => (v ? `${v[1] ? v[1] + " " : ""}${v[2]} ${v[3]}` : "");
+
 export const pesticidePoints = (t) => Math.round(Math.max(10, Math.min(95, 100 - t.res * 0.4 - t.over * 6)));
 
 // The AGRIBALYSE food or food group that matches the product's type (most specific type first).
