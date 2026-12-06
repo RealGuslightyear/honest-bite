@@ -314,5 +314,52 @@ t("item 11: GMO still lowers the score and says why", () => {
     assert.equal(deviceType(o.ua), "iPhone/iPad, Safari");
   });
 }
+t("ingredient lists: label text cut off, non-lists set aside", async () => {
+  const { cleanList, tidyProduct } = await import(APP + "quality.js");
+  // Text before the heading and storage advice after the list are removed; allergen traces stay.
+  const a = cleanList("250 ml e Leite composto com chocolate, sem lactose. Ingredientes: LEITE (M.G.1.1%), açúcar, cacau magro em pó (1%), estabilizador (E-407) e aroma. Pode conter vestígios de soja. Conservar em local fresco e seco. Lote: ver embalagem");
+  assert.equal(a.text, "LEITE (M.G.1.1%), açúcar, cacau magro em pó (1%), estabilizador (E-407) e aroma. Pode conter vestígios de soja."); assert.ok(a.cut); assert.equal(a.doubt, null);
+  // A single ingredient is a fine list.
+  assert.equal(cleanList("Sêmola de TRIGO duro.").doubt, null); assert.equal(cleanList("Sêmola de TRIGO duro.").text, "Sêmola de TRIGO duro.");
+  assert.equal(cleanList("Leite e açúcar. Matéria gorda: 8% mín. Resíduo seco isento de matéria gorda proveniente do leite: 20%. Origem do leite: Espanha.").doubt, null);
+  // A vitamin table, a recipe and pack-front wording are not ingredient lists.
+  assert.equal(cleanList("B6 B9 B5 mg MINERAIS Cálcio Ferro Zinco mg0,42 (51% p 36 (36%) 29 2,0 16,2(16%) 13,1 0,9 mg 500 (125%) 225 (56%) mg 8,5(142%) 3,8 (64%) mg 3,5").doubt, "table");
+  assert.equal(cleanList("Ingredientes 350 g peito de frango 2 c. de sopa caril 1 cebola (150 g) 2 dentes de alho 100 ml vinho branco 200 ml leite de coco 2 maçãs (250g)").doubt, "table");
+  assert.equal(cleanList("PACK ECONÓMICO 2+1 cozinha iglo FILETES Recheados ESPINAFRES PESCA SUSTENTÁVEL CERTIFICADA MSC 16 DELICIOSOS NO MIN FORNO 3 unidades").doubt, "not-a-list");
+  const p = tidyProduct({ code: "1", ingredients_text: "2 D 3. HELLMANN'S EST.1913 MAGRA MAIONESE Menos 60% de gordura 68290219 Richard Hellmann 100% GARRAFA RECICLADA P 430 ml", nutriments: {} });
+  assert.ok(!p.ingredients_text); assert.ok(p.ingredients_rejected); assert.equal(p.quality.doubt, "not-a-list");
+  const q = tidyProduct({ code: "2", ingredients_text_pt: "Água, açúcar, sal. Conservar em local fresco e seco após abertura.", nutriments: {} });
+  assert.equal(q.ingredients_text_pt, "Água, açúcar, sal."); assert.ok(q.quality.cut);
+  assert.deepEqual(tidyProduct(q).ingredients_text_pt, "Água, açúcar, sal."); // safe to run twice
+});
+t("nutrition tables that contradict themselves are caught", async () => {
+  const { nutritionCheck, tidyProduct } = await import(APP + "quality.js");
+  const ok = nutritionCheck({ "energy-kcal_100g": 743, "energy-kj_100g": 3054, fat_100g: 82, "saturated-fat_100g": 55, carbohydrates_100g: 0.8, sugars_100g: 0.7, proteins_100g: 0.4, salt_100g: 1.3 });
+  assert.deepEqual(ok.problems, []); assert.equal(ok.kcal, null);
+  // kJ typed into the kcal box: the fat, carbohydrate and protein say which one is right.
+  const swap = nutritionCheck({ "energy-kcal_100g": 1540, "energy-kj_100g": 1540, fat_100g: 23, carbohydrates_100g: 0.01, proteins_100g: 22 });
+  assert.ok(swap.problems.includes("energy in kJ and in kcal do not match")); assert.equal(swap.kcal, 368);
+  assert.ok(nutritionCheck({ fat_100g: 0, "saturated-fat_100g": 0.8 }).problems[0].startsWith("saturated fat"));
+  assert.ok(nutritionCheck({ carbohydrates_100g: 0.8, sugars_100g: 17 }).problems[0].startsWith("sugars"));
+  assert.ok(nutritionCheck({ fat_100g: 38.7, carbohydrates_100g: 66.4, proteins_100g: 7.7 }).problems.some((x) => x.includes("more than 100 g")));
+  // Salt itself has no energy and nothing else: no false alarm.
+  assert.deepEqual(nutritionCheck({ "energy-kcal_100g": 0, fat_100g: 0, carbohydrates_100g: 0, proteins_100g: 0, salt_100g: 99 }).problems, []);
+  const base = { code: "3", categories_tags: ["en:biscuits"], nutriments: { sugars_100g: 20, "saturated-fat_100g": 3, salt_100g: 0.5, fat_100g: 10, carbohydrates_100g: 60, proteins_100g: 6 } };
+  const good = scoreProduct(tidyProduct(structuredClone(base)));
+  const bad = scoreProduct(tidyProduct({ ...structuredClone(base), nutriments: { ...base.nutriments, fat_100g: 1 } }));
+  assert.equal(good.parts.nutrition.doubt, undefined); assert.ok(bad.parts.nutrition.doubt.length);
+  assert.ok(bad.parts.nutrition.confidence < good.parts.nutrition.confidence); assert.equal(bad.parts.nutrition.points, good.parts.nutrition.points);
+});
+t("typed list against pack photo: only additives the photo adds are reported", async () => {
+  const { compareLists } = await import(APP + "quality.js");
+  const typed = "Água, açúcar, estabilizadores (goma de alfarroba), reguladores de acidez (ácido cítrico, citratos de sódio e citratos de potássio), aroma e corantes (curcumina e clorofilinas).";
+  const photo = "Ingredientes: Água, açúcar, estabilizadores (carragenina, goma de alfarroba), reguladores de acidez (ácido cítrico, citratos de sódio e citratos de potássio), aroma e corantes (curcumina e clorofilinas). Conservar no frio";
+  const r = compareLists(typed, photo); assert.deepEqual(r.onlyPhoto, ["E407"]); assert.ok(!r.same);
+  assert.ok(compareLists(typed, "Ingredientes: " + typed).same);
+  // Another language, or a different product's text, can't be compared.
+  assert.equal(compareLists(typed, "Ingredients: water, sugar, stabilisers (carrageenan, locust bean gum), acidity regulators (citric acid), flavouring"), null);
+  assert.equal(compareLists(typed, "Ingredientes: 1 lata de leite de coco, 3 colheres de sopa de cacau em pó, manteiga para untar. Preparação: junte tudo num tacho"), null);
+});
+
 await chain;
 console.log(`\n${n} tests passed`);
