@@ -371,5 +371,18 @@ t("label photo: only the ingredient list is kept, never the whole label", async 
   assert.equal(readIngredients("Ingredientes: farinha de trigo, açúcar, sal.\nConservar em local fresco e seco.").text, "farinha de trigo, açúcar, sal.");
   assert.equal(readIngredients("TOTAL 12 | = kcal 300\nBest before end").text, "", "no list found: nothing, not the whole label");
 });
+t("maker product sheets fill only what Open Food Facts is missing", async () => {
+  const { fillFromExtra } = await import(APP + "usda.js");
+  const extra = JSON.parse(fs.readFileSync(new URL("../data/extra.json", import.meta.url)));
+  for (const [code, row] of Object.entries(extra)) assert.match(row.source_url, /^https:\/\//, code + " has a source");
+  const beer = { code: "56090727", ingredients_text_pt: "Água, malte de cevada, lúpulo.", nutriments: { alcohol_100g: 5.2 } };
+  assert.deepEqual(fillFromExtra(beer, extra["56090727"]), ["nutrition"]);
+  assert.equal(beer.nutriments["energy-kcal_100g"], 40); assert.equal(beer.ingredients_text_pt, "Água, malte de cevada, lúpulo."); assert.match(beer.source_fill.url, /superbockgroup\.com/);
+  const yog = { code: "5603722522970", nutriments: { sugars_100g: 4.9, "energy-kcal_100g": 66 } };
+  assert.deepEqual(fillFromExtra(yog, extra["5603722522970"]), ["ingredients"]); assert.equal(yog.nutriments.sugars_100g, 4.9); assert.match(yog.ingredients_text_pt, /sucralose/);
+  const full = { code: "x", ingredients_text: "a, b", nutriments: { sugars_100g: 1 } };
+  assert.deepEqual(fillFromExtra(full, extra["56090727"]), []); assert.equal(full.source_fill, undefined);
+});
+
 await chain;
 console.log(`\n${n} tests passed`);

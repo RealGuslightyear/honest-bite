@@ -49,5 +49,83 @@
   "nutriments": {},
   "source_url": "https://www.auchan.pt/pt/o-mundo-do-bebe/preparacao-e-alimentacao-infantil/leite-bebe-e-infantil/leites-especiais/leite-nutriben-natal-pro-alfa-800g/2484241.html",
   "source_note": "Auchan product page (EAN shown). Allergens from its ingredient list (skimmed milk, fish oil, soy lecithin). Nutrition there is per 100 ml prepared, so not entered as per 100 g."
+ },
+ "56090727": {
+  "fill": true,
+  "nutriments": {
+   "energy-kj_100g": 166,
+   "energy-kcal_100g": 40,
+   "fat_100g": 0,
+   "saturated-fat_100g": 0,
+   "carbohydrates_100g": 2.6,
+   "sugars_100g": 0.6,
+   "proteins_100g": 0.6,
+   "salt_100g": 0,
+   "alcohol_100g": 5.2
+  },
+  "nutrition_data_per": "100ml",
+  "ingredients_text_pt": "Água, malte de cevada, cereais não maltados (milho e cevada), lúpulo.",
+  "source_url": "https://superbockgroup.com/wp-content/uploads/2023/05/Super-Bock_PT.pdf",
+  "source_note": "Super Bock Group product sheet for Super Bock (5.2% vol.), last updated 22/03/2025, opened 2026-12-06. Values per 100 ml."
+ },
+ "56093254": {
+  "fill": true,
+  "nutriments": {
+   "energy-kj_100g": 166,
+   "energy-kcal_100g": 40,
+   "fat_100g": 0,
+   "saturated-fat_100g": 0,
+   "carbohydrates_100g": 2.6,
+   "sugars_100g": 0.6,
+   "proteins_100g": 0.6,
+   "salt_100g": 0,
+   "alcohol_100g": 5.2
+  },
+  "nutrition_data_per": "100ml",
+  "ingredients_text_pt": "Água, malte de cevada, cereais não maltados (milho e cevada), lúpulo.",
+  "source_url": "https://superbockgroup.com/wp-content/uploads/2023/05/Super-Bock_PT.pdf",
+  "source_note": "Super Bock Group product sheet for Super Bock (5.2% vol.), last updated 22/03/2025, opened 2026-12-06. Values per 100 ml."
+ },
+ "56057867": {
+  "fill": true,
+  "ingredients_text_pt": "Água mineral natural gasocarbónica.",
+  "source_url": "https://superbockgroup.com/wp-content/uploads/2023/03/Pedras-Salgadas-1.pdf",
+  "source_note": "Super Bock Group product sheet for Pedras Salgadas, last updated 24/05/2025, opened 2026-12-06. The sheet gives the sales name and 'allergens: none'; a natural mineral water has no other ingredient."
+ },
+ "5601195100145": {
+  "fill": true,
+  "ingredients_text_pt": "Água mineral natural gasocarbónica.",
+  "source_url": "https://superbockgroup.com/wp-content/uploads/2023/03/Pedras-Salgadas-1.pdf",
+  "source_note": "Super Bock Group product sheet for Pedras Salgadas, last updated 24/05/2025, opened 2026-12-06. The sheet gives the sales name and 'allergens: none'; a natural mineral water has no other ingredient."
+ },
+ "5601195100169": {
+  "fill": true,
+  "ingredients_text_pt": "Água mineral natural gasocarbónica.",
+  "source_url": "https://superbockgroup.com/wp-content/uploads/2023/03/Pedras-Salgadas-1.pdf",
+  "source_note": "Super Bock Group product sheet for Pedras Salgadas, last updated 24/05/2025, opened 2026-12-06. The sheet gives the sales name and 'allergens: none'; a natural mineral water has no other ingredient."
+ },
+ "5601195101180": {
+  "fill": true,
+  "ingredients_text_pt": "Água mineral natural gasocarbónica.",
+  "source_url": "https://superbockgroup.com/wp-content/uploads/2023/03/Pedras-Salgadas-1.pdf",
+  "source_note": "Super Bock Group product sheet for Pedras Salgadas, last updated 24/05/2025, opened 2026-12-06. The sheet gives the sales name and 'allergens: none'; a natural mineral water has no other ingredient."
+ },
+ "56004090": {
+  "fill": true,
+  "ingredients_text_pt": "Água mineral natural gasocarbónica.",
+  "source_url": "https://superbockgroup.com/wp-content/uploads/2023/03/Pedras-Salgadas-1.pdf",
+  "source_note": "Super Bock Group product sheet for Pedras Salgadas, last updated 24/05/2025, opened 2026-12-06. The sheet gives the sales name and 'allergens: none'; a natural mineral water has no other ingredient."
+ },
+ "5603722522970": {
+  "fill": true,
+  "ingredients_text_pt": "Leite pasteurizado desnatado, proteínas do leite, fermentos lácteos, aromas e edulcorantes: sucralose e acessulfame K.",
+  "source_url": "https://mimosa.pt/media/ekupiepf/iogurtes-proteina-liquidos.pdf",
+  "source_note": "Mimosa sheet 'Iogurte Proteína Líquido', Morango e Banana, opened 2026-12-06. Its nutrition table (66 kcal, sugars 4.9 g, protein 9.4 g per 100 g) matches the Open Food Facts entry."
+ },
+ "5603722522956": {
+  "fill": true,
+  "ingredients_text_pt": "Leite pasteurizado desnatado, proteínas do leite, fermentos lácteos, aroma e edulcorantes: sucralose e acessulfame K.",
+  "source_url": "https://mimosa.pt/media/ekupiepf/iogurtes-proteina-liquidos.pdf",
+  "source_note": "Mimosa sheet 'Iogurte Proteína Líquido', Frutos Tropicais, opened 2026-12-06. Its nutrition table matches the Open Food Facts entry."
  }
 }
