@@ -389,6 +389,16 @@ t("labels saved by older versions are cleaned when shown", async () => {
   assert.equal(repairSavedLabel({ ingredients: "Kcal 300 fat 12g www.x.com" }).ingredients, "", "no list: dropped, so the app asks for a new photo");
   assert.equal(repairSavedLabel({ ingredients: "oats, salt" }).ingredients, "oats, salt", "a clean list is kept");
 });
+t("bilingual labels: the English ingredient list, and brand from the label's web address", async () => {
+  const { readIngredients, webBrand, brandFits } = await import(APP + "label-reader.js");
+  // Real text read from Cristal rice vinegar (5607552295370), 6 Dec 2026.
+  const t = "> Ingredientes: Vinagre de arroz, conservante (EZEU)\n9 Ingredients: Rice vinegar, preservatives (E220)\nontém Sulfitos Contains Sulphites\n\nroduzido e Engarrafado por: / Produced and Bottled b,";
+  assert.deepEqual(readIngredients(t, { area: true }), { text: "Rice vinegar, preservatives (E220)", lang: "en" });
+  assert.equal(webBrand(": à o Oeemm— WWW.Cristal. pt q"), "cristal");
+  assert.equal(webBrand("info@searanatural.com"), "searanatural");
+  assert.ok(brandFits("ISTAL", "cristal"), "a logo read in part still fits");
+  assert.ok(!brandFits("ACIDEZ", "cristal"));
+});
 t("maker product sheets fill only what Open Food Facts is missing", async () => {
   const { fillFromExtra } = await import(APP + "usda.js");
   const extra = JSON.parse(fs.readFileSync(new URL("../data/extra.json", import.meta.url)));

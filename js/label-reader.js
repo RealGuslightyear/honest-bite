@@ -132,6 +132,7 @@ export async function readLabelParts(file, country, onProgress = () => {}) {
     }
     // Tables: wrinkles make each reading miss different rows, so read it two ways and keep both.
     if (tab) { stage++; [out.table, out.tableImg] = await read(area(tab, 16, false), ["6", "4"]); stage++; }
+    Object.assign(out, frontLines(data));
     return out;
   } finally { await worker.terminate(); photo.close && photo.close(); }
 }
@@ -154,17 +155,63 @@ export async function readFront(file, country, onProgress = () => {}) {
     }
   } finally { await worker.terminate(); bmp.close && bmp.close(); }
 }
+// Name and brand from the lines read on a photo. The name is the biggest line that isn't the brand or a label section
+// ("Ingredients", "Produced by"...). When the label prints an English version of it ("VINAGRE DE ARROZ - RICE VINEGAR",
+// or "Rice Vinegar" just under it), we take the English one. The brand: a short line in capitals, checked against the
+// maker's web address printed on the label (www.cristal.pt), which reads more reliably than a logo.
+const NOT_NAME = /ingred|zutat|prote[ií]n|carbo|hidrat|a[çc][uú]car|sugar|satura|l[ií]pid|gordura|\bfat\b|fibr|\bsal\b|\bsalt\b|declara|\blda\b|\bltd|\bs\.?a\.?$|gmbh|comerciali|distribu|morada|rua\b|portugal|cont[eé]m|contains|produ[cz]|fabric|embal|bottled|engarraf|capacid|capacity|acidez|acidity|ecoponto|sulfit|sulphit|www|conserv|consum|nutri|energ|lote|validade|peso|weight|^(e|é|it|is|um|uma|the|a)\b/i;
+const FOREIGN = /\b(de|do|da|dos|das|com|sem|em|para|del|con|sin|au|aux|du|des|et|le|la|di|al|alla|mit|und|von|het|en)\b|[ãõçáéíóúâêôàèìòùñäöüß]/i;
+export const english = (t) => !FOREIGN.test(t) && /\p{L}{3,}/u.test(t);
+const cap = (t) => t.split(" ").map((w) => (w === w.toUpperCase() && w.length > 1 ? w[0] + w.slice(1).toLowerCase() : w)).join(" ");
+const edits = (a, b) => { const d = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { let prev = d[0]; d[0] = i; for (let j = 1; j <= b.length; j++) { const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = t; } } return d[b.length]; };
+export function webBrand(text) {
+  const m = String(text || "").match(/\bw{2,3}\s*[.,]\s*([a-z0-9][a-z0-9-]{2,})\s*[.,]\s*[a-z]{2,3}\b/i) || String(text || "").match(/@([a-z0-9][a-z0-9-]{2,})\.[a-z]{2,3}\b/i);
+  return m ? m[1].toLowerCase() : "";
+}
+export function brandFits(brand, web) {
+  const b = String(brand || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  return !!b && !!web && (web.includes(b) || b.includes(web) || edits(b, web) <= Math.max(1, Math.floor(web.length / 3)));
+}
 export function frontLines(data) {
   const lines = [];
   for (const b of data.blocks || []) for (const p of b.paragraphs || []) for (const l of p.lines || []) {
-    const words = (l.words || []).filter((w) => w.confidence >= 65 && /^\p{L}[\p{L}'’-]{1,}[.,]?$/u.test(w.text)).map((w) => w.text.replace(/[.,]$/, ""));
-    if (words.some((w) => w.length >= 5)) lines.push({ text: words.join(" "), h: l.bbox.y1 - l.bbox.y0 });
+    const ok = (l.words || []).filter((w) => w.confidence >= 60 && /^\p{L}[\p{L}'’-]{1,}[.,:]?$/u.test(w.text));
+    const words = ok.map((w) => w.text.replace(/[.,:]$/, ""));
+    const raw = (l.words || []).map((w) => w.text).join(" ");
+    // Height of the clearly read words, not of the line box (stray marks beside a line make the box tall).
+    const hs = ok.map((w) => w.bbox.y1 - w.bbox.y0).sort((a, b) => a - b);
+    if (words.some((w) => w.length >= 4)) lines.push({ text: words.join(" "), raw, h: hs[hs.length >> 1], x0: l.bbox.x0, x1: l.bbox.x1, y0: l.bbox.y0, y1: l.bbox.y1 });
   }
-  lines.sort((a, b) => b.h - a.h);
-  const cap = (t) => (t === t.toUpperCase() ? t[0] + t.slice(1).toLowerCase() : t);
-  const brandLine = lines.find((l) => /^\p{Lu}{3,}( \p{Lu}{3,})?$/u.test(l.text));
-  const nameLines = lines.filter((l) => l !== brandLine).slice(0, 1).map((l) => l.text.split(" ").map(cap).join(" "));
-  return { name: nameLines.join(" ").slice(0, 60), brand: brandLine ? brandLine.text.split(" ").map(cap).join(" ") : "" };
+  const web = webBrand(data.text);
+  const byH = lines.slice().sort((a, b) => b.h - a.h);
+  let brandLine = null, brand = "";
+  if (web) {
+    // The brand as printed: a line that matches the web address, or a word the address starts with ("Seara" in searanatural.com).
+    brandLine = byH.find((l) => brandFits(l.text, web) && l.text.split(" ").length <= 2);
+    const pre = (String(data.text).match(/\p{L}{4,}/gu) || []).filter((w) => w.length < web.length && web.startsWith(w.toLowerCase())).sort((a, b) => b.length - a.length)[0];
+    brand = brandLine && edits(brandLine.text.toLowerCase().replace(/[^a-z0-9]/g, ""), web) === 0 ? cap(brandLine.text) : pre && pre.length < web.length ? cap(pre) : web[0].toUpperCase() + web.slice(1);
+  } else {
+    brandLine = byH.find((l) => /^\p{Lu}{3,}( \p{Lu}{3,})?$/u.test(l.text) && !NOT_NAME.test(l.text) && !/\b(ogm|gmo|vegan|bio|organic|gluten|sem|free|novo|new)\b/i.test(l.text));
+    brand = brandLine ? cap(brandLine.text) : "";
+  }
+  // A name is a short heading: starts with a capital, at most 6 words, not a sentence. Headings in capitals count a bit bigger.
+  const heading = (l) => /^\p{Lu}/u.test(l.text) && l.text.split(" ").length <= 6 && !/[.,;]\s*$/.test(l.raw.replace(/[^\p{L}.,;]+$/u, ""));
+  const size = (l) => l.h * (l.text === l.text.toUpperCase() ? 1.3 : 1);
+  const names = lines.filter((l) => l !== brandLine && heading(l) && !NOT_NAME.test(l.text) && !NOT_NAME.test(l.raw) && !brandFits(l.text, web) && !(brand && l.text.toLowerCase() === brand.toLowerCase())).sort((a, b) => size(b) - size(a));
+  let name = "";
+  const top = names[0];
+  if (top) {
+    name = top.text;
+    // Two languages on one line: "VINAGRE DE ARROZ - RICE VINEGAR".
+    const halves = top.raw.split(/\s+[-–—·•|/]\s+/).map((t) => t.replace(/[^\p{L}\s'’-]/gu, " ").replace(/\s+/g, " ").trim()).filter((t) => /\p{L}{3,}/u.test(t));
+    if (halves.length >= 2) name = halves.find(english) || halves[0];
+    else if (!english(name)) {
+      // An English line printed right under or over it, in smaller letters.
+      const near = names.find((l) => l !== top && english(l.text) && l.h >= top.h * 0.35 && Math.abs((l.y0 + l.y1) / 2 - (top.y0 + top.y1) / 2) < top.h * 3 && l.x0 < top.x1 && l.x1 > top.x0);
+      if (near) name = near.text;
+    }
+  }
+  return { name: cap(name).slice(0, 60), brand, web, lines: lines.map((l) => l.h + " " + l.raw) };
 }
 
 export async function readLabel(file, country, onProgress = () => {}) {
@@ -175,7 +222,7 @@ export async function readLabel(file, country, onProgress = () => {}) {
 // Ingredient list from a phone photo of a label. Phone photos of curved packs read noisily, so we take only the
 // ingredient list itself: the words after "Ingredients:" (8 languages) up to the next section (storage, best before,
 // maker's address, nutrition table...), with stray symbols removed. Never the whole label: if no list is found, "".
-const SECTION_END = /\b(store (in|at)|keep (in|refrigerated|cool)|once opened|best before|use by|produced (in|by)|made in|manufactured|packed (in|by|for)|distributed by|imported by|nutrition(al)?\b|energy\b|per 100 ?(g|ml)|kcal|www\.|https?:|e-?mail|tel[.:]|lot\b|lote\b|conservar|guardar|consumir de prefer|consumir antes|produzido|fabricado|embalado|distribu[ií]do|importado|valor(es)? (energ|nutri)|informa[cç][aã]o nutri|declara[cç][aã]o nutri|conserver|à consommer|fabriqué|à conserver|mindestens haltbar|hergestellt|kühl und trocken|conservare|prodotto (in|da)|da consumarsi)/i;
+const SECTION_END = /\b(store (in|at)|keep (in|refrigerated|cool)|once opened|best before|use by|produced (in|by|and)|bottled by|engarrafad|made in|manufactured|packed (in|by|for)|distributed by|imported by|nutrition(al)?\b|energy\b|per 100 ?(g|ml)|kcal|www\.|https?:|e-?mail|tel[.:]|lot\b|lote\b|conservar|guardar|consumir de prefer|consumir antes|produzido|fabricado|embalado|distribu[ií]do|importado|valor(es)? (energ|nutri)|informa[cç][aã]o nutri|declara[cç][aã]o nutri|conserver|à consommer|fabriqué|à conserver|mindestens haltbar|hergestellt|kühl und trocken|conservare|prodotto (in|da)|da consumarsi)/i;
 const FUZZY_END = ["conser", "consum", "prefer", "produz", "produc", "fabric", "embala", "valida", "alerge", "distri", "import", "guarda", "keepin", "stored"];
 const near = (a, b) => { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) if (a[i] !== b[i] && ++d > 1) return false; return true; };
 const JUNK = /[|=\[\]{}~_<>«»"“”‘’`^*#@\\]/g;
@@ -186,7 +233,7 @@ export function cleanIngredients(raw) {
   const re = /\p{L}{6,}/gu; let mm;
   while ((mm = re.exec(t)) && (end < 0 || mm.index < end)) {
     const w = mm[0].normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-    if (/^conserva(nt|dor)/.test(w)) continue; // "conservante" is an ingredient word (preservative)
+    if (/^(conserva(nt|dor)|preserv)/.test(w)) continue; // "conservante" is an ingredient word (preservative)
     if (/^produ[cç]?(ao|ion|tion)/.test(w) && /^\s*(\p{L}{1,3}\s+)?(bio|org|eco)/iu.test(t.slice(mm.index + mm[0].length))) continue; // "de produção biológica" (organic)
     if (FUZZY_END.some((x) => near(w.slice(0, 6), x))) { end = mm.index; break; }
   }
@@ -210,6 +257,15 @@ export function readIngredients(text, { area = false } = {}) {
   let src = String(text || "");
   // Text of the ingredient-list area: its first line is the heading, even when misread ("Ingredient : So").
   if (area && !HEAD_RE.test(src)) src = "Ingredients: " + src.split(/\n/).slice(1).join("\n");
+  // Labels in several languages repeat the list ("Ingredientes: ... Ingredients: ..."): each list ends where the next
+  // heading starts, and the English one is used when there is one.
+  const heads = [...src.matchAll(new RegExp(HEAD_RE.source, "gi"))];
+  if (heads.length > 1) {
+    const lists = heads.map((h, i) => ({ h, t: cleanIngredients(src.slice(h.index + h[0].length, i + 1 < heads.length ? heads[i + 1].index : undefined).replace(/\s*\S{0,3}\s*$/, "")) })).filter((x) => x.t);
+    const en = lists.find((x) => /^ingredients$/i.test(x.h[1]));
+    if (en) return { text: en.t.replace(/\s+\S?ont[eé]m\b.*$/i, "").replace(/[\s,;:]+$/, ""), lang: "en" }; // the Portuguese "Contém..." line after it
+    if (lists[0]) { const hit = ingredientsFromText(src); return { text: lists[0].t, lang: hit ? hit.lang : "" }; }
+  }
   const m = src.match(HEAD_RE);
   if (m) {
     const t = cleanIngredients(src.slice(m.index + m[0].length));

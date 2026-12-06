@@ -4,7 +4,7 @@ import { loadPesticides, loadEnvironment, loadAdditivesEfsa } from "./evidence.j
 import { loadTagNames, englishTags } from "./tags.js";
 import { titleOf, bestName, stripBrand, brandOf } from "./names.js";
 import { usdaLookup, usdaProduct, fillFromUsda, fillFromExtra, extraLookup } from "./usda.js";
-import { readLabelParts, readFront, repairSavedLabel, bestIngredients, labelCountry, readNutrition, nameFromIngredients } from "./label-reader.js";
+import { readLabelParts, readFront, english, repairSavedLabel, bestIngredients, labelCountry, readNutrition, nameFromIngredients } from "./label-reader.js";
 import { reportProduct, flushReports } from "./report.js";
 import { watchCrashes } from "./crash.js";
 import { contaminantNotes, TOXICANTS_AS_OF } from "./contaminants.js";
@@ -29,7 +29,7 @@ const FIELDS = [
   "lang", "ingredients_lc", "ingredients", "nova_groups_markers", "serving_size", "serving_quantity", "environmental_score_data", "images",
 ].join(",");
 const FETCH_TIMEOUT = 12000;
-const APP_VERSION = "0.17.5";
+const APP_VERSION = "0.17.6";
 // Crashes are reported in the background (js/crash.js): error, place in our code, screen, version, rough device type.
 const logCrash = watchCrashes(APP_VERSION);
 // Open Food Facts asks apps to identify themselves. Browsers can't set User-Agent, so we send app_name/app_version.
@@ -927,7 +927,12 @@ function renderLabel(code) {
   };
   // Step 1 of 2: the ingredient list (and the nutrition table, if it's in the same photo). Step 2 of 2: the front.
   const front = () => step("2 of 2: Photograph the front", "The front of the pack, with the name and brand.", (f, pr) => readFront(f, labelLang, pr), (r) => {
-    if (r) { got.front = r.text.replace(/\s+/g, " ").trim().slice(0, 300); if (r.name) got.name = r.name; if (r.brand) got.brand = r.brand; }
+    if (r) { got.front = r.text.replace(/\s+/g, " ").trim().slice(0, 300); 
+      // The front's name, unless the other photo gave an English name and the front's isn't English.
+      if (r.name && (!got.name || !english(got.name) || english(r.name))) got.name = r.name;
+      // A brand checked against the web address on the label beats a logo read on the front ("Istal" for CRISTAL).
+      if (r.brand && !got.web) got.brand = r.brand;
+    }
     review();
   }, "Skip the front");
   const ingredients = (retry) => {
@@ -939,7 +944,7 @@ function renderLabel(code) {
         if (Object.keys(nut.values).length) { got.nutrition = nut.values; got.unsure = nut.unsure; got.tabImg = r.tableImg || ""; }
         if (!found.text) return ingredients(true);
         got.ingredients = found.text; got.lang = found.lang; got.ingImg = r.ingredientsImg || "";
-        if (!got.name) got.name = nameFromIngredients(found.text);
+        got.name = r.name || nameFromIngredients(found.text) || ""; got.brand = r.brand || ""; got.web = r.web || "";
         front();
       }, "Skip, there's no ingredient list");
     if (retry) $("#labelStatus").textContent = "We couldn't find the ingredient list in that photo. Take it again closer, with the word \"Ingredients\" in the photo.";
