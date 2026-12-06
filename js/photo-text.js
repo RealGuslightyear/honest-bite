@@ -5,11 +5,27 @@ const HOSTS = [
   (path, id) => `https://images.openfoodfacts.org/images/products/${path}/${id}.json`,
   (path, id) => `https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/${path}/${id}.json.gz`,
 ];
+// Open Food Facts stores photos of short barcodes (EAN-8, e.g. Lidl) padded to 13 digits: 20020026 -> 000/002/002/0026.
+// Checked against the photo bucket on 5 December 2026.
 export function imagePath(code) {
   const c = String(code);
-  if (c.length <= 8) return c;
-  const m = c.padStart(13, "0").match(/^(\d{3})(\d{3})(\d{3})(\d+)$/);
+  const m = (c.length < 13 ? c.padStart(13, "0") : c).match(/^(\d{3})(\d{3})(\d{3})(\d+)$/);
   return m ? m.slice(1).join("/") : c;
+}
+
+// Ingredient lists we read in advance from the pack photos of about 640,000 products (data/photo-ingr/, built by
+// tools/build-photo-ingredients.py). One small file per last four digits of the barcode, so they show at once.
+export async function photoPackLookup(code, fetchFn = fetch) {
+  const k = String(code).replace(/^0+/, "");
+  if (!/^\d{6,}$/.test(k)) return null;
+  try {
+    const r = await fetchFn(`data/photo-ingr/${k.slice(-4)}.json`);
+    if (!r.ok) return null;
+    const row = (await r.json())[k];
+    if (!row) return null;
+    const [text, lang, id] = row;
+    return { text, lang, photo: id ? `https://images.openfoodfacts.org/images/products/${imagePath(code)}/${id}.jpg` : "" };
+  } catch { return null; }
 }
 // Photo ids to try: the photo chosen as "ingredients" first, then the newest other photos.
 export function photoIds(p) {

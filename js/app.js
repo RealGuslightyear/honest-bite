@@ -15,7 +15,7 @@ import { labelEntries } from "./labels.js";
 import { ingredientsPlan, translate, langName } from "./ingredients.js";
 import { loadFoods, searchFoods, foodValue } from "./foods.js";
 import { FOOD_SOURCES } from "./foods-sources.js";
-import { readIngredientsFromPhotos } from "./photo-text.js";
+import { readIngredientsFromPhotos, photoPackLookup } from "./photo-text.js";
 
 const API = "https://world.openfoodfacts.org";
 const FIELDS = [
@@ -27,7 +27,7 @@ const FIELDS = [
   "lang", "ingredients_lc", "ingredients", "nova_groups_markers", "serving_size", "serving_quantity", "environmental_score_data", "images",
 ].join(",");
 const FETCH_TIMEOUT = 12000;
-const APP_VERSION = "0.13.0";
+const APP_VERSION = "0.14.0";
 // Crashes are reported in the background (js/crash.js): error, place in our code, screen, version, rough device type.
 const logCrash = watchCrashes(APP_VERSION);
 // Open Food Facts asks apps to identify themselves. Browsers can't set User-Agent, so we send app_name/app_version.
@@ -581,7 +581,7 @@ async function renderProduct(code) {
   if (!p) return renderNotFound(code);
   // No ingredient list typed in: read it from the pack photos (kept on the phone once found).
   if (!ingredientTexts(p).length && !p.ingredients_from_photo) {
-    const hit = await cacheGet("ocr2." + code);
+    const hit = (await cacheGet("ocr2." + code)) || (await photoPackLookup(code));
     if (hit && hit.text) { p.ingredients_from_photo = hit.text; p.ingredients_from_photo_lang = hit.lang; p.ingredients_photo = hit.photo; }
     else if (!hit && navigator.onLine) {
       readIngredientsFromPhotos(p).then((found) => {
