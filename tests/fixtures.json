@@ -464,5 +464,102 @@
   "nutriments": {
    "alcohol_100g": 5
   }
+ },
+ "0049000028904": {
+  "code": "0049000028904",
+  "product_name": "Coca-Cola Original Taste Soda",
+  "brands": "Coca-Cola",
+  "brands_tags": [
+   "coca-cola"
+  ],
+  "quantity": "12 fl oz",
+  "nova_group": 4,
+  "additives_tags": [
+   "en:e150a",
+   "en:e338"
+  ],
+  "labels_tags": [],
+  "allergens_tags": [],
+  "ingredients_text": "carbonated water, high fructose corn syrup, caramel color, phosphoric acid, natural flavors, caffeine. caffeine content: 34mg/12 fl oz",
+  "ingredients_tags": [
+   "en:carbonated-water",
+   "en:water",
+   "en:high-fructose-corn-syrup",
+   "en:glucose-fructose-syrup",
+   "en:fructose",
+   "en:glucose",
+   "en:monosaccharide",
+   "en:added-sugar",
+   "en:e150a",
+   "en:e338",
+   "en:natural-flavouring",
+   "en:flavouring",
+   "en:caffeine",
+   "en:caffeine content"
+  ],
+  "categories_tags": [
+   "en:beverages",
+   "en:carbonated-drinks",
+   "en:sodas",
+   "en:colas"
+  ],
+  "countries_tags": [
+   "en:united-states"
+  ],
+  "nutriments": {
+   "sugars_100g": 11.0,
+   "salt_100g": 0.03
+  }
+ },
+ "0049000014235": {
+  "code": "0049000014235",
+  "product_name": "Orange Soda",
+  "brands": "Fanta",
+  "brands_tags": [
+   "fanta"
+  ],
+  "quantity": "12 fl oz",
+  "nova_group": 4,
+  "additives_tags": [
+   "en:e110",
+   "en:e129",
+   "en:e211",
+   "en:e330"
+  ],
+  "labels_tags": [],
+  "allergens_tags": [],
+  "ingredients_text": "CARBONATED WATER, HIGH FRUCTOSE CORN SYRUP, CITRIC ACID, NATURAL FLAVORS, SODIUM BENZOATE, MODIFIED FOOD STARCH, GLYCEROL ESTER OF ROSIN, YELLOW 6, RED 40.",
+  "ingredients_tags": [
+   "en:carbonated-water",
+   "en:water",
+   "en:high-fructose-corn-syrup",
+   "en:glucose-fructose-syrup",
+   "en:fructose",
+   "en:glucose",
+   "en:monosaccharide",
+   "en:added-sugar",
+   "en:e330",
+   "en:natural-flavouring",
+   "en:flavouring",
+   "en:e211",
+   "en:modified-starch",
+   "en:starch",
+   "en:GLYCEROL ESTER OF ROSIN",
+   "en:e110",
+   "en:e129"
+  ],
+  "categories_tags": [
+   "en:beverages",
+   "en:carbonated-drinks",
+   "en:sodas",
+   "en:orange-soft-drinks"
+  ],
+  "countries_tags": [
+   "en:united-states"
+  ],
+  "nutriments": {
+   "sugars_100g": 12.8,
+   "salt_100g": 0.03
+  }
  }
 }

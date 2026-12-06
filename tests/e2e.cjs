@@ -68,6 +68,13 @@ async function run(device, scheme, tag) {
   await shot('05-nutella-allergic');
   await go('#/p/3274080005003'); await page.waitForSelector('.verdict'); await page.waitForTimeout(1200); await shot('06-water');
   await go('#/p/4000000000006'); await page.waitForSelector('.verdict'); await page.waitForTimeout(1200); await shot('07-gummies');
+  // Regional versions (phone in Lisbon): American Coca-Cola is flagged, European Coca-Cola is the standard one.
+  await go('#/p/0049000028904'); await page.waitForSelector('.verdict'); await page.waitForTimeout(1200);
+  check(((await page.textContent('#verPill').catch(() => '')) || '').includes('American version'), `${tag}: US Coca-Cola shows American version`);
+  check(((await page.textContent('#verCard').catch(() => '')) || '').includes('high fructose corn syrup'), `${tag}: version card explains corn syrup`);
+  await page.click('#verPill'); await page.click('#verCard details summary'); await page.waitForTimeout(400); await shot('07b-us-coke-version');
+  await go('#/p/5449000000996'); await page.waitForSelector('.verdict'); await page.waitForTimeout(1200);
+  check(((await page.textContent('#verPill').catch(() => '')) || '').includes('Standard version'), `${tag}: EU Coca-Cola shows standard version`);
   await go('#/p/1234567890128'); await page.waitForSelector('.empty'); await shot('08-notfound', false);
   await go('#/p/1234567890123'); await page.waitForSelector('.empty');
   check((await page.textContent('.empty h2')).includes("doesn't look right"), `${tag}: invalid barcode message`);

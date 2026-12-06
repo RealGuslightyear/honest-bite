@@ -18,10 +18,11 @@ import { FOOD_SOURCES } from "./foods-sources.js";
 import { readIngredientsFromPhotos, photoPackLookup } from "./photo-text.js";
 import { tidyProduct, cleanList, compareLists } from "./quality.js";
 import { lookupAdditive } from "./additives.js";
+import { loadVersions, detectVersion, versionLabel, placeOf, featureName } from "./versions.js";
 
 const API = "https://world.openfoodfacts.org";
 const FIELDS = [
-  "code", "product_name", "product_name_en", "product_name_pt", "product_name_es", "product_name_fr", "product_name_it", "product_name_de", "product_name_nl", "generic_name", "brands", "quantity", "image_front_url", "image_front_small_url",
+  "code", "brands_tags", "product_name", "product_name_en", "product_name_pt", "product_name_es", "product_name_fr", "product_name_it", "product_name_de", "product_name_nl", "generic_name", "brands", "quantity", "image_front_url", "image_front_small_url",
   "nutriscore_grade", "nova_group", "ecoscore_grade", "environmental_score_grade", "additives_tags", "labels_tags",
   "allergens_tags", "traces_tags", "ingredients_text", "ingredients_text_en", "ingredients_analysis_tags", "ingredients_tags",
   "ingredients_n", "categories_tags", "nutriments", "countries_tags", "origins_tags", "packaging_tags", "packaging",
@@ -29,7 +30,7 @@ const FIELDS = [
   "lang", "ingredients_lc", "ingredients", "nova_groups_markers", "serving_size", "serving_quantity", "environmental_score_data", "images",
 ].join(",");
 const FETCH_TIMEOUT = 12000;
-const APP_VERSION = "0.17.6";
+const APP_VERSION = "0.18.0";
 // Crashes are reported in the background (js/crash.js): error, place in our code, screen, version, rough device type.
 const logCrash = watchCrashes(APP_VERSION);
 // Open Food Facts asks apps to identify themselves. Browsers can't set User-Agent, so we send app_name/app_version.
@@ -64,6 +65,7 @@ const P = {
   wifiOff: '<path d="M1 1l22 22M16.7 11.1A10.9 10.9 0 0 1 19 12.6M5 12.6a10.9 10.9 0 0 1 5.2-2.5M10.7 5A16 16 0 0 1 22.6 9M1.4 9a16 16 0 0 1 4.3-2.8M8.5 16.1a5 5 0 0 1 7 0M12 20h.01"/>',
   family: '<circle cx="9" cy="7" r="4"/><path d="M17 11a3 3 0 1 0 0-6M1 21v-1a6 6 0 0 1 12 0v1M17 15a5 5 0 0 1 6 5v1"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
   flask: '<path d="M9 3h6M10 3v6L4.5 18.5A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-2.5L14 9V3"/><path d="M7 15h10"/>',
   trash: '<path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
@@ -208,6 +210,45 @@ function thumb(url, size) {
 // Escape a reference and turn its https links into real links.
 function linkify(text) {
   return esc(text).replace(/https:\/\/[^\s<]+[^\s<.,;)]/g, (u) => `<a href="${u}" target="_blank" rel="noopener">${u.length > 48 ? u.slice(8, 46) + "…" : u.slice(8)}</a>`);
+}
+// "American version" / "Standard version for Portugal" card. Short text first; reasons and sources fold out.
+function versionCard(v, country) {
+  const here = countryName(country);
+  const list = (fs) => fs.map(featureName).join(", ");
+  const g1 = (sug) => (Math.round(sug * 10) / 10).toString();
+  // "High fructose corn syrup instead of sugar" reads better than two separate lines.
+  const lines = (more, fewer, sugar, other) => {
+    more = [...more]; fewer = [...fewer];
+    const out = [];
+    for (const [a, b] of [["hfcs", "sugar"], ["sugar", "hfcs"]]) {
+      if (more.includes(a) && fewer.includes(b)) { out.push(`Sweetened with ${featureName(a)} instead of ${featureName(b)}`); more.splice(more.indexOf(a), 1); fewer.splice(fewer.indexOf(b), 1); }
+    }
+    if (more.length) out.push(`Has ${list(more.slice(0, 5))}${more.length > 5 ? ` and ${more.length - 5} more` : ""}`);
+    if (fewer.length) out.push(`No ${list(fewer.slice(0, 5))}${fewer.length > 5 ? ` and ${fewer.length - 5} more` : ""}`);
+    if (sugar) out.push(`${sugar.here > sugar.there ? "More" : "Less"} sugar: ${g1(sugar.here)} g per 100 g (${other}: about ${g1(sugar.there)} g)`);
+    return out;
+  };
+  const reasons = v.reasons.length ? v.reasons : [{ text: "We know of no law that requires this difference. It is most likely the maker's own choice for each market (taste, cost or local suppliers).", src: null }];
+  const offLink = (c) => `https://world.openfoodfacts.org/product/${encodeURIComponent(c.code)}`;
+  const why = `<details class="note-item ver-why"><summary><span class="grow"><b>Why it's different</b><span class="small muted">Reasons and sources</span></span>${ic("down")}</summary>
+    <div class="small muted note-body">${reasons.map((x) => `<p>${esc(x.text)}${x.src ? `<br>Source: <a href="${esc(x.src[1])}" target="_blank" rel="noopener">${esc(x.src[0])}</a>` : ""}</p>`).join("")}
+    ${v.sources.length ? `<p>How we know: we compared the ingredient lists of packs sold in each market (Open Food Facts). Examples: ${v.sources.slice(0, 6).map((c) => `<a href="${offLink(c)}" target="_blank" rel="noopener">${esc(placeOf(c.market))} ${esc(c.code)}</a>`).join(", ")}.</p>` : ""}
+    ${v.kind === "foreign" ? "" : `<p>Recipes change over time, so an older pack can differ.</p>`}</div></details>`;
+  if (v.kind === "other") {
+    const ls = lines(v.diff.more, v.diff.fewer, v.diff.sugar, `${here} version`);
+    return `<div class="card ver" id="verCard"><h2>${ic("globe")}${esc(versionLabel(v.market))}</h2>
+      <p class="small">Made for ${esc(placeOf(v.market))}. The version normally sold in ${esc(here)} is different:</p>
+      <ul class="ver-list">${ls.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>${why}</div>`;
+  }
+  if (v.kind === "standard") {
+    return `<div class="card ver" id="verCard"><h2>${ic("globe")}Standard version for ${esc(here)}</h2>
+      <p class="small">This is the recipe normally sold here. Other versions exist:</p>
+      <ul class="ver-list">${v.others.map((o) => `<li><b>${esc(versionLabel(o.market))}:</b> ${esc(lines(o.more, o.fewer, o.sugar, "this one").join("; ").replace(/^./, (c) => c.toLowerCase()))}</li>`).join("")}</ul>${why}</div>`;
+  }
+  if (v.local) return `<div class="card ver" id="verCard"><h2>${ic("globe")}Older recipe?</h2>
+    <p class="small">Our ingredient list for this product has ${esc(list(v.found.map((x) => x.f)))}, which is no longer allowed in food sold in ${esc(here)}. The pack in your hand probably has a newer recipe: check its label.</p>${why}</div>`;
+  return `<div class="card ver" id="verCard"><h2>${ic("globe")}Made for another market</h2>
+    <p class="small">This pack has ${esc(list(v.found.map((x) => x.f)))}, not allowed in food sold in ${esc(here)}. It was probably made for another country, or it is an older pack.</p>${why}</div>`;
 }
 function badge(score, cls = "") {
   if (score == null) return `<span class="score-badge ${cls}" style="--c:var(--grey)" title="Not in database">?</span>`;
@@ -618,6 +659,11 @@ async function renderProduct(code) {
   const profile = getProfile();
   const r = scoreProduct(p, profile);
   addHistory(p, r);
+  // Which regional version is this pack (American, European...)? Information only, never changes the score.
+  const VD = await Promise.race([loadVersions(), new Promise((res) => setTimeout(() => res(null), 3000))]);
+  if (stale(token)) return;
+  let ver = null;
+  try { ver = detectVersion(p, profile.country, VD, r.additives.map((a) => a.code)); } catch (e) { ver = null; }
   if (!ingredientTexts(p).length && (p.nutriments || {}).sugars_100g == null && !p.from_user_label) reportProduct({ code: p.code, country: profile.country, reason: "no ingredients or nutrition", version: APP_VERSION });
   const shown = r.blocked ? r.personalScore : r.score;
   const tone = r.verdict.tone;
@@ -666,6 +712,7 @@ async function renderProduct(code) {
           <div class="verdict-sub">${r.blocked ? `Score for everyone else: <b>${r.score}</b>` : VERDICT_SUB[tone]}</div>
           <div class="pills">
             <span class="pill ${r.sure ? "ok" : "warn"}">${ic(r.sure ? "check" : "info")}${r.sure ? `${r.confidence}% sure` : "Not sure"}</span>
+            ${ver ? `<button class="pill ${ver.kind === "standard" ? "ok" : "warn"} pill-btn" id="verPill">${ic("globe")}${esc(ver.kind === "standard" ? "Standard version" : ver.kind === "other" ? versionLabel(ver.market) : ver.local ? "Older recipe?" : "Made for another market")}</button>` : ""}
             ${r.organic ? `<span class="pill ok">${ic("leaf")}Organic</span>` : ""}
             ${gmo === "free" ? `<span class="pill ok">${ic("shield")}Non-GMO</span>` : gmo === "contains" ? `<span class="pill bad">${ic("alert")}Contains GMO</span>` : gmo === "possible" ? `<span class="pill warn">${ic("alert")}Possible GMO</span>` : ""}
           </div>
@@ -678,6 +725,8 @@ async function renderProduct(code) {
         <button class="btn secondary" id="shareBtn">${ic("share")}Share</button>
       </div>
     </section>
+
+    ${ver ? versionCard(ver, profile.country) : ""}
 
     ${r.highlights.good.length || r.highlights.bad.length ? `<div class="card hl-grid">
       <p class="small muted tap-hint">Tap a line to jump to why.</p>
@@ -779,6 +828,7 @@ async function renderProduct(code) {
   }));
   haptic(20);
 
+  if ($("#verPill")) $("#verPill").onclick = () => $("#verCard")?.scrollIntoView({ behavior: "smooth", block: "start" });
   $("#shareBtn").onclick = async () => {
     const text = `${productName(p)} scores ${r.score}/100 on Honest Bite (${verdict(r.score).label}).`;
     const url = location.href;
