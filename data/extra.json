@@ -5,6 +5,23 @@
   "source_url": "https://superbockgroup.com/wp-content/uploads/2023/03/Pedras-Salgadas-1.pdf",
   "source_note": "Super Bock Group product sheet for Pedras Salgadas, last updated 24/05/2025, opened 2026-12-06. The sheet gives the sales name and 'allergens: none'; a natural mineral water has no other ingredient."
  },
+ "56048384": {
+  "fill": true,
+  "nutriments": {
+   "energy-kj_100g": 246,
+   "energy-kcal_100g": 58,
+   "fat_100g": 0.5,
+   "saturated-fat_100g": 0.1,
+   "carbohydrates_100g": 13.5,
+   "sugars_100g": 11.3,
+   "fiber_100g": 0.8,
+   "proteins_100g": 0.6,
+   "salt_100g": 0.01
+  },
+  "source_url": "https://www.continente.pt/produto/8933870.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 56048384, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
  "56054750": {
   "fill": true,
   "nutriments": {
@@ -27,6 +44,13 @@
   "ingredients_text_pt": "Água mineral natural gasocarbónica.",
   "source_url": "https://superbockgroup.com/wp-content/uploads/2023/03/Pedras-Salgadas-1.pdf",
   "source_note": "Super Bock Group product sheet for Pedras Salgadas, last updated 24/05/2025, opened 2026-12-06. The sheet gives the sales name and 'allergens: none'; a natural mineral water has no other ingredient."
+ },
+ "56084566": {
+  "fill": true,
+  "ingredients_text_pt": "QUEIJOS (Contém lisozima proveniente de OVO), água, sais de fusão (difosfatos e polifosfatos), fibra alimentar e conservantes (sorbato de potássio e nisina).",
+  "source_url": "https://www.continente.pt/produto/6947035.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 56084566, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
  },
  "56090727": {
   "fill": true,
@@ -862,5 +886,2530 @@
   "source_url": "https://www.continente.pt/produto/7180339.html",
   "source_shop": "Continente",
   "source_note": "Continente product page for barcode 5600499523964, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "8410843152903": {
+  "fill": true,
+  "ingredients_text_pt": "Carne de cerdo (48,3%), carne separada mecánicamente de pavo (5%), tocino de cerdo, aceitunas (18%), agua, almidón de maíz, sal, azúcar, PROTEÍNA de SOJA, PROTEÍNA de LECHE, especias y aromas, Estabilizantes (E-451, E-407), potenciador del sabor (E-621), antioxidantes (E-316 y E-331), conservador (E-250), colorante (E-120).",
+  "source_url": "https://www.continente.pt/produto/7634860.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 8410843152903, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5608557005940": {
+  "fill": true,
+  "ingredients_text_pt": "LEITE DE VACA PASTEURIZADO (ORIGEM UE), SAL, REGULADOR DE ACIDEZ (ÁCIDO CÍTRICO), COALHO MICROBIANO, BACTÉRIAS ÁCIDO-LÁCTICAS.",
+  "source_url": "https://www.continente.pt/produto/8885513.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5608557005940, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5602132652529": {
+  "fill": true,
+  "ingredients_text_pt": "Ingredientes: Mel",
+  "source_url": "https://www.continente.pt/produto/6786464.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5602132652529, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601883000405": {
+  "fill": true,
+  "ingredients_text_pt": "NATA pasteurizada e sal (1,75%).",
+  "source_url": "https://www.continente.pt/produto/5542289.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601883000405, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601855921004": {
+  "fill": true,
+  "ingredients_text_pt": "Água, óleo de girassol, açúcar, amido de milho modificado, vinagre de álcool, sal, gema de ovo pasteurizada, mostarda, estabilizador (goma xantana), regulador de acidez (ácido cítrico), conservantes (sorbato de potássio e benzoato de sódio), aromas, coloração (carotenos).",
+  "source_url": "https://www.continente.pt/produto/4933581.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601855921004, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601557049228": {
+  "fill": true,
+  "ingredients_text_pt": "Arroz integral (99,3%) e sal.",
+  "source_url": "https://www.continente.pt/produto/4876369.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601557049228, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312515944": {
+  "fill": true,
+  "ingredients_text_pt": "Morango, (30%), amora (20%), groselha preta (20%), groselha vermelha (10%), framboesa (10%) e mirtilo (10%).",
+  "source_url": "https://www.continente.pt/produto/8500254.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312515944, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312512660": {
+  "fill": true,
+  "ingredients_text_pt": "LEITE pasteurizado desnatado (Origem: Portugal), sólidos LÁCTEOS reconstituídos, polme de morango concentrado (1,5%), amido, aroma, fermentos LÁCTEOS, edulcorante (sucralose) e conservante (sorbato de potássio). Pode conter vestígios de GLÚTEN",
+  "source_url": "https://www.continente.pt/produto/7682172.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312512660, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312077275": {
+  "fill": true,
+  "ingredients_text_pt": "Farinhas [integral de (TRIGO) (29%) e milho (12%)] (64%), açúcar, cacau magro em pó (8%), xarope de glicose-frutose, extrato de malte em pó (farinha de malte de TRIGO e extrato de malte de CEVADA), sal, canela, aromas, vitaminas [tiaminas (B1), riboflavina (B2), niacina (B3), ácido pantoténico (B5), B6, biotina (B8), ácido fólico (B9), B12, C e colecalciferol. Pode conter vestígios de LEITE, SOJA E FRUTOS DE CASCA RIJA",
+  "source_url": "https://www.continente.pt/produto/7082810.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312077275, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312068679": {
+  "fill": true,
+  "ingredients_text_pt": "Sal refinado e antiaglomerante (E535).",
+  "source_url": "https://www.continente.pt/produto/5621157.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312068679, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312066361": {
+  "fill": true,
+  "ingredients_text_pt": "Sêmola de TRIGO-DURO.",
+  "source_url": "https://www.continente.pt/produto/5253941.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312066361, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312041139": {
+  "fill": true,
+  "ingredients_text_pt": "Farinhas [integral de (TRIGO) (41%) e milho] (73%), açúcar, mel (1,9%), xarope de glicose-frutose, óleo de girassol, sal, levedante (carbonato de cálcio), corante (beta-caroteno), antioxidante (extrato rico em tocoferóis), aroma, vitaminas [tiamina (B1), riboflavina (B2), niacina (B3), ácido pantoténico (B5), B6, biotina (B8), ácido fólico (B9), B12, C e colecalciferol (D3)] e ferro. Pode conter vestígios de LEITE, SOJA e FRUTOS DE CASCA RIJA",
+  "source_url": "https://www.continente.pt/produto/3675268.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312041139, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312027614": {
+  "fill": true,
+  "ingredients_text_pt": "água de nascente",
+  "source_url": "https://www.continente.pt/produto/4950225.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312027614, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5600954501087": {
+  "fill": true,
+  "ingredients_text_pt": "Gordura de coco virgem prensado a frio biológico.",
+  "source_url": "https://www.continente.pt/produto/6616066.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5600954501087, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "8435257039107": {
+  "fill": true,
+  "ingredients_text_pt": "Leite semidesnatado, leitelho, açúcar, leite em pó magro, aroma natural, fermentos lácteos",
+  "source_url": "https://www.continente.pt/produto/6078857.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 8435257039107, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "8410376058864": {
+  "fill": true,
+  "ingredients_text_pt": "Chocolate branco sabor IOGURTE 45% (açúcar, manteiga de cacau, LEITE gordo em pó, IOGURTE magro em pó, LACTOSE (LEITE), emulsionantes (lecitina de SOJA e E476), aroma), arroz 21%, flocos de AVEIA 18%, flocos de framboesa 15% (sacarose, amido de milho, sumo de framboesa desidratado), sal, óleo vegetal (girassol de alto teor oleico), antioxidante (extracto rico em tocoferóis), emulsionante (lecitina de SOJA).",
+  "source_url": "https://www.continente.pt/produto/7188280.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 8410376058864, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5608394431087": {
+  "fill": true,
+  "ingredients_text_pt": "Cacau em pepitas (Theobroma cacao).",
+  "source_url": "https://www.continente.pt/produto/5895551.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5608394431087, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5603722521867": {
+  "fill": true,
+  "ingredients_text_pt": "LEITE pasteurizado desnatado, LEITELHO, açúcar, LEITE em pó magro, FERMENTOS LÁCTEOS e aromas.",
+  "nutriments": {
+   "energy-kj_100g": 222,
+   "energy-kcal_100g": 52,
+   "fat_100g": 0.2,
+   "saturated-fat_100g": 0.2,
+   "carbohydrates_100g": 9,
+   "sugars_100g": 9,
+   "proteins_100g": 3.1,
+   "salt_100g": 0.13
+  },
+  "source_url": "https://www.continente.pt/produto/7648239.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5603722521867, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5603032005125": {
+  "fill": true,
+  "ingredients_text_pt": "Água, aveia desidratada (33%), pedaços de bolacha red velvet (10%) [farinha de TRIGO, gordura vegetal (coco), óleo de girassol, concentrado beterraba, aromas naturais, sal, levedantes (carbonatos de amónio, carbonatos de sódio)], pasta de manga (6%) (32% de manga, xarope de glucose-frutose, açúcar, ácido cítrico, ácido málico, aromatizantes, carotenos, extrato de paprica), maltitol, Eritritol, Sorbitol, gordura vegetal de coco, amido modificado (TRIGO), Maltodextrina, inulina, mono e diglicerídeos de ácidos gordos, alginato de sódio, pectina, carragenina, goma de celulose, fosfato de dipotássico, proteínas vegetais, xarope de glicose, farinha de SOJA, aroma natural, extrato de stevia.",
+  "nutriments": {
+   "energy-kj_100g": 761,
+   "energy-kcal_100g": 182,
+   "fat_100g": 7.5,
+   "saturated-fat_100g": 5.7,
+   "carbohydrates_100g": 33.6,
+   "sugars_100g": 6.9,
+   "proteins_100g": 1.1,
+   "salt_100g": 0.21
+  },
+  "source_url": "https://www.continente.pt/produto/8393266.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5603032005125, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312160946": {
+  "fill": true,
+  "ingredients_text_pt": "Açúcar, óleo e gordura vegetal (colza, palma), AVELÃS (15%), cacau magro, pedaços de AVELÃ (7%), LEITE em pó magro, soro de LEITE em pó, emulsionante (lecitinas) e aromas.",
+  "source_url": "https://www.continente.pt/produto/8751303.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312160946, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312110118": {
+  "fill": true,
+  "ingredients_text_pt": "Chocolate branco com sabor a IOGURTE [açúcar, manteiga de cacau, LEITE em pó, IOGURTE magro em pó, LACTOSE (LEITE), emulsionantes (lecitina de SOJA, polirricinoleato de poliglicerol), aromas], arroz integral, sal, emulsionante (lecitina de SOJA).",
+  "source_url": "https://www.continente.pt/produto/8504863.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312110118, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312108337": {
+  "fill": true,
+  "ingredients_text_pt": "Arroz longo extra vaporizado",
+  "source_url": "https://www.continente.pt/produto/8087989.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312108337, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312105671": {
+  "fill": true,
+  "ingredients_text_pt": "mel de produção biológica",
+  "source_url": "https://www.continente.pt/produto/7723311.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312105671, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312098362": {
+  "fill": true,
+  "ingredients_text_pt": "Sumo de maçã obtido a partir de um produto concentrado (100%).",
+  "nutriments": {
+   "energy-kj_100g": 216,
+   "energy-kcal_100g": 52,
+   "fat_100g": 0,
+   "saturated-fat_100g": 0,
+   "carbohydrates_100g": 12,
+   "sugars_100g": 11.1,
+   "fiber_100g": 0,
+   "proteins_100g": 0,
+   "salt_100g": 0
+  },
+  "source_url": "https://www.continente.pt/produto/8870084.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312098362, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312076315": {
+  "fill": true,
+  "ingredients_text_pt": "Arroz.",
+  "source_url": "https://www.continente.pt/produto/6927230.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312076315, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312075332": {
+  "fill": true,
+  "ingredients_text_pt": "Arroz integral (94,3%), quinoa vermelha (5%), sal.",
+  "source_url": "https://www.continente.pt/produto/6709789.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312075332, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312006008": {
+  "fill": true,
+  "ingredients_text_pt": "Farinha de TRIGO (97%) e fermentos (3%) (levedante: (E450(i) e E500(ii)).",
+  "source_url": "https://www.continente.pt/produto/2388512.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312006008, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601172231480": {
+  "fill": true,
+  "ingredients_text_pt": "Farinha de milho (53%), farinha de arroz (18%), pó de ananás (maltodextrina de mandioca, sumo de ananás) (15%), óleo de girassol (12%), quinoa (1,5%), extrato de alecrim, tiamina (Vitamina B1).",
+  "source_url": "https://www.continente.pt/produto/7421885.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601172231480, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601151964866": {
+  "fill": true,
+  "ingredients_text_pt": "Água, sumos de uva tinta (12%), maçã (11,5%), framboesa (5,5%), morango (4,5%), arando (3,5%) e groselha (3%): à base de concentrados, regulador de acidez: ácido cítrico, edulcorante: glicosídeos de esteviol, vitamina E, sulfato de zinco e selenito de sódio.",
+  "source_url": "https://www.continente.pt/produto/7992891.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601151964866, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601082053523": {
+  "fill": true,
+  "ingredients_text_pt": "Café",
+  "source_url": "https://www.continente.pt/produto/7632253.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601082053523, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601063001345": {
+  "fill": true,
+  "ingredients_text_pt": "Canela.",
+  "source_url": "https://www.continente.pt/produto/2003220.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601063001345, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601050206401": {
+  "fill": true,
+  "ingredients_text_pt": "LEITE pasteurizado, LEITE em pó desnatado e fermentos lácticos.",
+  "source_url": "https://www.continente.pt/produto/4696631.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601050206401, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601050033809": {
+  "fill": true,
+  "ingredients_text_pt": "LEITE pasteurizado parcialmente desnatado, açúcar, SORO DE LACTOSE concentrada reconstituído, polpa de morango (2%), sumo concentrado de cenoura preta, aroma a morango, bifidobactérias e fermentos láticos ativos. Pode conter CEREAIS com GLÚTEN, FRUTOS DE CASCA RIJA e sementes de SÉSAMO.",
+  "nutriments": {
+   "energy-kj_100g": 325,
+   "energy-kcal_100g": 77,
+   "fat_100g": 1.5,
+   "saturated-fat_100g": 1,
+   "carbohydrates_100g": 12.4,
+   "sugars_100g": 12.1,
+   "proteins_100g": 2.7,
+   "salt_100g": 0.1
+  },
+  "source_url": "https://www.continente.pt/produto/6230298.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601050033809, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601019012647": {
+  "fill": true,
+  "ingredients_text_pt": "Tomate, sumo de tomate, regulador de acidez: ácido cítrico.",
+  "source_url": "https://www.continente.pt/produto/5662517.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601019012647, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601019006189": {
+  "fill": true,
+  "ingredients_text_pt": "Tomate (99%), regulador de acidez: ácido cítrico.",
+  "source_url": "https://www.continente.pt/produto/7721957.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601019006189, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5600744051068": {
+  "fill": true,
+  "ingredients_text_pt": "Farinha de trigo, açúcar, gordura e óleos vegetais (palma, soro de leite em pó, amido, emulsionante: lecitina de girassol, mono e diglicéridos de ácidos gordos; soro de leite em pó parcialmente desmineralizado, sal, aroma (contém leite), levedantes: bicarbonato de sódio, cremor tártaro; antioxidantes: palmitato de ascorbilo, extrato rico em tocoferóis, ácido ascórbico; corante: beta caroteno.",
+  "source_url": "https://www.continente.pt/produto/7335148.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5600744051068, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5600317471927": {
+  "fill": true,
+  "ingredients_text_pt": "Flocos de AVEIA (sem glúten) (38%), trigo sarraceno moído, Manteiga de AMENDOIM [100% AMENDOIM] (14%), banana em pó, sementes de trigo sarraceno, açúcar de coco, sementes de linhaça moídas e sementes de chia (Salvia hispanica) (3%) moídas.",
+  "source_url": "https://www.continente.pt/produto/6725440.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5600317471927, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "8718700499421": {
+  "fill": true,
+  "ingredients_text_pt": "queijo (LEITE), água, manteiga (LEITE), LEITE em pó magro, sais de fusão (E452, E339), sal.",
+  "source_url": "https://www.continente.pt/produto/8376582.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 8718700499421, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "8711327689589": {
+  "fill": true,
+  "ingredients_text_pt": "Chá ((água, extrato de chá preto) (4%)), açúcar, frutose, acidificantes (ácido cítrico, ácido málico), sumo de limão obtido a partir de um produto concentrado (0,1%), regulador de acidez (citratos de sódio), aromas, antioxidante (ácido ascórbico), edulcorante (glicosídeos de etseviol provenientes de estévia).",
+  "source_url": "https://www.continente.pt/produto/8771816.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 8711327689589, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5603722517440": {
+  "fill": true,
+  "ingredients_text_pt": "LEITE magro filtrado, cacau magro em pó: 2,5%, estabilizadores: celulose, goma de celulose e citratos de sódio, edulcorantes: sucralose e acessulfame K.",
+  "source_url": "https://www.continente.pt/produto/6661374.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5603722517440, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5602384003025": {
+  "fill": true,
+  "ingredients_text_pt": "Queijo Gouda 33% (Leite de vaca pasteurizado, sal, fermentos lácteos, coalho e estabilizador (cloreto de cálcio)), Queijo Cheddar 33% (Leite de vaca pasteurizado, sal, fermentos lácteos, estabilizador (cloreto de cálcio), corante natural (beta-caroteno) e coalho), Queijo Edam 33% (Leite de vaca pasteurizado, estabilizador (cloreto de cálcio), fermentos lácteos, coalho e sal) e antiaglomerante (fécula de batata).",
+  "source_url": "https://www.continente.pt/produto/7302081.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5602384003025, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601999200041": {
+  "fill": true,
+  "ingredients_text_pt": "Azeite",
+  "source_url": "https://www.continente.pt/produto/2533279.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601999200041, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601517360844": {
+  "fill": true,
+  "ingredients_text_pt": "Tomate (150 g de tomate",
+  "source_url": "https://www.continente.pt/produto/5046346.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601517360844, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601517351163": {
+  "fill": true,
+  "ingredients_text_pt": "Óleo de girassol, água, gema de OVO, vinagre de vinho branco, açúcar, sal, vinagre de álcool, amido modificado, MOSTARDA, aroma, conservante (ácido sórbico), concentrado de sumo de limão, antioxidante (EDTA de cálcio dissódico), corantes (betacaroteno, extrato de pimentão).",
+  "source_url": "https://www.continente.pt/produto/5046353.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601517351163, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312876601": {
+  "fill": true,
+  "ingredients_text_pt": "Miolo de CASTANHA DE CAJU (99%), óleo de girassol alto oleico e sal (1%)",
+  "source_url": "https://www.continente.pt/produto/8114842.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312876601, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312518846": {
+  "fill": true,
+  "ingredients_text_pt": "LEITE pasteurizado desnatado (Origem: Portugal), LEITE em pó desnatado, proteínas do LEITE, lactase e fermentos LÁCTEOS.",
+  "source_url": "https://www.continente.pt/produto/8856403.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312518846, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312518211": {
+  "fill": true,
+  "ingredients_text_pt": "LEITE pasteurizado desnatado (Origem: Portugal), água, LEITE em pó desnatado, oligofrutose, proteínas do LEITE, sementes (1,1%) [chia (Salvia hispanica) (0,5%), girassol (0,3%) e quinoa vermelha (0,3%)], cereais (0,4%) [ESPELTA (0,3%) e farelo de TRIGO (0,1%)], amido, aromas naturais, lactase, fermentos LÁCTEOS, L. rhamnosus (LGG tm), edulcorante (glicosídeos de esteviol provenientes de estévia), conservante (sorbato de potássio), espessante (pectinas) e vitamina D.",
+  "source_url": "https://www.continente.pt/produto/8766659.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312518211, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312517337": {
+  "fill": true,
+  "ingredients_text_pt": "Banana (50%), chocolate de LEITE (50%) [açúcar, manteiga de cacau, LEITE gordo em pó, massa de cacau, gordura LÁCTEA, emulsionante (lecitinas (SOJA)), aroma natural de baunilha].",
+  "source_url": "https://www.continente.pt/produto/8647105.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312517337, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312515920": {
+  "fill": true,
+  "ingredients_text_pt": "Framboesas",
+  "source_url": "https://www.continente.pt/produto/8440845.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312515920, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312514077": {
+  "fill": true,
+  "ingredients_text_pt": "Nata (LEITE) com 30% gordura (90%), açúcar (9%), propulsores (óxido nitroso, azoto), emulsionante (mono e diglicéridos de ácidos gordos), estabilizador (carragenina), aroma natural de baunilha",
+  "source_url": "https://www.continente.pt/produto/7960529.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312514077, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312507604": {
+  "fill": true,
+  "ingredients_text_pt": "Courgete rodelas (35%), cogumelos laminados (20%), cebola cubos (15%), pimentos amarelos tiras (15%) e tomate cubos (15%).",
+  "source_url": "https://www.continente.pt/produto/6813890.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312507604, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312502296": {
+  "fill": true,
+  "ingredients_text_pt": "Espinafres (50%), LEITE em pó reconstituido, farinha de TRIGO, azeite, amido de milho, sal e alho (contém SULFITOS).",
+  "source_url": "https://www.continente.pt/produto/5538920.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312502296, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312500261": {
+  "fill": true,
+  "ingredients_text_pt": "Feijão verde cortado (30%), cenoura em cubos (30%), ervilhas (20%) e milho doce (20%).",
+  "source_url": "https://www.continente.pt/produto/5171860.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312500261, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312110200": {
+  "fill": true,
+  "ingredients_text_pt": "Concentrado de proteína do soro de LEITE (contém emulsionante (lecitina de SOJA)) (87%), cacau magro em pó (7,6%), espessante (goma de guar), aroma de chocolate, sal, complexo enzimático DigeZyme (alfa amilase, protease neutra, celulase, lactase, lipase) e edulcorante (sucralose).",
+  "source_url": "https://www.continente.pt/produto/8506603.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312110200, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312110101": {
+  "fill": true,
+  "ingredients_text_pt": "Batata desidratada (54 %), óleo de girassol, amidos (TRIGO e batata), xarope de glucose, sal (1,3 %), óleo de colza, emulsionante (mono e diglicéridos de ácidos gordos).",
+  "source_url": "https://www.continente.pt/produto/8405668.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312110101, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312107446": {
+  "fill": true,
+  "ingredients_text_pt": "Lentilhas, água, sal, antioxidante (ácido ascórbico)",
+  "source_url": "https://www.continente.pt/produto/7968173.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312107446, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312107118": {
+  "fill": true,
+  "ingredients_text_pt": "Coco, antioxidante (METABISSULFITO de sódio).",
+  "source_url": "https://www.continente.pt/produto/6997968.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312107118, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312102014": {
+  "fill": true,
+  "ingredients_text_pt": "Batatas (64,25%) (Origem UE), óleo de girassol com alto teor de ácido oleico (35%), sal (0,75%)",
+  "source_url": "https://www.continente.pt/produto/7413055.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312102014, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312097228": {
+  "fill": true,
+  "ingredients_text_pt": "água da nascente",
+  "source_url": "https://www.continente.pt/produto/8772356.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312097228, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312090861": {
+  "fill": true,
+  "ingredients_text_pt": "Sumo de laranja obtido a partir de um produto concentrado.",
+  "source_url": "https://www.continente.pt/produto/6352140.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312090861, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312077053": {
+  "fill": true,
+  "ingredients_text_pt": "Batatas (60,5%) (origem UE), óleo de girassol com alto teor em ácido oleico (33%), preparado com sabor a ketchup (6,5%) (açúcar branco, vinagre de álcool em pó, tomate em pó, sal, maltodextrina de batata, acidificantes (ácido málico, ácido cítrico), levedura em pó, cebola em pó, estrato de especiarias, aroma).",
+  "source_url": "https://www.continente.pt/produto/7173279.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312077053, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312075509": {
+  "fill": true,
+  "ingredients_text_pt": "Farinha de TRIGO, açúcar, gordura de palma, xarope de glicose e frutose, lactose (LEITE), levedantes (hidrogenocarbonato de amónio), sal, emulsionante (lecitina de SOJA), antioxidante (METABISSULFITO de sódio). Pode conter vestígios de SEMENTES DE SÉSAMO.",
+  "source_url": "https://www.continente.pt/produto/6752354.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312075509, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601170163363": {
+  "fill": true,
+  "ingredients_text_pt": "Sal gema alimentar (dos Himalaias)",
+  "source_url": "https://www.continente.pt/produto/6996011.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601170163363, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601119242364": {
+  "fill": true,
+  "ingredients_text_pt": "Carnes separadas mecanicamente de aves (frango, peru) (56%), água, amido, proteína de SOJA, sal, aromas, emulsionantes (difosfatos, trifosfatos, polifosfatos), aroma de fumo, açúcar, intensificador de sabor (glutamato monossódico), antioxidante (eritorbato de sódio), conservante (nitrito de sódio).",
+  "source_url": "https://www.continente.pt/produto/5489336.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601119242364, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601066602440": {
+  "fill": true,
+  "ingredients_text_pt": "Farinha de TRIGO (85%), azeite virgem extra (9%), extrato de malte de cevada, massa mãe inativa de TRIGO (1%), farinha de malte (farinha de malte de TRIGO e extrato de malte de cevada), levedura fresca, emulsionante (lecitina de soja) e sal.",
+  "nutriments": {
+   "energy-kj_100g": 1828,
+   "energy-kcal_100g": 434,
+   "fat_100g": 12,
+   "saturated-fat_100g": 2.3,
+   "carbohydrates_100g": 68,
+   "sugars_100g": 2.5,
+   "fiber_100g": 4.6,
+   "proteins_100g": 12,
+   "salt_100g": 1.2
+  },
+  "source_url": "https://www.continente.pt/produto/8525744.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601066602440, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601008413462": {
+  "fill": true,
+  "ingredients_text_pt": "Farinha de TRIGO (GLÚTEN), açúcar, óleo de girassol alto oleico (com antioxidantes (extrato rico em tocoferóis, palmitato de ascorbilo)), amido de milho, xarope de glucose-frutose, levedantes (hidrogenocarbonato de amónio e hidrogenocarbonato de sódio), extrato de MALTE de CEVADA (GLÚTEN), sal, LEITE magro sem lactose (aprox. 0,4%), aromas, emulsionante (lecitinas (SOJA)) e antioxidante (METABISSULFITO de sódio). Pode conter vestígios de ovos, amendoins, sementes de sésamo e frutos de casca rija.",
+  "source_url": "https://www.continente.pt/produto/7938919.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601008413462, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5600744051327": {
+  "fill": true,
+  "ingredients_text_pt": "Farinha de trigo, óleo de coco, amido de trigo, açúcar, dextrose, avelãs (5,25%), leite magro em pó, soro de leite, cacau com baixo teor de gordura, farinha de soja, emulsionante: lecitina de soja, sal, levedantes: bicarbonato de sódio, aroma natural.",
+  "source_url": "https://www.continente.pt/produto/7335484.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5600744051327, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "3021762512409": {
+  "fill": true,
+  "ingredients_text_pt": "Maçã 99,9% (puré e puré concentrado), sumo de limão concentrado.",
+  "nutriments": {
+   "energy-kj_100g": 251,
+   "energy-kcal_100g": 59,
+   "fat_100g": 0.6,
+   "saturated-fat_100g": 0.2,
+   "carbohydrates_100g": 12,
+   "sugars_100g": 11,
+   "fiber_100g": 1.4,
+   "proteins_100g": 0.5,
+   "salt_100g": 0.01
+  },
+  "source_url": "https://www.continente.pt/produto/7319855.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 3021762512409, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "9002490289362": {
+  "fill": true,
+  "ingredients_text_pt": "Água, Acidulante (Ácido Cítrico), Dióxido de Carbono, Taurina (0,4%), Regulador de Acidez (Citratos de Sódio), Cafeína (0,03%), Edulcorantes (Sucralose, Acessulfame K), Vitaminas (Niacina, Ácido Pantoténico, B6, B12), Aromas, Espessante (Goma Xantana), Corantes (Antocianinas, Riboflavinas)",
+  "source_url": "https://www.continente.pt/produto/8771899.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 9002490289362, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "8434165676466": {
+  "fill": true,
+  "ingredients_text_pt": "Farinha de TRIGO, recheio de LEITE (28%) [açúcar, óleos e gorduras vegetais (girassol, coco), LEITE magro em pó (3,7%), LACTOSE, MANTEIGA concentrada (2,0%), emulsionante (lecitina), aroma (LEITE), sal], açúcar, cereal tufado com cacau (9,6%) [farinha de arroz, sêmola de milho, açúcar, cacau magro em pó, xarope de glicose, sal, aroma], óleo de girassol alto oleico, xarope de glicose e frutose, cacau magro em pó (1,3%), sal, emulsionante: lecitina (contém TRIGO), corante: E150d (contém SULFITOS), levedantes (carbonatos de amónio e carbonatos de sódio), aroma, agente de tratamento da farinha (METABISSULFITO de sódio). Pode conter FRUTOS DE CASCA RIJA, MOSTARDA, SOJA, OVO.",
+  "source_url": "https://www.continente.pt/produto/8648602.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 8434165676466, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "8410063095202": {
+  "fill": true,
+  "ingredients_text_pt": "PESCADA (54%), farinha de arroz e milho, óleo vegetal (girassol ou colza), água, amido, sal, dextrose de milho, corante (caramelo natural), extrato de especiarias (pimentão e curcuma), espessante (goma xantana) e fibra vegetal",
+  "source_url": "https://www.continente.pt/produto/8069977.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 8410063095202, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5603722525728": {
+  "fill": true,
+  "ingredients_text_pt": "LEITE de vaca pasteurizado, NATA pasteurizada, FERMENTOS LÁCTEOS, cloreto de cálcio, conservante: E252, coalho e sal.",
+  "source_url": "https://www.continente.pt/produto/8918645.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5603722525728, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5603722522949": {
+  "fill": true,
+  "ingredients_text_pt": "LEITE pasteurizado desnatado concentrado, manga: 4%, polme de maracujá: 2,3%, aromas naturais, sumo concentrado de cenoura, FERMENTOS LÁCTEOS e edulcorantes: acessulfame K e sucralose.",
+  "source_url": "https://www.continente.pt/produto/8190446.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5603722522949, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5603697272504": {
+  "fill": true,
+  "ingredients_text_pt": "100% arroz",
+  "source_url": "https://www.continente.pt/produto/7714908.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5603697272504, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601557058947": {
+  "fill": true,
+  "ingredients_text_pt": "Sésamo (50%), Xarope de maltose, Açúcar de Cana, Quinoa Vermelha (10%). Pode conter vestígios de amendoim e frutos de casca rija",
+  "source_url": "https://www.continente.pt/produto/7169539.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601557058947, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601511001101": {
+  "fill": true,
+  "ingredients_text_pt": "LEITE e NATAS pasteurizados, proteínas do LEITE, sal, coalho microbiano, conservantes (sorbato de potássio, nisina).",
+  "source_url": "https://www.continente.pt/produto/8915503.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601511001101, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601332000406": {
+  "fill": true,
+  "ingredients_text_pt": "uvas, aguardente vínica, reguladores de acidez (ácido (L(+)-) tartárico), conservantes (sulfitos)",
+  "source_url": "https://www.continente.pt/produto/2050445.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601332000406, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312877813": {
+  "fill": true,
+  "ingredients_text_pt": "Miolo de NOZ em pedaços",
+  "source_url": "https://www.continente.pt/produto/7854271.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312877813, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312876489": {
+  "fill": true,
+  "ingredients_text_pt": "Amêndoa sem pele.",
+  "source_url": "https://www.continente.pt/produto/8112449.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312876489, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312876281": {
+  "fill": true,
+  "ingredients_text_pt": "SEMENTES DE SÉSAMO",
+  "source_url": "https://www.continente.pt/produto/8117162.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312876281, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312516903": {
+  "fill": true,
+  "ingredients_text_pt": "Fécula de mandioca, LEITE, queijo (LEITE) (14%), OVO líquido pasteurizado, polvilho azedo, água, óleo de girassol, sal, margarina (óleos vegetais (girassol e colza em proporções variáveis), gordura de coco, água, favas, emulsionante (lecitina), aromas naturais, corante (caroteno), conservante (sorbato de potássio), glicose).",
+  "source_url": "https://www.continente.pt/produto/8651178.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312516903, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312515951": {
+  "fill": true,
+  "ingredients_text_pt": "Mirtilos",
+  "source_url": "https://www.continente.pt/produto/8440878.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312515951, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312515289": {
+  "fill": true,
+  "ingredients_text_pt": "LEITE pasteurizado desnatado (origem: Portugal), açúcar, nata (LEITE), leite de coco (2%), pedaços de coco (2%), LEITE em pó desnatado, LEITE condensado desnatado, proteínas do LEITE, amido, aroma natural, espessante (goma xantana), conservante (sorbato de potássio) e fermentos LÁCTEOS",
+  "source_url": "https://www.continente.pt/produto/8156835.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312515289, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312513148": {
+  "fill": true,
+  "ingredients_text_pt": "Açaí biológico (63,4%), água, açúcar biológico, espessantes (pectina e goma xantana), extrato de guaraná (0,1%) e acidificante (ácido cítrico)",
+  "source_url": "https://www.continente.pt/produto/7848173.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312513148, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312512301": {
+  "fill": true,
+  "ingredients_text_pt": "Clara de OVO de galinha",
+  "source_url": "https://www.continente.pt/produto/7684461.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312512301, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312307426": {
+  "fill": true,
+  "ingredients_text_pt": "Lombo de suíno (93%), sal, antioxidantes (ascorbato de sódio, lactato de sódio e citratos de sódio), massa de pimentão (pimento e sal), especiarias, estabilizadores (difosfatos, trifosfatos, polifosfatos), dextrose, gelificantes (algas Euchema transformadas), hemoglobina de suíno, aroma, conservante (nitrito de sódio) e corante (extrato de pimentão)",
+  "source_url": "https://www.continente.pt/produto/7646640.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312307426, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312183471": {
+  "fill": true,
+  "ingredients_text_pt": "água, carne de porco (24%), sêmola de TRIGO-DURO, queijo emmental (4,5%) (LEITE pasteurizado, sal, fermentos LÁCTEOS, coalho vegetariano), triplo concentrado de tomate (4,5%), óleo de colza, farinha de TRIGO, amido modificado, cebola, LEITE magro em pó, sal, plantas aromáticas (manjericão (0,3%), alecrim), lactose (LEITE), proteínas do LEITE, alho, especiarias e açúcar. Pode conter vestígios de PEIXE, OVO e SOJA",
+  "source_url": "https://www.continente.pt/produto/7414651.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312183471, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312180388": {
+  "fill": true,
+  "ingredients_text_pt": "água, curgete (20%), cebola, cenoura, abóbora, alho francês, espinafre (6%), azeite virgem extra (0,5%), sal e alho. Pode conter vestígios de OVO, GLÚTEN, AIPO, PEIXE e SULFITOS.",
+  "source_url": "https://www.continente.pt/produto/4992360.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312180388, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312180142": {
+  "fill": true,
+  "ingredients_text_pt": "água, batata, cebola, carne de frango (8%), cenoura, abóbora, alho francês (2,5%), massa cuscus (2,5%) (sêmola de TRIGO), hortelã (0,5%), alho, sal e azeite virgem extra. Pode conter vestígios de AIPO, OVO, PEIXE E SULFITOS",
+  "source_url": "https://www.continente.pt/produto/5010028.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312180142, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312110842": {
+  "fill": true,
+  "ingredients_text_pt": "Sal marinho",
+  "source_url": "https://www.continente.pt/produto/8645306.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312110842, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312109730": {
+  "fill": true,
+  "ingredients_text_pt": "AMENDOIM torrado, açúcar, pedaços de AMENDOIM torrado (5%), gorduras vegetais (karité, coco) e sal.",
+  "source_url": "https://www.continente.pt/produto/8252129.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312109730, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312109662": {
+  "fill": true,
+  "ingredients_text_pt": "Arroz longo extra branqueado.",
+  "source_url": "https://www.continente.pt/produto/8385342.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312109662, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312109518": {
+  "fill": true,
+  "ingredients_text_pt": "Batatas (65,2%) [Origem: EU e não-EU], óleo de girassol com alto teor em ácido oleico (34%), sal (0,08%)",
+  "source_url": "https://www.continente.pt/produto/8195138.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312109518, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312107965": {
+  "fill": true,
+  "ingredients_text_pt": "Cereais extrudidos (39%) [farinha de TRIGO integral (18%), sêmola de milho (18%), açúcar, vitaminas (C, niacina (B3), ácido pantoténico (B5), riboflavina (B2), tiamina (B1), B6, ácido fólico (B9), biotina (B8), D e B12), ferro, sal e corante (beta-caroteno)], base de leite (18%) [açúcar, gorduras vegetais (coco, palmiste e palma), LEITE em pó magro (2,7%), emulsionante (lecitina de SOJA) e aroma], xarope de glicose, flocos de AVEIA integral (13%), humidificantes (xarope de sorbitol e glicerol), gordura de coco [gordura de coco e antioxidantes (palmitato de ascorbilo e extrato rico em tocoferóis)], açúcar, maltodextrina, mel (0,8%), sal, emulsionante (lecitina de SOJA) e aromas",
+  "source_url": "https://www.continente.pt/produto/8022699.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312107965, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312106869": {
+  "fill": true,
+  "ingredients_text_pt": "Mistura de proteínas (29%) [concentrado de proteína do soro de LEITE (15%) e proteína do LEITE, isolado de LEITE, isolado de proteína de SOJA], chocolate de leite com edulcorante (17%) [edulcorante (maltitol), manteiga de cacau, LEITE em pó gordo, pasta de cacau, cacau magro em pó, emulsionante (lecitina de colza), aroma], oligofrutose, creme com sabor a baunilha com edulcorante (10%) [edulcorante (maltitol), manteiga de cacau, óleo de colza, soro de LEITE em pó, LEITE em pó magro, emulsionante (lecitina de colza), aroma de baunilha], humidificante (glicerol), óleo de colza, cereais de proteína de soja (3%) [isolado de proteína de SOJA, amido de tapioca], colagénio hidrolisado, manteiga de cacau, emulsionante (lecitina de colza), aroma a caramelo (1%), sal. Pode conter ervilhas e NOZES",
+  "source_url": "https://www.continente.pt/produto/7925262.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312106869, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312103233": {
+  "fill": true,
+  "ingredients_text_pt": "água, vinagre de vinho branco, óleo de girassol, açúcar, sal, estabilizadores (goma xantana e alginato de sódio), concentrado (maçã, cártamo e limão), plantas aromáticas, pimento vermelho, conservante (sorbato de potássio), pimenta branca, antioxidante (extratos de alecrim), extrato de alho e extrato de cebola.",
+  "source_url": "https://www.continente.pt/produto/7519497.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312103233, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312102182": {
+  "fill": true,
+  "ingredients_text_pt": "Vinagre balsâmico de modena 50% (vinagre de vinho, mosto de uva concentrado, corante (caramelo sulfítico de amónia)), água, açúcar, amido modificado, conservante (metabissulfito de potássio) (contém SULFITOS)",
+  "source_url": "https://www.continente.pt/produto/7418120.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312102182, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312102083": {
+  "fill": true,
+  "ingredients_text_pt": "Cevada solúvel",
+  "nutriments": {
+   "energy-kj_100g": 1468.58,
+   "energy-kcal_100g": 351,
+   "fat_100g": 0,
+   "saturated-fat_100g": 0,
+   "carbohydrates_100g": 76,
+   "sugars_100g": 27,
+   "fiber_100g": 13,
+   "proteins_100g": 5.3,
+   "salt_100g": 0.32
+  },
+  "source_url": "https://www.continente.pt/produto/7412245.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312102083, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312101277": {
+  "fill": true,
+  "ingredients_text_pt": "Chocolate de leite (48%) (açúcar, manteiga de cacau, pasta de cacau, LEITE em pó, soro de LEITE em pó, emulsionante (lecitina de SOJA), aromas), farinha de TRIGO, açúcar, matéria gorda LÁCTEA anidra, levedantes (hidrogenocarbonato de amónio, hidrogenocarbonato de sódio e difosfato dissódico), xarope de glicose e frutose, sal, antioxidante (ácido cítrico).",
+  "source_url": "https://www.continente.pt/produto/7371366.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312101277, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312079545": {
+  "fill": true,
+  "ingredients_text_pt": "Farinha de TRIGO, açúcar, gordura de palma, água, cacau magro em pó (3%), sal, levedura, amido modificado de milho, óleos vegetais (girassol, soja) em proporções variáveis, OVO (1%), LEITE em pó, humidificante (glicerol), maltodextrina em pó, emulsionantes (mono e diglicéridos de ácidos gordos e lecitina de SOJA), estabilizadores (goma guar, celulose e goma de celulose), dextrose, LEITE em pó magro, conservantes (propionato de cálcio e sorbato de potássio), aromas, proteinas do LEITE, acidificante (ácido lático), corante (carotenos) e espessante (goma xantana).",
+  "source_url": "https://www.continente.pt/produto/7251788.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312079545, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312077794": {
+  "fill": true,
+  "ingredients_text_pt": "Farinha de TRIGO, gordura de palma, açúcar, OVO inteiro, sal, aroma.",
+  "source_url": "https://www.continente.pt/produto/7195542.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312077794, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312077626": {
+  "fill": true,
+  "ingredients_text_pt": "azeite de categoria superior obtido diretamente de azeitonas, unicamente por processos mecânicos",
+  "source_url": "https://www.continente.pt/produto/7108347.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312077626, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312077381": {
+  "fill": true,
+  "ingredients_text_pt": "Cebola (40,5%), amido de batata, sal, extratos de levedura, aromas, amido de milho, óleo de girassol, corante: caramelo simples, curcuma.",
+  "source_url": "https://www.continente.pt/produto/7376469.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312077381, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312009047": {
+  "fill": true,
+  "ingredients_text_pt": "Feijão preto cozido, água, sal, ervas aromáticas e especiarias.",
+  "source_url": "https://www.continente.pt/produto/2859762.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312009047, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312008972": {
+  "fill": true,
+  "ingredients_text_pt": "Feijão encarnado cozido, água e sal.",
+  "nutriments": {
+   "energy-kj_100g": 364.01,
+   "energy-kcal_100g": 87,
+   "fat_100g": 0.5,
+   "saturated-fat_100g": 0.1,
+   "carbohydrates_100g": 8.7,
+   "sugars_100g": 0.6,
+   "fiber_100g": 11,
+   "proteins_100g": 6.4,
+   "salt_100g": 1.2
+  },
+  "source_url": "https://www.continente.pt/produto/2859808.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312008972, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312000402": {
+  "fill": true,
+  "ingredients_text_pt": "Farinha de TRIGO, gorduras vegetais (gordura de palma e gordura de coco totalmente hidrogenada em proporções variáveis), açúcar, dextrose, LEITE gordo em pó, emulsionante (lecitina de SOJA), levedante (E500ii), sal e aroma.",
+  "source_url": "https://www.continente.pt/produto/2062201.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312000402, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601151979303": {
+  "fill": true,
+  "ingredients_text_pt": "Sumos de frutos à base de concentrados (80%): maçã, uva, laranja, ananás, maracujá, goiaba, manga e banana e água.",
+  "source_url": "https://www.continente.pt/produto/5184319.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601151979303, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601082054629": {
+  "fill": true,
+  "ingredients_text_pt": "Cevada",
+  "nutriments": {
+   "energy-kj_100g": 1494,
+   "energy-kcal_100g": 354,
+   "fat_100g": 2.6,
+   "saturated-fat_100g": 0.7,
+   "carbohydrates_100g": 63,
+   "sugars_100g": 0,
+   "fiber_100g": 16,
+   "proteins_100g": 12,
+   "salt_100g": 0
+  },
+  "source_url": "https://www.continente.pt/produto/7790021.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601082054629, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601001324109": {
+  "fill": true,
+  "ingredients_text_pt": "Café solúvel, café torrado e moído (3%).",
+  "source_url": "https://www.continente.pt/produto/2004692.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601001324109, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "0810019370205": {
+  "fill": true,
+  "ingredients_text_pt": "Frutos (manga 30,5%, maracujá 20,5%), sumos de fruta concentrados (uva, tâmara), gelificante: pectina de fruta, sumo de limão.",
+  "source_url": "https://www.continente.pt/produto/6987597.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 0810019370205, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "9002490289645": {
+  "fill": true,
+  "ingredients_text_pt": "Água, Sacarose, Glucose, Acidificante (Ácido Cítrico), Dióxido de Carbono, Taurina (0,4%), Regulador de Acidez (Citratos de Sódio), Cafeína (0,03%), Vitaminas (Niacina, Ácido Pantoténico, B6, B12), Aromas, Corantes (Caramelo simples, Riboflavinas).",
+  "source_url": "https://www.continente.pt/produto/8771766.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 9002490289645, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "8711327658820": {
+  "fill": true,
+  "ingredients_text_pt": "LEITE gordo pasteurizado (20%), açúcar, LEITE magro reconstituído, farinha de TRIGO, xarope de glicose e frutose, gordura de coco, água, sumo de morango obtido a partir de um produto concentrado (4%), morangos (3%), LACTOSE e proteínas lácteas (LEITE), óleo de girassol, xarope de glicose, puré de morango (1,5%), NATAS (1%), cacau magro em pó, dextrose, amido de batata, MANTEIGA concentrada, concentrado de cenoura, sumo de limão concentrado, emulsionantes (mono e diglicéridos de ácidos gordos, lecitinas, fosfatídeos de amónio), espessantes (goma de tara, alginato de sódio, farinha de sementes de alfarroba, goma de guar), sal, regulador de acidez (ácido cítrico), açúcar caramelizado, aromas, aroma natural de baunilha, corantes (norbixina de anato, antocianinas).",
+  "source_url": "https://www.continente.pt/produto/5564190.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 8711327658820, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "8445292594608": {
+  "fill": true,
+  "ingredients_text_pt": "Flocos de AVEIA integral (44,5 %), farinha de TRIGO integral (14,7 %), açúcar, óleo de girassol, xarope de glucose desidratado, farinha de AVEIA integral (4,2 %), sêmola de milho (3,4 %), xarope de açúcar invertido, flocos de TRIGO integral (2,8 %), mel (2,1 %), carbonato de cálcio, coco, aroma natural, levedante (carbonatos de sódio), sal, antioxidante (extrato rico em tocoferóis), ferro.",
+  "source_url": "https://www.continente.pt/produto/8933063.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 8445292594608, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "8445291133587": {
+  "fill": true,
+  "ingredients_text_pt": "Café torrado e moído.",
+  "source_url": "https://www.continente.pt/produto/8126941.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 8445291133587, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "8436048967265": {
+  "fill": true,
+  "ingredients_text_pt": "Chocolate com LEITE (58%) [açúcar, manteiga de cacau, LEITE magro em pó, pasta de cacau, gordura do LEITE, emulsionantes [lecitinas, E 476], aroma], recheio de AVELÃ (29%) [permeato de soro em pó (contém LEITE), gorduras vegetais alimentares [palma, karité], açúcar, pasta de AVELÃ (1,6%), cacau magro em pó, aroma, emulsionante: lecitinas], bolacha wafer [farinha de TRIGO, açúcar, óleo de colza, emulsionante: lecitinas, levedantes (E500, E504), sal]. Pode conter MOSTARDA, SOJA, SULFITOS, SEMENTE DE SÉSAMO, AMENDOIM, OVO.",
+  "nutriments": {
+   "energy-kj_100g": 2176,
+   "energy-kcal_100g": 520,
+   "fat_100g": 27,
+   "saturated-fat_100g": 16,
+   "carbohydrates_100g": 63,
+   "sugars_100g": 52,
+   "fiber_100g": 0.88,
+   "proteins_100g": 5.8,
+   "salt_100g": 0.1
+  },
+  "source_url": "https://www.continente.pt/produto/8693953.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 8436048967265, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "8410199030306": {
+  "fill": true,
+  "ingredients_text_pt": "Sémola de milho (70%), óleos vegetais (milho e girassol em proporções variáveis), aroma a queijo e bacon [soro de leite em pó, sal, queijo em pó (de leite), preparações e substâncias aromatizantes, intensificadores de sabor (glutamato monossódico, guanilato e inosinato dissódicos), acidificante (ácido cítrico), corante (extrato de pimentão), aromas de fumo], açúcar, sal.",
+  "source_url": "https://www.continente.pt/produto/3907415.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 8410199030306, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "8410100012667": {
+  "fill": true,
+  "ingredients_text_pt": "LEITE magro, água, maltodextrina, óleos vegetais (girassol, colza), amido de milho, substâncias minerais (citrato de cálcio, citrato de magnésio, carbonato de sódio, sulfato ferroso, sulfato de zinco, iodeto de potássio), emulsionante (lecitina de SOJA), vitaminas (C, PP, ácido pantoténico, E, B1, B6, B2, A, ácido fólico, biotina, K, D, B12), aromas.",
+  "nutriments": {
+   "energy-kj_100g": 287,
+   "energy-kcal_100g": 68,
+   "fat_100g": 2.5,
+   "saturated-fat_100g": 0.2,
+   "carbohydrates_100g": 9.3,
+   "sugars_100g": 3,
+   "fiber_100g": 0,
+   "proteins_100g": 2.1,
+   "salt_100g": 0.08
+  },
+  "source_url": "https://www.continente.pt/produto/2894227.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 8410100012667, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5609060032300": {
+  "fill": true,
+  "ingredients_text_pt": "75% de LEITE (com 3,4% de matéria gorda), 17% de café Delta (água, extrato líquido de café), açúcar, maltodextrina, estabilizadores: celulose (E460), carboximetilcelulose de sódio (E466), pectinas (E440), regulador de acidez: carbonatos de sódio (E500).",
+  "source_url": "https://www.continente.pt/produto/8615159.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5609060032300, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5608394491043": {
+  "fill": true,
+  "ingredients_text_pt": "Trigo sarraceno moído, banana madura desidratada em pó (20%), AMENDOIM torrado moído (20%), sementes de linhaça, proteína de ervilha (11%), trigo sarraceno inteiro, cacau em pó (4%) e em pepitas (3%).",
+  "source_url": "https://www.continente.pt/produto/7132351.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5608394491043, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5608394421149": {
+  "fill": true,
+  "ingredients_text_pt": "Quinoa branca, quinoa vermelha, quinoa preta.",
+  "nutriments": {
+   "energy-kj_100g": 1670,
+   "energy-kcal_100g": 396,
+   "fat_100g": 5.9,
+   "saturated-fat_100g": 0.2,
+   "carbohydrates_100g": 67,
+   "sugars_100g": 3.9,
+   "fiber_100g": 11,
+   "proteins_100g": 13,
+   "salt_100g": 0.01
+  },
+  "source_url": "https://www.continente.pt/produto/6083182.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5608394421149, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5605466912208": {
+  "fill": true,
+  "ingredients_text_pt": "Morango 70%, Sumo concentrado de fruta, pectina e sumo de limão",
+  "source_url": "https://www.continente.pt/produto/6818473.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5605466912208, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5603722521829": {
+  "fill": true,
+  "ingredients_text_pt": "LEITELHO, LEITE pasteurizado desnatado, açúcar, LEITE em pó magro, FERMENTOS LÁCTEOS e aromas.",
+  "nutriments": {
+   "energy-kj_100g": 222,
+   "energy-kcal_100g": 52,
+   "fat_100g": 0.2,
+   "saturated-fat_100g": 0.2,
+   "carbohydrates_100g": 9,
+   "sugars_100g": 9,
+   "proteins_100g": 3.1,
+   "salt_100g": 0.13
+  },
+  "source_url": "https://www.continente.pt/produto/7648578.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5603722521829, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5603032005040": {
+  "fill": true,
+  "ingredients_text_pt": "Água, aveia desidratada (31%), brownies (12,6%) (edulcorante, água, farinha de TRIGO, gordura vegetal de coco, cacau em pó alcalinizado com redução de gordura, GLÚTEN TRIGO, sal), caramelo (4%) [(açúcar, xarope de glucose-frutose, açucar queimado, água), aromatizantes, amido modificado], maltitol, eritritol, sorbitol, gordura vegetal de coco, amido modificado (TRIGO), maltodextrina, inulina, mono e diglicéridos de ácidos gordos, alginato de sódio, pectina, carragenina, goma de celulose, fosfato dipotássico, proteínas vegetais, xarope de glucose, farinha de SOJA, aroma natural, extrato de stevia.",
+  "source_url": "https://www.continente.pt/produto/8457477.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5603032005040, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5602348100968": {
+  "fill": true,
+  "ingredients_text_pt": "Água, óleo de girassol, proteína isolada de SOJA, azeite, proteína de batata, cebola frita [cebola, óleo de palma, farinha de trigo (isento de glúten) e sal], sal, cenoura, especiarias (contém AIPO), dextrose, intensificadores de sabor (glutamato monossódico), alho, salsa e aroma de fumo.",
+  "source_url": "https://www.continente.pt/produto/7222277.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5602348100968, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601557069523": {
+  "fill": true,
+  "ingredients_text_pt": "Flocos de aveia Crocantes (65%) [Flocos de Aveia integral (64,5%), Açúcar, Arroz extrudido (8%) (Farinha de arroz, Açúcar, Glúten de trigo, Farinha de malte (Cevada e Trigo) e Sal), Óleo vegetal de palma, Mel, Farinha de trigo e sal], Flocos de aveia tostada (11%) [Grão de Aveia integral (99,7%) e emulsionante (Lecitina de Girassol)], Chocolate preto (10%) [açúcar, pasta de cacau, dextrose, manteiga de cacau e emulsionante (lecitina de girassol)], Flocos tostados de Trigo (8%) [Trigo (94%), Açúcar, Sal, Malte de Cevada e Emulsionante (mono e diglicerídeos de ácidos gordos)] e Amêndoas (6%).",
+  "nutriments": {
+   "energy-kj_100g": 1757,
+   "energy-kcal_100g": 420,
+   "fat_100g": 14.6,
+   "saturated-fat_100g": 5,
+   "carbohydrates_100g": 55,
+   "sugars_100g": 20.6,
+   "fiber_100g": 10.7,
+   "proteins_100g": 10.9,
+   "salt_100g": 0.5
+  },
+  "source_url": "https://www.continente.pt/produto/8575203.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601557069523, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312878834": {
+  "fill": true,
+  "ingredients_text_pt": "azeitonas verdes, água, sal, reguladores de acidez (E270 e E330) e antioxidante (E300)",
+  "nutriments": {
+   "energy-kj_100g": 641,
+   "energy-kcal_100g": 156,
+   "fat_100g": 16,
+   "saturated-fat_100g": 3,
+   "carbohydrates_100g": 0,
+   "sugars_100g": 0,
+   "fiber_100g": 3.1,
+   "proteins_100g": 0.9,
+   "salt_100g": 4
+  },
+  "source_url": "https://www.continente.pt/produto/7571659.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312878834, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312876618": {
+  "fill": true,
+  "ingredients_text_pt": "Miolo de CASTANHA DE CAJU (97%), sal (2%), piripiri (0,8%) e óleo de girassol",
+  "source_url": "https://www.continente.pt/produto/8114840.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312876618, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312519072": {
+  "fill": true,
+  "ingredients_text_pt": "LEITE pasteurizado desnatado, amido modificado, LEITE em pó desnatado, proteínas do LEITE, gelatina, aromas, estabilizador (fosfato dissódico), corante (caramelo simples) e edulcorante (sucralose).",
+  "source_url": "https://www.continente.pt/produto/8858905.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312519072, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312518044": {
+  "fill": true,
+  "ingredients_text_pt": "Água, açúcar, AMÊNDOA (2,5%), sais de cálcio do ácido ortofosfórico, estabilizadores (goma gelana, goma de alfarroba), emulsionante (lecitina de girassol), sal marinho, vitaminas (E, B2, D, B12), lactato ferroso, aromas.",
+  "source_url": "https://www.continente.pt/produto/8524395.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312518044, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312517740": {
+  "fill": true,
+  "ingredients_text_pt": "Filete de pescada (Merluccius productus) (PEIXES) (65%), farinha de TRIGO, água, óleo de colza, amido de batata, sal, especiarias, fermento.",
+  "source_url": "https://www.continente.pt/produto/8771114.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312517740, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312517313": {
+  "fill": true,
+  "ingredients_text_pt": "Talo de brócolo (34%), cenoura (33%), batata (33%).",
+  "source_url": "https://www.continente.pt/produto/8677738.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312517313, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312516606": {
+  "fill": true,
+  "ingredients_text_pt": "LEITE fermentado açucarado batido com 3,3% de matéria gorda (88,2%): [LEITE pasteurizado desnatado (Origem: UE), nata (LEITE), açúcar (3,1%), LEITE em pó desnatado, proteínas do LEITE, fermentos LÁCTEOS e bifidobactérias (LEITE)]. Mistura de AVEIA, AMÊNDOAS, coco, quinoa e sementes de chia (Salvia hispanica) (11,8%) [granola (flocos de AVEIA (4,2%), açúcar, água, sal, mel, flocos de TRIGO, óleo de colza, crocante de cereais (farinha de TRIGO, farinha de TRIGO maltada, dextrose, óleo de colza e extrato de malte de CEVADA), coco desidratado (0,3%)), AMÊNDOAS (1,8%), quinoa (0,4%), sementes de chia (Salvia hispanica) (0,1%)].",
+  "source_url": "https://www.continente.pt/produto/8448091.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312516606, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312514916": {
+  "fill": true,
+  "ingredients_text_pt": "carne de frango (85%), água, sal, proteína de SOJA, amido de batata, especiarias (contém MOSTARDA), plantas aromáticas, extrato de especiarias, caril, cominos, paprica fumada, aromas, extrato de levedura, açúcar, maltodextrina, espessante (adipato de diamido-acetilado), estabilizador (trifosfatos).",
+  "source_url": "https://www.continente.pt/produto/8020441.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312514916, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312507413": {
+  "fill": true,
+  "ingredients_text_pt": "Rebentos de feijão mungo, couve branca, cenoura, bambu, cogumelos pretos, vagem de ervilha, alho-francês, cebola, pimento vermelho.",
+  "source_url": "https://www.continente.pt/produto/6781813.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312507413, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312308058": {
+  "fill": true,
+  "ingredients_text_pt": "Entremeada de suíno (Origem: UE), sal, conservantes (E326, E262, E250), açúcar, antioxidante (E301)",
+  "source_url": "https://www.continente.pt/produto/8371733.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312308058, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312307624": {
+  "fill": true,
+  "ingredients_text_pt": "Queijo mozzarella [LEITE de vaca pasteurizado (Origem: EU), sal, coalho microbiano e fermentos lácteos] e antiaglomerante (fécula de batata)",
+  "source_url": "https://www.continente.pt/produto/8036907.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312307624, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312186809": {
+  "fill": true,
+  "ingredients_text_pt": "LEITE pasteurizado, NATA, reguladores de acidez (fosfato dissódico, citrato trissódico e ácido cítrico), amido modificado, estabilizadores (pectina, ágar-ágar, goma de alfarroba e goma de tara), antiaglomerantes (fosfato tricálcico e fosfato dicálcico), sal, conservante (sorbato de potássio) e fermentos lácteos.",
+  "source_url": "https://www.continente.pt/produto/8667396.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312186809, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312184386": {
+  "fill": true,
+  "ingredients_text_pt": "Hortaliças em proporção variável (35%) (chicória frisada, canónigos e chicória roxa), molho de mel e mostarda (31%) (água, óleo de girassol, mostarda (8%) (água, vinagre de álcool, MOSTARDA, xarope de glicose-frutose, sal, estabilizadores (goma de guar, goma de alfarroba e carragenina) e especiarias), mel (7%), vinagre de álcool, açúcar, sal, estabilizadores (goma xantana, goma de guar), amido modificado de milho, conservantes (benzoato de sódio e sorbato de potássio), corante (caramelo simples)), bacon com sabor fumado (8%) (entremeada de porco, sal, conservantes (lactato de potássio, diacetato de sódio e nitrito de sódio), açúcar, estabilizadores (trifosfato pentassódico, carragenina), concentrado de maçã-hibisco-melaço, aroma de fumo, aromas e antioxidante (eritorbato de sódio)), cebola frita (8%) (cebola, gordura de palma, farinha de TRIGO e sal), NOZES (7%), uvas passas (6%) (uvas passas e óleo de algodão), croutons (5%) (farinha de TRIGO, óleo de girassol, dextrose, glúten de TRIGO, fermento, sal, soro de LEITE, extrato de malte de CEVADA e antioxidante (ácido ascórbico)). Pode conter vestígios de SOJA e SEMENTES DE SÉSAMO",
+  "source_url": "https://www.continente.pt/produto/7802102.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312184386, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312160885": {
+  "fill": true,
+  "ingredients_text_pt": "Proteínas do LEITE, cobertura 20% [açúcar, gordura vegetal (palma, karité), LEITE em pó integral, pasta de cacau, chocolate de LEITE 1,5%, soro de LEITE em pó, emulsionante (lecitina de girassol), aroma natural], pedaços de AMENDOIM torrado 17%, recheio de caramelo 14% [xarope de glicose-frutose, LEITE condensado, MANTEIGA salgada, açúcar, água, sal, espessante (pectina)], xarope de glicose com frutose, humidificante (glicerina, polidextrose), gordura vegetal (óleo de palma, óleo de colza), água, colagénio hidrolisado, LEITE gordo em pó, cacau em pó com teor reduzido de gordura, emulsionante (lecitina de SOJA), aromas, sal.",
+  "source_url": "https://www.continente.pt/produto/8645467.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312160885, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312160748": {
+  "fill": true,
+  "ingredients_text_pt": "Chocolate de leite com edulcorante (27%) [edulcorante (maltitol), manteiga de cacau, LEITE em pó inteiro, pasta de cacau, emulsionante (lecitinas), aroma natural de baunilha], proteínas de LEITE, humectante (glicerol), hidrolisado de colagénio, chocolate branco com edulcorante [edulcorante (maltitol), manteiga de cacau, LEITE em pó inteiro, emulsionante (lecitinas), aroma natural de baunilha], polidextrose, água, manteiga de AMENDOIM (4,6%), proteína de SOJA, pedaços de AMENDOIM torrado (3,9%), crocantes de proteína de SOJA, óleo de girassol, aroma natural (AMENDOIM), sal marinho, concentrado (cenoura caramelizada, cenoura).",
+  "source_url": "https://www.continente.pt/produto/8704591.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312160748, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312160380": {
+  "fill": true,
+  "ingredients_text_pt": "AMENDOIM torrado (100 %)",
+  "source_url": "https://www.continente.pt/produto/8656657.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312160380, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312110576": {
+  "fill": true,
+  "ingredients_text_pt": "Sêmola de milho (71%), óleo de girassol, preparado com sabor a queijo (8 %) [lactose (LEITE), sal mineral naturalmente reduzido em sódio, queijo em pó (LEITE), aroma natural (LEITE), lactose mono-hidratada fumada (LEITE), sal, soro de leite em pó (LEITE), sal fumado, glicose fumada, sacarose, corantes (extrato de paprica e bixina de anato) e regulador de acidez (lactato de cálcio)], açúcar e fibra vegetal.",
+  "source_url": "https://www.continente.pt/produto/8501006.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312110576, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312109310": {
+  "fill": true,
+  "ingredients_text_pt": "Farinha de TRIGO, recheio (29%) [açúcar, gorduras vegetais (palma, palmiste), amido de TRIGO, aroma, emulsionante (lecitina de SOJA)], açúcar, óleo de girassol alto oleico, cacau magro em pó (5%) [com reguladores de acidez: carbonato de potássio e carbonato de sódio], xarope de glicose-frutose, levedantes (hidrogenocarbonato de sódio, hidrogenocarbonato de amónio), sal, emulsionante (lecitina de SOJA), aroma.",
+  "source_url": "https://www.continente.pt/produto/8282807.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312109310, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312108559": {
+  "fill": true,
+  "ingredients_text_pt": "Milho, óleo de girassol, açúcar, dextrose, emulsionante (mono e diglicéridos de ácidos gordos), estabilizador (goma de alfarroba), antioxidante (extrato rico em tocoferóis)",
+  "source_url": "https://www.continente.pt/produto/8062574.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312108559, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312107972": {
+  "fill": true,
+  "ingredients_text_pt": "Cereais extrudidos (54%) [farinhas (TRIGO integral (35%) e arroz (3%)), sêmola de milho, açúcar, amido de milho, cacau magro em pó (3,4%), emulsionante (lecitina de girassol), vitaminas (C, niacina (B3), ácido pantoténico (B5), riboflavina (B2), B6, tiamina (B1), ácido fólico (B9), biotina (B8), D e B12), ferro e sal], base de leite (18%) [açúcar, gorduras vegetais (coco, palmiste e palma), LEITE em pó magro (2,7%), emulsionante (lecitina de SOJA) e aroma], xarope de glicose, humidificantes (xarope de sorbitol e glicerol), leite condensado (LEITE e açúcar), gordura de coco [gordura de coco e antioxidantes (palmitato de ascorbilo e extrato rico em tocoferóis)], açúcar, cacau magro em pó (0,8%), maltodextrina, emulsionante (lecitina de SOJA), sal, canela e aroma.",
+  "source_url": "https://www.continente.pt/produto/8022698.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312107972, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312107439": {
+  "fill": true,
+  "ingredients_text_pt": "Lentilhas, água, sal, antioxidante (ácido ascórbico)",
+  "source_url": "https://www.continente.pt/produto/7968286.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312107439, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312106203": {
+  "fill": true,
+  "ingredients_text_pt": "quinoa, água e sal",
+  "source_url": "https://www.continente.pt/produto/7657165.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312106203, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312103196": {
+  "fill": true,
+  "ingredients_text_pt": "Tomate (95%), óleo de girassol, cebola, sal, açúcar, manjericão (0,3%), alho",
+  "source_url": "https://www.continente.pt/produto/7515530.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312103196, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312100799": {
+  "fill": true,
+  "ingredients_text_pt": "Açúcar, xarope de glicose, água, gelificante (gelatina, pectinas), acidificante (ácido cítrico), aromas, corantes (ácido carmínico, carmina, carotenos, carvão vegetal)",
+  "source_url": "https://www.continente.pt/produto/7327120.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312100799, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312100379": {
+  "fill": true,
+  "ingredients_text_pt": "Pasta de cacau, cacau magro em pó, manteiga de cacau, açúcar e aroma.",
+  "source_url": "https://www.continente.pt/produto/7359696.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312100379, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312091752": {
+  "fill": true,
+  "ingredients_text_pt": "Sumo de pêra obtido a partir de um produto concentrado (100%).",
+  "source_url": "https://www.continente.pt/produto/6777892.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312091752, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312091271": {
+  "fill": true,
+  "ingredients_text_pt": "Sumo de laranja obtido a partir de concentrado, água, açúcar, acidificante (ácido cítrico), antioxidante (ácido ascórbico)",
+  "source_url": "https://www.continente.pt/produto/6595566.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312091271, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312079279": {
+  "fill": true,
+  "ingredients_text_pt": "Azeite virgem extra.",
+  "source_url": "https://www.continente.pt/produto/7259028.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312079279, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312078456": {
+  "fill": true,
+  "ingredients_text_pt": "Pasta de cacau, açúcar, AVELÃS inteiras (25%), gordura anidra de LEITE, manteiga de cacau, emulsionante (lecitinas de girassol).",
+  "source_url": "https://www.continente.pt/produto/7196938.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312078456, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312078043": {
+  "fill": true,
+  "ingredients_text_pt": "Milho (99,3%) e sal (0,7%).",
+  "source_url": "https://www.continente.pt/produto/7130119.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312078043, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312076858": {
+  "fill": true,
+  "ingredients_text_pt": "Pasta de cacau, açúcar, AMÊNDOAS inteiras (25%), MATÉRIAS GORDAS BUTÍRICAS, manteiga de cacau, emulsionante (lecitinas de girassol).",
+  "source_url": "https://www.continente.pt/produto/6980115.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312076858, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312076353": {
+  "fill": true,
+  "ingredients_text_pt": "Sal, intensificador de sabor (glutamato monossódico), gordura de palma, extrato de levedura, amido de milho, galinha (3,8%), açúcar, aromas, aroma natural, aroma natural de curcuma, aroma natural de cebola, aroma natural de cenoura, corante (curcumina), salsa, antioxidante (extratos de alecrim). Pode conter vestígios de GLÚTEN, LEITE, OVO, SOJA, AIPO, PEIXE E CRUSTÁCEOS",
+  "source_url": "https://www.continente.pt/produto/6896865.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312076353, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312075967": {
+  "fill": true,
+  "ingredients_text_pt": "Azeite virgem extra",
+  "source_url": "https://www.continente.pt/produto/6869201.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312075967, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312075592": {
+  "fill": true,
+  "ingredients_text_pt": "Açúcar mascavado",
+  "source_url": "https://www.continente.pt/produto/6837217.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312075592, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312074908": {
+  "fill": true,
+  "ingredients_text_pt": "Farinha de TRIGO e farinha de TRIGO hidrolisada (57%), farinha de TRIGO integral (20%), sacarose, mel (6%), minerais (carbonato de cálcio, difosfato férrico, iodeto de potássio), vitaminas (C, D, A, E, niacina, ácido pantoténico, tiamina, biotina, B6, ácido fólico, B12, K), aroma (vanilina). Pode conter vestígios de LEITE",
+  "source_url": "https://www.continente.pt/produto/6651891.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312074908, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312073291": {
+  "fill": true,
+  "ingredients_text_pt": "Açúcar, água, xarope de glicose, cacau (10%), acidificante (ácido cítrico), conservante (sorbato de potássio).",
+  "source_url": "https://www.continente.pt/produto/6469301.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312073291, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312068723": {
+  "fill": true,
+  "ingredients_text_pt": "Chá verde (90,5%), aroma de limão (4%), chá preto (2,5%), aroma de mel (2%) e ginseng (1%). Contém aspartame (uma fonte de fenilalanina).",
+  "source_url": "https://www.continente.pt/produto/5679834.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312068723, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312068570": {
+  "fill": true,
+  "ingredients_text_pt": "Figo, açúcar, xarope de glicose-frutose, gelificante (E440), acidificante (E330).",
+  "source_url": "https://www.continente.pt/produto/5691383.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312068570, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312068419": {
+  "fill": true,
+  "ingredients_text_pt": "Sêmola de TRIGO-DURO, OVOS (3%).",
+  "source_url": "https://www.continente.pt/produto/5633007.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312068419, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312065524": {
+  "fill": true,
+  "ingredients_text_pt": "Camomila",
+  "source_url": "https://www.continente.pt/produto/5238077.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312065524, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312026358": {
+  "fill": true,
+  "ingredients_text_pt": "Água, sumo de limão obtido a partir de um produto concentrado (1%), acidificante (E330), extrato de chá (0,14%), aromas, regulador de acidez (E330) e edulcorante (E950, E951).",
+  "source_url": "https://www.continente.pt/produto/4514584.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312026358, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312008996": {
+  "fill": true,
+  "ingredients_text_pt": "Feijão frade, água e sal. Pode conter vestígios de SULFITOS, TREMOÇOS E SOJA",
+  "source_url": "https://www.continente.pt/produto/2859830.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312008996, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312004561": {
+  "fill": true,
+  "ingredients_text_pt": "Sêmola de TRIGO-duro.",
+  "source_url": "https://www.continente.pt/produto/2187573.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312004561, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312000341": {
+  "fill": true,
+  "ingredients_text_pt": "Sêmola de TRIGO-DURO.",
+  "source_url": "https://www.continente.pt/produto/2015460.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312000341, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601260105105": {
+  "fill": true,
+  "ingredients_text_pt": "Arroz",
+  "source_url": "https://www.continente.pt/produto/7406754.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601260105105, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601252119783": {
+  "fill": true,
+  "ingredients_text_pt": "Atum (71%), Azeite Virgem Extra (28%)",
+  "source_url": "https://www.continente.pt/produto/7745379.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601252119783, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601119399426": {
+  "fill": true,
+  "ingredients_text_pt": "Água, óleo de girassol, proteínas do LEITE (7%), espessantes (carragenina, goma de tara, goma xantana, cloreto de potássio), clara de OVO em pó (3%), inulina de chicória, aromas, reguladores de acidez (lactato de potássio, acetatos de sódio, ácido láctico), sal, especiarias, dextrose, corante (concentrado de rábano, de maçã e de groselha).",
+  "source_url": "https://www.continente.pt/produto/7970982.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601119399426, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601119261402": {
+  "fill": true,
+  "ingredients_text_pt": "Carnes separadas mecanicamente de peru e frango (64%), água, amido, proteína de SOJA, sal, aroma de fumo, aromas, emulsionantes (difosfatos, trifosfatos, polifosfatos), açúcar, intensificador de sabor (glutamato monossódico), antioxidantes (eritorbato de sódio, ascorbato de sódio), conservante (nitrito de sódio).",
+  "source_url": "https://www.continente.pt/produto/5833836.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601119261402, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601119244368": {
+  "fill": true,
+  "ingredients_text_pt": "Carne de peru (45%), água, carnes separadas mecanicamente de frango e peru, proteína de SOJA, sal, especiarias (contém MOSTARDA), aroma de fumo, inulina, dextrose, açúcar, emulsionantes (difosfatos, trifosfatos, polifosfatos, goma de celulose), antioxidante (eritorbato de sódio), conservante (nitrito de sódio), intensificador de sabor (glutamato monossódico).",
+  "source_url": "https://www.continente.pt/produto/5500158.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601119244368, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601089080607": {
+  "fill": true,
+  "ingredients_text_pt": "amido de milho, gelificante (carragenina), sal, corantes (curcumina, norbixina de anato, caramelo sulfítico de amónia), aromas, estabilizador (fosfato dissódico). PODE CONTER TRIGO E LEITE.",
+  "source_url": "https://www.continente.pt/produto/2005815.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601089080607, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601066602280": {
+  "fill": true,
+  "ingredients_text_pt": "Cereais (arroz e TRIGO integral (GLÚTEN) (11 %)) (72 %), açúcar, LEITE em pó magro, GLÚTEN de TRIGO, extrato de MALTE (GLÚTEN), gérmen de TRIGO (GLÚTEN), emulsionante (mono e diglicerídeos de ácidos gordos), sal, vitaminas (tiamina (B1), riboflavina (B2), niacina (B3), ácido pantoténico (B5), B6, biotina (B8), ácido fólico (B9) e B12) e ferro.",
+  "source_url": "https://www.continente.pt/produto/8112328.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601066602280, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601066200745": {
+  "fill": true,
+  "ingredients_text_pt": "Farinha integral de AVEIA.",
+  "source_url": "https://www.continente.pt/produto/7637103.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601066200745, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601063060786": {
+  "fill": true,
+  "ingredients_text_pt": "Canela.",
+  "source_url": "https://www.continente.pt/produto/7599919.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601063060786, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601045080801": {
+  "fill": true,
+  "ingredients_text_pt": "Açúcar, sumo e polpa de laranja (40%) e sumo e polpa de maracujá (10%) à base de concentrados, reguladores de acidez: ácido cítrico, ácido málico, citrato de sódio e ácido láctico; estabilizadores: goma de guar, pectina e goma de celulose, LEITE magro, NATAS, vitaminas C e E, betacaroteno, aromas, conservante: benzoato de sódio, edulcorante: sucralose e antioxidante: METABISSULFITO de sódio.",
+  "source_url": "https://www.continente.pt/produto/2050424.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601045080801, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "3046920080781": {
+  "fill": true,
+  "ingredients_text_pt": "Pasta de cacau, açúcar, amêndoas (6,5%), manteiga de cacau, sumo de laranja sanguínea da Sicilia fabricado a partir de um produto concentrado (2,4%), aroma natural de laranja sanguínea, gelificante (pectinas), sumo de limão fabricado a partir de um produto concentrado, baunilha, aroma natural, concentrados de frutas e vegetais (cenoura e arónia). Pode conter leite, soja, sementes de sésamo e outros frutos de casca rija.",
+  "source_url": "https://www.continente.pt/produto/8923764.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 3046920080781, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "3045320087567": {
+  "fill": true,
+  "ingredients_text_pt": "Frutos (morango 20%, cereja 15%, groselha 12%, groselha preta 3%), açúcar, cana de açúcar mascavado, sumo concentrado de limão, gelificante: pectina de frutas",
+  "source_url": "https://www.continente.pt/produto/2232419.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 3045320087567, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "3023290043400": {
+  "fill": true,
+  "ingredients_text_pt": "LEITE magro, NATA, LEITE em pó magro, fermentos lácteos.",
+  "source_url": "https://www.continente.pt/produto/7187972.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 3023290043400, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "8445291345324": {
+  "fill": true,
+  "nutriments": {
+   "energy-kj_100g": 1837,
+   "energy-kcal_100g": 436,
+   "fat_100g": 12.3,
+   "saturated-fat_100g": 1.5,
+   "carbohydrates_100g": 72.6,
+   "sugars_100g": 3.1,
+   "fiber_100g": 2.5,
+   "proteins_100g": 7.5,
+   "salt_100g": 0.1
+  },
+  "source_url": "https://www.continente.pt/produto/7994129.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 8445291345324, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5600954502183": {
+  "fill": true,
+  "nutriments": {
+   "energy-kj_100g": 1656.86,
+   "energy-kcal_100g": 396,
+   "fat_100g": 1.9,
+   "saturated-fat_100g": 1.5,
+   "carbohydrates_100g": 92,
+   "sugars_100g": 88,
+   "fiber_100g": 2,
+   "proteins_100g": 1.9,
+   "salt_100g": 0.6
+  },
+  "source_url": "https://www.continente.pt/produto/7110625.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5600954502183, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601255322241": {
+  "fill": true,
+  "nutriments": {
+   "energy-kj_100g": 1510,
+   "energy-kcal_100g": 361,
+   "fat_100g": 1,
+   "saturated-fat_100g": 0,
+   "carbohydrates_100g": 80,
+   "sugars_100g": 0,
+   "fiber_100g": 1,
+   "proteins_100g": 8,
+   "salt_100g": 0
+  },
+  "source_url": "https://www.continente.pt/produto/8186669.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601255322241, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "8719200308848": {
+  "fill": true,
+  "nutriments": {
+   "energy-kj_100g": 615,
+   "energy-kcal_100g": 147,
+   "fat_100g": 15,
+   "saturated-fat_100g": 4.9,
+   "carbohydrates_100g": 2.5,
+   "sugars_100g": 1.2,
+   "proteins_100g": 0.8,
+   "salt_100g": 0.24
+  },
+  "source_url": "https://www.continente.pt/produto/8750708.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 8719200308848, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5603722521560": {
+  "fill": true,
+  "nutriments": {
+   "energy-kj_100g": 222,
+   "energy-kcal_100g": 55,
+   "fat_100g": 0.2,
+   "saturated-fat_100g": 0.2,
+   "carbohydrates_100g": 9,
+   "sugars_100g": 9,
+   "proteins_100g": 3.1,
+   "salt_100g": 0.09
+  },
+  "source_url": "https://www.continente.pt/produto/7855089.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5603722521560, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312110521": {
+  "fill": true,
+  "nutriments": {
+   "energy-kj_100g": 1341,
+   "energy-kcal_100g": 319,
+   "fat_100g": 2.3,
+   "saturated-fat_100g": 0.4,
+   "carbohydrates_100g": 55,
+   "sugars_100g": 20,
+   "fiber_100g": 22,
+   "proteins_100g": 8.6,
+   "salt_100g": 0
+  },
+  "source_url": "https://www.continente.pt/produto/8528237.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312110521, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312100300": {
+  "fill": true,
+  "nutriments": {
+   "energy-kj_100g": 1694.52,
+   "energy-kcal_100g": 405,
+   "fat_100g": 16.9,
+   "saturated-fat_100g": 2.1,
+   "carbohydrates_100g": 48.2,
+   "sugars_100g": 42.1,
+   "fiber_100g": 9.8,
+   "proteins_100g": 10,
+   "salt_100g": 0
+  },
+  "source_url": "https://www.continente.pt/produto/7330840.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312100300, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312046967": {
+  "fill": true,
+  "nutriments": {
+   "energy-kj_100g": 1359.8,
+   "energy-kcal_100g": 325,
+   "fat_100g": 8,
+   "saturated-fat_100g": 5.4,
+   "carbohydrates_100g": 56,
+   "sugars_100g": 56,
+   "fiber_100g": 0,
+   "proteins_100g": 6.9,
+   "salt_100g": 0.23
+  },
+  "source_url": "https://www.continente.pt/produto/4312757.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312046967, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601119260689": {
+  "fill": true,
+  "nutriments": {
+   "energy-kj_100g": 693,
+   "energy-kcal_100g": 166,
+   "fat_100g": 11,
+   "saturated-fat_100g": 2.3,
+   "carbohydrates_100g": 5.8,
+   "sugars_100g": 0.5,
+   "proteins_100g": 11,
+   "salt_100g": 2.9
+  },
+  "source_url": "https://www.continente.pt/produto/5787896.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601119260689, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "8445290554468": {
+  "fill": true,
+  "nutriments": {
+   "energy-kj_100g": 1799,
+   "energy-kcal_100g": 427,
+   "fat_100g": 11,
+   "saturated-fat_100g": 1.1,
+   "carbohydrates_100g": 74,
+   "sugars_100g": 1,
+   "fiber_100g": 2.5,
+   "proteins_100g": 6.7,
+   "salt_100g": 0.15
+  },
+  "source_url": "https://www.continente.pt/produto/7656584.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 8445290554468, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601557063149": {
+  "fill": true,
+  "nutriments": {
+   "energy-kj_100g": 697,
+   "energy-kcal_100g": 169,
+   "fat_100g": 17,
+   "saturated-fat_100g": 16,
+   "carbohydrates_100g": 2.5,
+   "sugars_100g": 0.5,
+   "proteins_100g": 1.5,
+   "salt_100g": 0.01
+  },
+  "source_url": "https://www.continente.pt/produto/7442957.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601557063149, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312110446": {
+  "fill": true,
+  "nutriments": {
+   "energy-kj_100g": 1207,
+   "energy-kcal_100g": 289,
+   "fat_100g": 1.8,
+   "saturated-fat_100g": 0.8,
+   "carbohydrates_100g": 25.5,
+   "sugars_100g": 9.6,
+   "fiber_100g": 38,
+   "proteins_100g": 24,
+   "salt_100g": 0.08
+  },
+  "source_url": "https://www.continente.pt/produto/8528074.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312110446, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601312106111": {
+  "fill": true,
+  "nutriments": {
+   "energy-kj_100g": 1686.15,
+   "energy-kcal_100g": 403,
+   "fat_100g": 6.1,
+   "saturated-fat_100g": 2.9,
+   "carbohydrates_100g": 86,
+   "sugars_100g": 69,
+   "fiber_100g": 0.5,
+   "proteins_100g": 1.6,
+   "salt_100g": 0.01
+  },
+  "source_url": "https://www.continente.pt/produto/7656674.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5601312106111, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5600619717945": {
+  "fill": true,
+  "nutriments": {
+   "energy-kj_100g": 1843,
+   "energy-kcal_100g": 441,
+   "fat_100g": 17.9,
+   "saturated-fat_100g": 2.2,
+   "carbohydrates_100g": 49.4,
+   "sugars_100g": 16,
+   "fiber_100g": 13.7,
+   "proteins_100g": 13.6,
+   "salt_100g": 0.14
+  },
+  "source_url": "https://www.continente.pt/produto/7941188.html",
+  "source_shop": "Continente",
+  "source_note": "Continente product page for barcode 5600619717945, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "8410376075953": {
+  "fill": true,
+  "ingredients_text_pt": "Cereais 73% (farinha de TRIGO, farinha de CENTEIO, farinha de milho, farinha de AVEIA, farinha integral de CEVADA, farinha de CEVADA malteada, farinha de arroz), açúcar, gordura vegetal (alto teor oleico de girassol) 15%, oligofructosa, gasificantes (carbonato ácido de sódio e carbonato ácido de amónio), sal, aroma natural.",
+  "source_url": "https://www.auchan.pt/pt/3899341.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 8410376075953, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "8410175100337": {
+  "fill": true,
+  "ingredients_text_pt": "Xarope de maltitol (edulcorante), crocantes de proteína de TRIGO 25% (proteína de TRIGO, farinha de TRIGO), AMENDOINS torrados, flocos de AVEIA inteiros 9%, óleo de palma, proteína de LEITE, óleo de coco, maltitol (edulcorante), cacau em pó com teor reduzido de gordura 2,7%, massa de cacau 2,6%, glicerol (humectante), aroma natural de cacau, sal, lecitinas (emulsificantes), aromas naturais. Pode conter FRUTOS SECOS.",
+  "nutriments": {
+   "energy-kj_100g": 1749,
+   "energy-kcal_100g": 420,
+   "fat_100g": 20.2,
+   "saturated-fat_100g": 12.2,
+   "carbohydrates_100g": 46.4,
+   "sugars_100g": 1.1,
+   "proteins_100g": 24.7,
+   "salt_100g": 0.28
+  },
+  "source_url": "https://www.auchan.pt/pt/4014008.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 8410175100337, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "8410175078179": {
+  "fill": true,
+  "ingredients_text_pt": "Puré de banana (70,3%), puré framboesa (22%), mirtilos (4%), flocos de AVEIA (3,6%) e sumo de limão a partir de concentrado.",
+  "source_url": "https://www.auchan.pt/pt/3352770.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 8410175078179, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "7613033664175": {
+  "fill": true,
+  "ingredients_text_pt": "100% CAFÉ TORRADO E MOÍDO",
+  "source_url": "https://www.auchan.pt/pt/3518141.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 7613033664175, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5607238034910": {
+  "fill": true,
+  "ingredients_text_pt": "Cereja preta e sumo concentrado de cereja, água, edulcorantes (xarope de sorbitol, glicosídeos provenientes de esteviol, sucralose e acessulfame-k), gelificante (pectina e cloreto de cálcio), acidificante (ácido cítrico) e conservante (sorbato de potássio).",
+  "source_url": "https://www.auchan.pt/pt/3522439.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5607238034910, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5605173300039": {
+  "fill": true,
+  "ingredients_text_pt": "Maçã (100%)",
+  "source_url": "https://www.auchan.pt/pt/1184200.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5605173300039, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5604172000735": {
+  "fill": true,
+  "ingredients_text_pt": "100% Água Mineral Natural",
+  "source_url": "https://www.auchan.pt/pt/3295713.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5604172000735, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5603722524998": {
+  "fill": true,
+  "ingredients_text_pt": "LEITE pasteurizado desnatado, água, proteína de colagénio hidrolisada (origem bovina): 2,3%, gelatina (origem bovina): 1,2%, aroma, corantes: curcumina e complexos cúpricos de clorofilas e clorofilinas, vitamina C, fermentos lácteos e edulcorantes: sucralose e acessulfame K.",
+  "source_url": "https://www.auchan.pt/pt/4011147.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5603722524998, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5603722523137": {
+  "fill": true,
+  "ingredients_text_pt": "Nata (20% M.G.) 97,3%, condimento: amido modificado, dextrose, xarope de glicose, caldo [proteína vegetal hidrolizada (milho e colza), sal, óleo de girassol], cogumelos secos, especiarias: paprika, pimenta e alho, aroma de fumo, aromas e extrato de levedura",
+  "source_url": "https://www.auchan.pt/pt/3668592.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5603722523137, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5603722517419": {
+  "fill": true,
+  "ingredients_text_pt": "Leite",
+  "source_url": "https://www.auchan.pt/pt/2897173.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5603722517419, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601607078291": {
+  "fill": true,
+  "ingredients_text_pt": "Proteína isolada de ervilha (89%), aromas, proteína concentrada de arroz (3%), beterraba em pó (Beta vulgaris, raiz), Kombucha (1%), espessante (goma xantana), bromelaína (Ananas comosus, talo) (0,3%), edulcorante (sucralose, glicosídeos de esteviol provenientes de estévia). Pode conter vestígios de GLÚTEN, LEITE E SULFITOS.",
+  "source_url": "https://www.auchan.pt/pt/3723871.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5601607078291, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601254004711": {
+  "fill": true,
+  "ingredients_text_pt": "Bicarbonato de Sódio",
+  "source_url": "https://www.auchan.pt/pt/15105.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5601254004711, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601050038811": {
+  "fill": true,
+  "ingredients_text_pt": "LEITE desnatado pasteurizado, concentrado de sólidos LÁCTEOS reconstituído, aromas, fermentos láticos e edulcorantes (acessulfame K e sucralose). Pode conter CEREAIS COM GLÚTEN, FRUTOS DE CASCA RIJA e SEMENTES DE SÉSAMO.",
+  "source_url": "https://www.auchan.pt/pt/3994309.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5601050038811, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5000116125876": {
+  "fill": true,
+  "ingredients_text_pt": "Grão-de-bico (62%), cebola frita (cebola, óleo de colza), semolina de TRIGO duro, óleo de colza, salsa, cebola, alho, fermento em pó (levedante químico: difosfato disódico e bicarbonato de sódio, amido de milho, carbonato de cálcio), sal, cominhos, estabilizante: metilcelulose, extrato de coentros, aroma natural. Pode conter AIPO.",
+  "source_url": "https://www.auchan.pt/pt/3228916.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5000116125876, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "8719200279797": {
+  "fill": true,
+  "ingredients_text_pt": "óleos vegetais (girassol, colza em proporções variáveis), gordura de coco, água, sal marinho (1.7%), preparado de favas, emulsionante (lecitina de girassol), aromas naturais, corante (carotenos).",
+  "source_url": "https://www.auchan.pt/pt/3743147.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 8719200279797, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "8445291099418": {
+  "fill": true,
+  "ingredients_text_pt": "Café Torrado Moido",
+  "source_url": "https://www.auchan.pt/pt/3115014.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 8445291099418, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "8423207207256": {
+  "fill": true,
+  "ingredients_text_pt": "Chocolate com LEITE (60%) (açúcar, manteiga de cacau, pasta de cacau, LEITE magro em pó, MANTEIGA ANHIDRA, emulsionante: LECITINA DE SOJA, aromas), cereais (32%) (farinha de milho, farinha de arroz, farinha de trigo sarraceno), fibras alimentares (fibra de ervilha, fibra de acácia, fibra de bambú), açúcar, sal, emulsionante: LECITINA DE SOJA, vitaminas (B3, E, B5, A, D, B6, B12, B1, B2, B9 - ácido fólico, biotina).",
+  "source_url": "https://www.auchan.pt/pt/1182513.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 8423207207256, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5607233665492": {
+  "fill": true,
+  "ingredients_text_pt": "Farinha de TRIGO, água, levedura, óleo de girassol, açúcar, sal, emulsionantes: E 471 e E 481 (contêm TRIGO), conservantes (E 282, E 200), estabilizador: goma guar (contém TRIGO), aroma, agente de tratamento da farinha: ácido ascórbico (contém TRIGO). Pode conter SÉSAMO, LEITE, SOJA.",
+  "nutriments": {
+   "energy-kj_100g": 1141,
+   "energy-kcal_100g": 270,
+   "fat_100g": 3.3,
+   "saturated-fat_100g": 1,
+   "carbohydrates_100g": 49,
+   "sugars_100g": 3.5,
+   "fiber_100g": 3.9,
+   "proteins_100g": 9.1,
+   "salt_100g": 0.96
+  },
+  "source_url": "https://www.auchan.pt/pt/2733910.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5607233665492, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5604172000896": {
+  "fill": true,
+  "ingredients_text_pt": "100% Água Mineral Natural",
+  "source_url": "https://www.auchan.pt/pt/4022950.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5604172000896, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5603722524950": {
+  "fill": true,
+  "ingredients_text_pt": "LEITE pasteurizado desnatado, água, proteína de colagénio hidrolisada (origem bovina): 2,3%, gelatina (origem bovina): 1,2%, aroma, corantes: curcumina e complexos cúpricos de clorofilas e clorofilinas, vitamina C, fermentos lácteos e edulcorantes: sucralose e acessulfame K.",
+  "source_url": "https://www.auchan.pt/pt/4011149.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5603722524950, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5603722509759": {
+  "fill": true,
+  "ingredients_text_pt": "Leite parcialmente desnatado (M.G. 1,1%), açúcar, cacau (1,5%), estabilizador (E-407), aroma de baunilha e sal.",
+  "source_url": "https://www.auchan.pt/pt/1047698.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5603722509759, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5603032005057": {
+  "fill": true,
+  "ingredients_text_pt": "água, aveia desidratada, brownies (edulcorante, água, farinha de TRIGO, gordura vegetal de coco, cacau em pó, GLÚTEN TRIGO, sal), cacau em pó, maltitol, eritritol, sorbitol, gordura vegetal de coco, amido modificado, maltodextrina, inulina, mono e diglicéridos de ácidos gordos, alginato de sódio, pectina, carragenina, goma de celulose, fosfato dipotássico, proteínas vegetais, xarope de glucose, farinha de SOJA, aromatizante natural, extrato de stevia",
+  "source_url": "https://www.auchan.pt/pt/3903976.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5603032005057, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601255110176": {
+  "fill": true,
+  "ingredients_text_pt": "Feijão Preto seco",
+  "source_url": "https://www.auchan.pt/pt/213241.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5601255110176, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601002125644": {
+  "fill": true,
+  "ingredients_text_pt": "Atum (65%), óleo de girassol (34%) e sal.",
+  "source_url": "https://www.auchan.pt/pt/3871046.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5601002125644, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601002061577": {
+  "fill": true,
+  "ingredients_text_pt": "Manteiga (LEITE), água, proteínas do LEITE, preparado em pó [gelatina, amido de batata modificado (estabilizadores: E 1414, E 466)], sal (1,4%), conservante (sorbato de potássio), regulador de acidez (ácido lático), corante (betacaroteno)",
+  "source_url": "https://www.auchan.pt/pt/719424.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5601002061577, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5600961175073": {
+  "fill": true,
+  "ingredients_text_pt": "Maltodextrina, Aromas, Acidificante (Ácido cítrico), Acidificante (Ácido málico), Espessante (Goma de Guar), Regulador de acidez (Fosfatos de Cálcio), Concentrado de cártamo e limão (Maltodextrina, Concentrado de cártamo e limão, Acidificante (Ácido cítrico)), Ácido L-Ascórbico, Espessante (Goma Arábica), Edulcorante (Acessulfame K), Edulcorante (Sucralose), Regulador de acidez (Citratos de Sódio), Edulcorante (Glicosídeos de Esteviol provenientes de Estévia).",
+  "source_url": "https://www.auchan.pt/pt/3570798.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5600961175073, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5000112686814": {
+  "fill": true,
+  "ingredients_text_pt": "Água, açúcar, dióxido de carbono, corante caramelo E150d, acidificante E338 e aromas naturais",
+  "source_url": "https://www.auchan.pt/pt/4014665.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5000112686814, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "3021761207214": {
+  "fill": true,
+  "ingredients_text_pt": "Maçã 59,9%, pêra 40,0%, sumo de limão concentrado",
+  "source_url": "https://www.auchan.pt/pt/3237190.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 3021761207214, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "8445291133778": {
+  "fill": true,
+  "ingredients_text_pt": "100% Café torrado e moído",
+  "source_url": "https://www.auchan.pt/pt/3802124.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 8445291133778, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "8436048966350": {
+  "fill": true,
+  "ingredients_text_pt": "Farinhas (55%) de (TRIGO, arroz, aveia, CEVADA, centeio), açúcar, gordura vegetal (antioxidantes: E304, E306), cacau magro em pó (6,7%), mel, levedantes químicos (bicarbonato de amónio, bicarbonato de sódio), farelo de TRIGO, sal, dextrose, LEITE em pó, minerais (cálcio e fosforo proveniente do LEITE), aromas, emulsionante (lecitina de SOJA), lactose, proteínas do leite, vitaminas e ferro. Pode conter vestígios de Ovos.",
+  "nutriments": {
+   "energy-kj_100g": 1890,
+   "energy-kcal_100g": 450,
+   "fat_100g": 15,
+   "saturated-fat_100g": 4.1,
+   "carbohydrates_100g": 69,
+   "sugars_100g": 26,
+   "fiber_100g": 4.3,
+   "proteins_100g": 7.5,
+   "salt_100g": 1.3
+  },
+  "source_url": "https://www.auchan.pt/pt/580072.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 8436048966350, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "8410063095219": {
+  "fill": true,
+  "ingredients_text_pt": "PESCADA (58%), farinha de arroz e milho, óleo vegetal (girassol ou colza), água, amido, sémola de milho, proteína de ervilha, alho em pó, dextrose de milho, fibra vegetal, sal, espessante (goma xantana), aroma de limão, especiarias (pimentão e curcuma), corante (caramelo natural). Pode conter vestígios de: CRUSTÁCEOS, OVO, SOJA, LEITE e MOLUSCOS.",
+  "source_url": "https://www.auchan.pt/pt/3774911.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 8410063095219, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "7891000457092": {
+  "fill": true,
+  "ingredients_text_pt": "açúcar, gordura de palma e/ou gordura de Karité, AMENDOIM, pasta de cacau, manteiga de cacau, LEITE gordo em pó, xarope de glucose, farinha de TRIGO enriquecida (pirofosfato férrico, ácido fólico, tiamina, riboflavina, niacina e óxido de zinco), banana desidratada, cacau em pó, matéria gorda láctea anidra (LEITE), coco ralado, CASTANHA-DE-CAJU, LEITE condensado, amido, sal, CASTANHA-DO-BRASIL, AVELÃ, AMÊNDOA, clara de OVO, emulsionantes: lecitina de SOJA, mono e diglicéridos de ácidos gordos e polirricinoleato de poliglicerol, humidificante sorbitol e glicerol, hidrogenocarbonato de sódio, estabilizador: pectinas, aromas e regulador de acidez ácido cítrico. PODE CONTER VESTÍGIOS DE AVEIA, CENTEIO E NOZES",
+  "nutriments": {
+   "energy-kj_100g": 2113,
+   "energy-kcal_100g": 503,
+   "fat_100g": 25.6,
+   "saturated-fat_100g": 13.5,
+   "carbohydrates_100g": 61.7,
+   "sugars_100g": 54,
+   "proteins_100g": 4.7,
+   "salt_100g": 0.1
+  },
+  "source_url": "https://www.auchan.pt/pt/4038542.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 7891000457092, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5604443045038": {
+  "fill": true,
+  "ingredients_text_pt": "Farinha de TRIGO, água, 3% massa de TRIGO fermentada (água, farinha de TRIGO, cultura de massa fermentada e levedura), óleo de colza, açúcar, levedura, sal, conservantes (propionato de cálcio, ácido sórbico), vinagre. Pode conter vestígios de soja, ovo, leite, tremoço, mostarda, sulfitos e sementes de sésamo.",
+  "source_url": "https://www.auchan.pt/pt/3925082.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5604443045038, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5604321002375": {
+  "fill": true,
+  "ingredients_text_pt": "Polpa de marmelo, edulcorantes: maltitol, fibra (inulina), espessante: carragenina, acidificante: ácido cítrico, conservante: benzoato de sódio, edulcorante: sucralose.",
+  "source_url": "https://www.auchan.pt/pt/631598.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5604321002375, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5603722525711": {
+  "fill": true,
+  "ingredients_text_pt": "LEITE de vaca pasteurizada, NATA pasteurizada, FERMENTOS LÁCTEOS, cloreto de cálcio, conservante: E252, coalho e sal.",
+  "source_url": "https://www.auchan.pt/pt/4065529.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5603722525711, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5603722520433": {
+  "fill": true,
+  "ingredients_text_pt": "Leite magro filtrado, estabilizadores: E 460 e E 466, aromas, edulcorantes: sucralose e acessulfame K, corante: ácido carmínico, carmina",
+  "source_url": "https://www.auchan.pt/pt/3370579.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5603722520433, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5603722501937": {
+  "fill": true,
+  "ingredients_text_pt": "Leite magro, cacau (1,5%), açúcar, estabilizador: E 407, sal, edulcorantes: ciclamato de sódio e acessulfame k e aroma.",
+  "source_url": "https://www.auchan.pt/pt/642706.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5603722501937, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5602132651256": {
+  "fill": true,
+  "ingredients_text_pt": "Mel de Rosmaninho (100%)",
+  "source_url": "https://www.auchan.pt/pt/965390.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5602132651256, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601771028054": {
+  "fill": true,
+  "ingredients_text_pt": "NATAS pasteurizadas, sal.",
+  "source_url": "https://www.auchan.pt/pt/56202.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5601771028054, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601557068274": {
+  "fill": true,
+  "ingredients_text_pt": "Flocos crocantes de AVEIA integral (96%) (Flocos de AVEIA integral (64,5%), Açúcar, Arroz extrudido (8%) (Farinha de arroz, Açúcar, GLÚTEN de TRIGO, Farinha de malte (CEVADA e TRIGO) e Sal), Óleo vegetal de palma, Mel (5%), Farinha de TRIGO e sal), Mistura de Frutos Vermelhos liofilizados (4%) (Morango, Groselha, Amora e Framboesa em proporções variáveis).",
+  "source_url": "https://www.auchan.pt/pt/3756555.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5601557068274, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601286207579": {
+  "fill": true,
+  "ingredients_text_pt": "Sêmola de TRIGO duro e OVO (16,7%).",
+  "source_url": "https://www.auchan.pt/pt/523374.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5601286207579, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601050036633": {
+  "fill": true,
+  "ingredients_text_pt": "Iogurte açucarado (82 %) [LEITE pasteurizado, NATA pasteurizada, açúcar (8%), LEITE desnatado em pó, proteínas do LEITE e fermentos lácticos] e Preparado de caramelo (18%) [água, açúcar, caramelo com LEITE (15%) (xarope de glucose frutose, açúcar, água e LEITE condensado açucarado), caramelo (4%) (açúcar e água), amido modificado, MANTEIGA, sal, espessante (carragenina), emulsionante (E 471), aroma, xarope de açúcar queimado e regulador de acidez (ácido lático)]. Pode conter vestígios de cereais com GLÚTEN, FRUTOS DE CASCA RIJA e OVO.",
+  "source_url": "https://www.auchan.pt/pt/2210580.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5601050036633, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601050033779": {
+  "fill": true,
+  "ingredients_text_pt": "LEITE pasteurizado parcialmente desnatado, açúcar, SORO DE LACTOSE concentrada reconstituído, farelo de TRIGO (0,15%), farinha de TRIGO integral (0,15%), aromas, bifidobactérias e fermentos lácticos activos. Pode conter vestígios de outros CEREAIS com GLÚTEN e sementes de SÉSAMO.",
+  "source_url": "https://www.auchan.pt/pt/877711.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5601050033779, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601049214332": {
+  "fill": true,
+  "ingredients_text_pt": "NATA, açúcar: 8,5%, LEITE em pó magro, emulsionante: E 472b, regulador de acidez: E 339ii, estabilizador: E 407",
+  "source_url": "https://www.auchan.pt/pt/10682.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5601049214332, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601002124227": {
+  "fill": true,
+  "ingredients_text_pt": "TRIGO integral (63 %), sêmea de TRIGO, açúcar, extrato de malte de CEVADA, sal, emulsionante (mono e diglicerídeos de ácidos gordos), vitaminas (tiamina (B1), riboflavina (B2), niacina (B3), ácido pantoténico (B5), B6, biotina (B8), ácido fólico (B9) e B12) e ferro. Pode conter vestígios de LEITE e FRUTOS DE CASCA RIJA.",
+  "nutriments": {
+   "energy-kj_100g": 1517,
+   "energy-kcal_100g": 360,
+   "fat_100g": 2.9,
+   "saturated-fat_100g": 0.8,
+   "carbohydrates_100g": 63,
+   "sugars_100g": 15,
+   "fiber_100g": 19,
+   "proteins_100g": 11,
+   "salt_100g": 0.8
+  },
+  "source_url": "https://www.auchan.pt/pt/3857307.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5601002124227, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601002114099": {
+  "fill": true,
+  "ingredients_text_pt": "LEITE",
+  "source_url": "https://www.auchan.pt/pt/3045094.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5601002114099, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601002109552": {
+  "fill": true,
+  "ingredients_text_pt": "Farinha de TRIGO (GLÚTEN) (57%), água, óleo de girassol, OVO líquido pasteurizado, açúcar, LEITE em pó gordo (2,8%), aroma natural de baunilha (contém álcool), levedura, emulsionante (E 471), sal, GLÚTEN de TRIGO, espessante (E 466), aroma, antioxidante (E 300) e proteínas do LEITE. Pode conter vestígios de SOJA.",
+  "source_url": "https://www.auchan.pt/pt/857329.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5601002109552, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5000112686715": {
+  "fill": true,
+  "ingredients_text_pt": "Água, dióxido de carbono, corante caramelo E-150d, edulcorantes: ciclamato de sódio, acessulfame K e aspartame, acidificante ácido fosfórico, aromas e regulador de acidez citrato de sódio.",
+  "source_url": "https://www.auchan.pt/pt/4019096.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5000112686715, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "8435257026459": {
+  "fill": true,
+  "ingredients_text_pt": "LEITE magro, açúcar, aroma, fermentos lácteos",
+  "nutriments": {
+   "energy-kj_100g": 272,
+   "energy-kcal_100g": 64,
+   "fat_100g": 0.5,
+   "saturated-fat_100g": 0.1,
+   "carbohydrates_100g": 13,
+   "sugars_100g": 13,
+   "proteins_100g": 2.8,
+   "salt_100g": 0.11
+  },
+  "source_url": "https://www.auchan.pt/pt/2134819.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 8435257026459, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "8434165444850": {
+  "fill": true,
+  "ingredients_text_pt": "Bolacha [farinha de TRIGO, açúcar, óleo de girassol com alto teor em ácido oleico, xarope de glicose e frutose, levedantes (carbonatos de amónio e sódio), emulsionante: lecitina (contém TRIGO), aromas, corante: E150d (contém SULFITOS), agente de tratamento da farinha (METABISSULFITO de sódio), sal], Creme Nocilla (39%) [açúcar, óleo de girassol alto oleico, cacau magro em pó, amido, pasta de AVELÃ, emulsionantes (lecitina e E476), antioxidante (E 306)], aromas, chips de cereais 8,5% (milho, arroz, CEVADA, açúcar, extrato de malte de CEVADA, sal). Pode conter LEITE, SOJA, OUTROS FRUTOS DE CASCA RIJA, OVOS.",
+  "source_url": "https://www.auchan.pt/pt/999683.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 8434165444850, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "8414100381631": {
+  "fill": true,
+  "ingredients_text_pt": "água, açúcar, dióxido de carbono, acidificante: ácido cítrico, aromas naturais, edulcorantes: ciclamato de sódio e sal de sódio da sacarina, aroma quinino.",
+  "source_url": "https://www.auchan.pt/pt/4012409.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 8414100381631, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "8410191787130": {
+  "fill": true,
+  "ingredients_text_pt": "Pasta de tâmara (61%), amendoim torrado (38%) e sal marinho. Pode conter vestígios de OVO, LEITE, SOJA, FRUTOS DE CASCA RIJA, SULFITOS e SEMENTES DE SÉSAMO",
+  "source_url": "https://www.auchan.pt/pt/3693780.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 8410191787130, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "8002670011050": {
+  "fill": true,
+  "ingredients_text_pt": "Soro de LEITE pasteurizado (LEITE de vaca), NATA pasteurizada (LEITE de vaca), sal, regulador de acidez: E 330.",
+  "source_url": "https://www.auchan.pt/pt/4009909.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 8002670011050, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5609092019270": {
+  "fill": true,
+  "ingredients_text_pt": "Morango (80%) e Açúcar",
+  "source_url": "https://www.auchan.pt/pt/2610855.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5609092019270, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5609060807274": {
+  "fill": true,
+  "ingredients_text_pt": "AÇUCAR, AMIDO MILHO, CACAU EM PÓ MAGRO",
+  "source_url": "https://www.auchan.pt/pt/3695549.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5609060807274, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5608394604016": {
+  "fill": true,
+  "ingredients_text_pt": "Água de coco.",
+  "source_url": "https://www.auchan.pt/pt/3986224.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5608394604016, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5607238035436": {
+  "fill": true,
+  "ingredients_text_pt": "Framboesa, água, edulcorantes (xarope de maltitol, sacarose), concentrado de arónia, gelificante (pectina de frutas), regulador de acidez (ácido citríco), conservante (sorbato de potássio) e agente de endurecimento (cloreto de cálcio)",
+  "source_url": "https://www.auchan.pt/pt/3738210.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5607238035436, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5607238032190": {
+  "fill": true,
+  "ingredients_text_pt": "Morango, Framboesa, Cereja, Groselha, açucar, gelificante (pectina citricos), sumo de limão a partir de concentrado.",
+  "source_url": "https://www.auchan.pt/pt/2705778.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5607238032190, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5607238032176": {
+  "fill": true,
+  "ingredients_text_pt": "Tomate, açúcar, gelificante (pectina de cítricos) e sumo de limão a partir de concentrado.",
+  "source_url": "https://www.auchan.pt/pt/3793561.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5607238032176, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5605336681012": {
+  "fill": true,
+  "ingredients_text_pt": "Tomate",
+  "source_url": "https://www.auchan.pt/pt/2487404.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5605336681012, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5605173300077": {
+  "fill": true,
+  "ingredients_text_pt": "Maçã (100%)",
+  "source_url": "https://www.auchan.pt/pt/1184189.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5605173300077, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5603722525599": {
+  "fill": true,
+  "ingredients_text_pt": "Água, chá verde matcha: 0,1%, sumo de limão, aroma natural de menta e outros aromas naturais, regulador de acidez: ácido cítrico, antioxidante: ácido ascórbico, edulcorantes: sucralose e acessulfame K e conservantes: E 202 e E 242.",
+  "source_url": "https://www.auchan.pt/pt/4011716.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5603722525599, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5603722525216": {
+  "fill": true,
+  "ingredients_text_pt": "LEITE pasteurizado meio-gordo, proteínas lácteas, fermentos de Kefir e outros fermentos lácteos.",
+  "source_url": "https://www.auchan.pt/pt/4011584.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5603722525216, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5603697272139": {
+  "fill": true,
+  "ingredients_text_pt": "Farinha de TRIGO, OVO em pó 2%, sal.",
+  "source_url": "https://www.auchan.pt/pt/3326493.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5603697272139, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5603697270272": {
+  "fill": true,
+  "ingredients_text_pt": "100% óleo de coco virgem extraído a frio.",
+  "source_url": "https://www.auchan.pt/pt/4012292.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5603697270272, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5603089007134": {
+  "fill": true,
+  "ingredients_text_pt": "NATA (M.G. 20%) e estabilizador: E407.",
+  "source_url": "https://www.auchan.pt/pt/2221801.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5603089007134, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5602364000075": {
+  "fill": true,
+  "ingredients_text_pt": "Água, sumo de frutos e vegetais proveniente de concentrados (15%) (laranja (5,5%), cenoura (4%), limão, maçã), açúcar, frutose, vitaminas C, E e Provitamina A (beta-caroteno), regulador de acidez: ácido cítrico, conservante: sorbato de potássio, edulcorantes: acessulfame K e sucralose, aromas.",
+  "source_url": "https://www.auchan.pt/pt/4013279.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5602364000075, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601883002034": {
+  "fill": true,
+  "ingredients_text_pt": "Leite meio gordo",
+  "source_url": "https://www.auchan.pt/pt/3103721.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5601883002034, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601557068410": {
+  "fill": true,
+  "ingredients_text_pt": "CROCANTE DE LENTILHA (78%) [FARINHA DE LENTILHA (38%), FARINHA DE ARROZ, FLOCOS DE BATATA, FÉCULA DE BATATA E AMIDO DE MILHO], MISTURA DE ESPECIARIAS COM SABOR A QUEIJO E TRUFAS (12%) [MALTODEXTRINA, SAL, XAROPE DE AMIDO, AÇÚCAR, EXTRATO DE LEVEDURA, CEBOLA, ESPECIARIAS, EXTRATO DE ESPECIARIAS (PAPRICA), REGULADOR DE ACIDEZ (ÁCIDO CÍTRICO), AROMATIZANTE E TRUFA (0,02%)] E ÓLEO DE COLZA.",
+  "source_url": "https://www.auchan.pt/pt/3819797.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5601557068410, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601517360851": {
+  "fill": true,
+  "ingredients_text_pt": "Água, açúcar, tomate, concentrado de tomate, xarope de glicose-frutose, vinagre de álcool, cebola, amido modificado, pimento, sal, azeite virgem, espessante (goma xantana), conservantes (sorbato de potássio, benzoato de sódio), regulador de acidez (ácido cítrico), erva aromática.",
+  "source_url": "https://www.auchan.pt/pt/2167121.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5601517360851, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601511001019": {
+  "fill": true,
+  "ingredients_text_pt": "LEITE de vaca e ovelha pasteurizado, fermentos LÁCTEOS, cloreto de cálcio, coalho e sal.",
+  "source_url": "https://www.auchan.pt/pt/3307210.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5601511001019, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601319063677": {
+  "fill": true,
+  "ingredients_text_pt": "100% xarope de ácer",
+  "source_url": "https://www.auchan.pt/pt/3741751.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5601319063677, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601286261199": {
+  "fill": true,
+  "ingredients_text_pt": "Sêmola de TRIGO duro, glúten de TRIGO. Pode conter vestígios de SOJA e MOSTARDA.",
+  "source_url": "https://www.auchan.pt/pt/4062912.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5601286261199, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601254028175": {
+  "fill": true,
+  "ingredients_text_pt": "Lentilhas",
+  "source_url": "https://www.auchan.pt/pt/801720.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5601254028175, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601226042031": {
+  "fill": true,
+  "ingredients_text_pt": "LEITE (M.G. 0,7%), cacau magro em pó (1%), sal, edulcorantes: acessulfame K e sucralose, estabilizador: carragenina e aroma.",
+  "nutriments": {
+   "energy-kj_100g": 175,
+   "energy-kcal_100g": 41,
+   "fat_100g": 0.8,
+   "saturated-fat_100g": 0.4,
+   "carbohydrates_100g": 10,
+   "sugars_100g": 10,
+   "proteins_100g": 3.3,
+   "salt_100g": 0.17
+  },
+  "source_url": "https://www.auchan.pt/pt/1171926.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5601226042031, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601050038033": {
+  "fill": true,
+  "ingredients_text_pt": "Leite desnatado pasteurizado, açúcar, leite desnatado em pó, amido de milho, aroma a morango, concentrado de cenoura negra e fermentos láticos. Pode conter cereais com glúten, frutos de casca rija e sementes de sésamo.",
+  "nutriments": {
+   "energy-kj_100g": 216,
+   "energy-kcal_100g": 52,
+   "fat_100g": 0,
+   "saturated-fat_100g": 0,
+   "carbohydrates_100g": 9.9,
+   "sugars_100g": 9.9,
+   "proteins_100g": 3,
+   "salt_100g": 0.09
+  },
+  "source_url": "https://www.auchan.pt/pt/3625196.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5601050038033, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601050037555": {
+  "fill": true,
+  "ingredients_text_pt": "Leite desnatado, água, nata pasteurizada, leite em pó desnatado, frutose, açúcar, xarope de oligofrutose, aveia integral (1,5%), nozes (1%), bifidobactérias e fermentos láticos, aromas e corante (caramelo simples). Pode conter vestígios de outros cereais com glúten e frutos de casca rija.",
+  "source_url": "https://www.auchan.pt/pt/3365427.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5601050037555, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601024600112": {
+  "fill": true,
+  "ingredients_text_pt": "Vinagre de vinho, mosto de uva concentrado, corante (caramelo sulfitico de amónia) e conservante (dióxido de enxofre).",
+  "source_url": "https://www.auchan.pt/pt/1090504.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5601024600112, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601019006172": {
+  "fill": true,
+  "ingredients_text_pt": "Tomate (99%), alho (0,3%), cebola (0,6%), regulador de acidez: ácido cítrico.",
+  "source_url": "https://www.auchan.pt/pt/3913033.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5601019006172, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601002108029": {
+  "fill": true,
+  "ingredients_text_pt": "Água, gelatina (1,7%), reguladores de acidez (E 331iii, E 330 e E 297), aroma, corantes (E 163 e E 160ai), edulcorantes (E 955).",
+  "source_url": "https://www.auchan.pt/pt/2185219.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5601002108029, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601002099600": {
+  "fill": true,
+  "ingredients_text_pt": "Farinha de TRIGO (GLÚTEN), gordura de palma (antioxidantes (E 306, E 304)), açúcar, sal, extracto de malte de CEVADA (GLÚTEN), levedura, levedante (hidrogenocarbonato de sódio), agente de tratamento da farinha (METABISSULFITO de sódio). Pode conter vestígios de OVO, SOJA E LEITE.",
+  "source_url": "https://www.auchan.pt/pt/56527.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5601002099600, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5600849430492": {
+  "fill": true,
+  "ingredients_text_pt": "89,3% Kefir (Leite inteiro de vaca (origem: Portugal) pasteurizado e fermentado, grãos de kefir e outros fermentos Lácteos); 10,7% Preparado de morango (água, morango, sacarose, puré concentrado de morango, amido modificado de milho, concentrado sumo de cenoura negra, espessante (pectina), conservante (ácido citrico), aroma natural).",
+  "nutriments": {
+   "energy-kj_100g": 327.6,
+   "energy-kcal_100g": 78,
+   "fat_100g": 3.3,
+   "saturated-fat_100g": 2.3,
+   "carbohydrates_100g": 8.7,
+   "sugars_100g": 7.2,
+   "proteins_100g": 3.4,
+   "salt_100g": 0.1
+  },
+  "source_url": "https://www.auchan.pt/pt/2900120.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5600849430492, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5600760622051": {
+  "fill": true,
+  "ingredients_text_pt": "Edulcorante (maltitol), matriz proteica (proteína de ervilha, proteína de soja), chocolate negro [pasta de cacau, edulcorante (maltitol), manteiga de cacau, emulsionantes (lecitina de girassol, E 476), aromatizante], manteiga de cacau, crocantes de proteína (proteína isolada de soja, cacau em pó, amido de tapioca), FOS (fruto-oligossacarídeos), aromatizante, sal, framboesas liofilizadas.",
+  "source_url": "https://www.auchan.pt/pt/3487969.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5600760622051, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5600744051174": {
+  "fill": true,
+  "ingredients_text_pt": "Farinha de TRIGO, açúcar, óleos vegetais (girassol, SOJA em proporções variáveis), OVOS, humidificantes: água, xarope de glucose-frutose, glicerol, xarope de sorbitol; cacau em pó magro (3%), levedantes: difosfato dissódico, bicarbonato de sódio; conservantes: propionato de sódio, ácido sórbico; espessante: goma de guar; aroma, regulador de acidez: ácido cítrico. Pode conter vestígios de LEITE.",
+  "source_url": "https://www.auchan.pt/pt/3506421.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5600744051174, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5600382220994": {
+  "fill": true,
+  "ingredients_text_pt": "Reguladores de Acidez: Ácido Cítrico, Bicarbonato de Sódio; Vitamina C (Ácido L-Ascórbico); Edulcorante: Sorbitol; Sumo Concentrado de Laranja (Fruto); Aroma; Edulcorantes: Acessulfame K, Sucralose.",
+  "source_url": "https://www.auchan.pt/pt/2700158.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5600382220994, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5600308050193": {
+  "fill": true,
+  "ingredients_text_pt": "64% de Açaí biológico, água, edulcorante (maltitol), fibra de chicória, emulsionante (mono- e diglicéridos de ácidos gordos), estabilizador (alginato de sódio, carragenina, goma de celulose, goma de guar e goma de alfarroba), acidificante (ácido cítrico), extrato natural de Guaraná (0,02%), aromas, edulcorantes (sucralose e glicosídeos de esteviol).",
+  "source_url": "https://www.auchan.pt/pt/3341119.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5600308050193, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "3596710432639": {
+  "fill": true,
+  "ingredients_text_pt": "Pepinos (contém SULFITOS), água, vinagre de álcool 4,6%, cebolas 3,7%, sal, sementes de MOSTARDA, estragão, aroma natural.",
+  "source_url": "https://www.auchan.pt/pt/2381821.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 3596710432639, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "3023290075616": {
+  "fill": true,
+  "ingredients_text_pt": "Leite, leite magro, açúcar, chocolate branco (4,5%) [açúcar, manteiga de cacau, leite em pó, leite em pó magro, aroma natural de baunilha, emulsionante (lecitina de soja)], chocolate de leite (2,1%) [açúcar, leite em pó, manteiga de cacau, pasta de cacau, soro de leite em pó, emulsionante (lecitina de soja), aroma natural de baunilha], leite em pó magro, cacau magro em pó, gelatina, caramelo (açúcar, água, xarope de glucose), chocolate [pasta de cacau, açúcar, emulsionante (lecitina de soja), aroma natural de baunilha], emulsionante (E472b), amido, espessantes (goma de alfarroba, alginato de sódio), aromas, regulador de acidez (E524), sumo concentrado de cenoura.",
+  "source_url": "https://www.auchan.pt/pt/3602331.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 3023290075616, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "8411585029973": {
+  "fill": true,
+  "nutriments": {
+   "energy-kj_100g": 3019,
+   "energy-kcal_100g": 734,
+   "fat_100g": 81,
+   "saturated-fat_100g": 55,
+   "carbohydrates_100g": 0.8,
+   "sugars_100g": 0.8,
+   "proteins_100g": 0.5,
+   "salt_100g": 1.4
+  },
+  "source_url": "https://www.auchan.pt/pt/3939219.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 8411585029973, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "8435257047713": {
+  "fill": true,
+  "nutriments": {
+   "energy-kj_100g": 296,
+   "energy-kcal_100g": 70,
+   "fat_100g": 0.4,
+   "saturated-fat_100g": 0.1,
+   "carbohydrates_100g": 13.6,
+   "sugars_100g": 13.6,
+   "proteins_100g": 2.9,
+   "salt_100g": 0.12
+  },
+  "source_url": "https://www.auchan.pt/pt/2802949.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 8435257047713, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5603722525872": {
+  "fill": true,
+  "nutriments": {
+   "energy-kj_100g": 358,
+   "energy-kcal_100g": 86,
+   "fat_100g": 3.9,
+   "saturated-fat_100g": 3.7,
+   "carbohydrates_100g": 12,
+   "sugars_100g": 7.9,
+   "fiber_100g": 0.2,
+   "proteins_100g": 0.5,
+   "salt_100g": 0.02
+  },
+  "source_url": "https://www.auchan.pt/pt/4036292.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5603722525872, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5603722522291": {
+  "fill": true,
+  "nutriments": {
+   "energy-kj_100g": 213,
+   "energy-kcal_100g": 51,
+   "fat_100g": 1.5,
+   "saturated-fat_100g": 0.2,
+   "carbohydrates_100g": 7.7,
+   "sugars_100g": 2.3,
+   "proteins_100g": 1.4,
+   "salt_100g": 0.12
+  },
+  "source_url": "https://www.auchan.pt/pt/3817188.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5603722522291, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "8410707008902": {
+  "fill": true,
+  "nutriments": {
+   "energy-kj_100g": 101,
+   "energy-kcal_100g": 24,
+   "fat_100g": 0.1,
+   "saturated-fat_100g": 0,
+   "carbohydrates_100g": 5.3,
+   "sugars_100g": 4.2,
+   "fiber_100g": 0.1,
+   "proteins_100g": 0.4,
+   "salt_100g": 0.01
+  },
+  "source_url": "https://www.auchan.pt/pt/3785425.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 8410707008902, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5604450260417": {
+  "fill": true,
+  "nutriments": {
+   "energy-kj_100g": 717,
+   "energy-kcal_100g": 172,
+   "fat_100g": 12,
+   "saturated-fat_100g": 1.8,
+   "carbohydrates_100g": 4,
+   "sugars_100g": 1.4,
+   "fiber_100g": 0,
+   "proteins_100g": 11.8,
+   "salt_100g": 0.75
+  },
+  "source_url": "https://www.auchan.pt/pt/3815191.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5604450260417, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5603722521218": {
+  "fill": true,
+  "nutriments": {
+   "energy-kj_100g": 139,
+   "energy-kcal_100g": 33,
+   "fat_100g": 0.2,
+   "saturated-fat_100g": 0.1,
+   "carbohydrates_100g": 3.7,
+   "sugars_100g": 3.7,
+   "proteins_100g": 3.4,
+   "salt_100g": 0.1
+  },
+  "source_url": "https://www.auchan.pt/pt/3693747.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5603722521218, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5603697272573": {
+  "fill": true,
+  "nutriments": {
+   "energy-kj_100g": 663,
+   "energy-kcal_100g": 161,
+   "fat_100g": 17,
+   "saturated-fat_100g": 15,
+   "carbohydrates_100g": 1,
+   "sugars_100g": 1,
+   "proteins_100g": 1,
+   "salt_100g": 0.04
+  },
+  "source_url": "https://www.auchan.pt/pt/3669745.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5603697272573, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
+ },
+ "5601002121813": {
+  "fill": true,
+  "nutriments": {
+   "energy-kj_100g": 1587,
+   "energy-kcal_100g": 385,
+   "fat_100g": 40,
+   "saturated-fat_100g": 4,
+   "carbohydrates_100g": 5.7,
+   "sugars_100g": 2.4,
+   "proteins_100g": 0.6,
+   "salt_100g": 0.96
+  },
+  "source_url": "https://www.auchan.pt/pt/3528597.html",
+  "source_shop": "Auchan",
+  "source_note": "Auchan product page for barcode 5601002121813, opened 2026-12-06. Text tidied (heading, stray spaces and non-ingredient notes removed)."
  }
 }
