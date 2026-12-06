@@ -29,7 +29,7 @@ const FIELDS = [
   "lang", "ingredients_lc", "ingredients", "nova_groups_markers", "serving_size", "serving_quantity", "environmental_score_data", "images",
 ].join(",");
 const FETCH_TIMEOUT = 12000;
-const APP_VERSION = "0.17.4";
+const APP_VERSION = "0.17.5";
 // Crashes are reported in the background (js/crash.js): error, place in our code, screen, version, rough device type.
 const logCrash = watchCrashes(APP_VERSION);
 // Open Food Facts asks apps to identify themselves. Browsers can't set User-Agent, so we send app_name/app_version.
