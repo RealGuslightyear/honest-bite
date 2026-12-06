@@ -151,7 +151,7 @@ t("item 11: GMO still lowers the score and says why", () => {
 });
 {
   const { babyFoodKind, setProfiles, allergensInText, setCatTypical } = await import(APP + "scoring.js");
-  const { ingredientsFromText, imagePath, photoIds } = await import(APP + "photo-text.js");
+  const { ingredientsFromText, imagePath, photoIds, photoPackLookup } = await import(APP + "photo-text.js");
   const { guessCategory } = await import(APP + "guess.js");
   t("baby formula detected and scored from EU rules", () => {
     const p = fx["8430094308225"]; assert.equal(babyFoodKind(p), "formula");
@@ -169,11 +169,21 @@ t("item 11: GMO still lowers the score and says why", () => {
     assert.ok(r.parts.nutrition.typical && r.parts.nutrition.typical.cat === "biscuits"); assert.ok(r.parts.nutrition.confidence < 0.5);
     setProfiles(null);
   });
+  {
+    const fetchFn = async (u) => { const f = new URL("../" + u, import.meta.url); return fs.existsSync(f) ? { ok: true, json: async () => JSON.parse(fs.readFileSync(f)) } : { ok: false }; };
+    const shard = JSON.parse(fs.readFileSync(new URL("../data/photo-ingr/0123.json", import.meta.url)));
+    const code = "5600855850123", [text] = shard[code];
+    const hit = await photoPackLookup(code, fetchFn), none = await photoPackLookup("12", fetchFn);
+    t("ingredient lists read in advance from pack photos are found by barcode", () => {
+      assert.equal(hit.text, text); assert.match(hit.photo, /^https:\/\/images\.openfoodfacts\.org\/images\/products\/.+\.jpg$/);
+      assert.equal(none, null);
+    });
+  }
   t("ingredient list read from photo text", () => {
     const es = ingredientsFromText("NUTRIBEN innova 1\nIngredientes: leche desnatada, aceites vegetales (girasol, colza), lactosa, suero de leche, emulsionante (lecitina de soja), vitaminas.\n\nInformación nutricional por 100 ml");
     assert.equal(es.lang, "es"); assert.match(es.text, /^leche desnatada/); assert.ok(!/Información/.test(es.text));
     assert.equal(ingredientsFromText("Best before 2027"), null);
-    assert.equal(imagePath("8430094308225"), "843/009/430/8225"); assert.equal(imagePath("96385074"), "96385074");
+    assert.equal(imagePath("8430094308225"), "843/009/430/8225"); assert.equal(imagePath("96385074"), "000/009/638/5074");
     assert.deepEqual(photoIds(fx["8430094308225"]), ["2", "1"]);
     const nb = { ...fx["8430094308225"], ingredients_from_photo: es.text };
     const blocked = scoreProduct(nb, { allergens: ["milk"] });
