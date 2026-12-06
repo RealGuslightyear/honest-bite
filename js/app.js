@@ -27,7 +27,7 @@ const FIELDS = [
   "lang", "ingredients_lc", "ingredients", "nova_groups_markers", "serving_size", "serving_quantity", "environmental_score_data", "images",
 ].join(",");
 const FETCH_TIMEOUT = 12000;
-const APP_VERSION = "0.14.0";
+const APP_VERSION = "0.15.0";
 // Crashes are reported in the background (js/crash.js): error, place in our code, screen, version, rough device type.
 const logCrash = watchCrashes(APP_VERSION);
 // Open Food Facts asks apps to identify themselves. Browsers can't set User-Agent, so we send app_name/app_version.
@@ -838,10 +838,16 @@ async function renderIngredients(p, token) {
 }
 
 // Photograph the label: ingredients first, then the nutrition table (optional). Read on the phone, checked by the person.
+// The longest lines read from the front of a pack are usually the brand and name ("SUPER BOCK", "Stout").
+function frontName(text) {
+  const lines = String(text).split(/\n+/).map((l) => l.replace(/[^\p{L}\p{N}&'’ .-]/gu, " ").replace(/\s+/g, " ").trim()).filter((l) => /\p{L}{3}/u.test(l) && l.length <= 40);
+  return lines.slice(0, 2).join(" ").slice(0, 60);
+}
+
 function renderLabel(code) {
   const token = newRender(); stopScanner(); setHeader("Read the label", { back: true }); setTab("scan");
   const country = getProfile().country;
-  const got = { ingredients: "", nutrition: {}, name: "" };
+  const got = { ingredients: "", nutrition: {}, name: "", front: "" };
   const step = (title, hint, next, skip) => {
     view.innerHTML = `<div class="card"><h2>${title}</h2><p class="small muted">${hint}</p>
       <label class="btn block">${ic("scan")}Take a photo<input type="file" accept="image/*" capture="environment" id="labelFile" hidden></label>
@@ -875,17 +881,18 @@ function renderLabel(code) {
       const u = { name: $("#lbName").value.trim(), ingredients: $("#lbIngr").value.trim(), nutrition, ts: Date.now() };
       await cacheSet("user." + code, u);
       reportProduct({ code, country, reason: "label photo", version: APP_VERSION,
-        text: [u.name && `Name: ${u.name}`, u.ingredients && `Ingredients: ${u.ingredients}`, Object.keys(nutrition).length && `Nutrition per 100 g: ${JSON.stringify(nutrition)}`].filter(Boolean).join("\n") });
+        text: [u.name && `Name: ${u.name}`, got.front && `Front of pack: ${got.front}`, u.ingredients && `Ingredients: ${u.ingredients}`, Object.keys(nutrition).length && `Nutrition per 100 g: ${JSON.stringify(nutrition)}`].filter(Boolean).join("\n") });
       location.replace("#/p/" + code);
     };
   };
-  step("Photograph the ingredients", "Fill the photo with the ingredient list.", (text) => {
-    if (text) got.ingredients = ingredientsFromLabel(text);
-    step("Now the nutrition table", "The table with energy, fat, sugars and salt.", (t2) => {
-      if (t2) got.nutrition = nutritionFromLabel(t2);
+  // Step 1 of 2: the ingredient list (the one that matters; any nutrition table in it is read too). Step 2 of 2: the front.
+  step("1 of 2: Photograph the ingredient list", "Only the list that starts with \"Ingredients\". Not the front of the pack. Fill the photo with the list, flat and sharp.", (text) => {
+    if (text) { got.ingredients = ingredientsFromLabel(text); got.nutrition = nutritionFromLabel(text); }
+    step("2 of 2: Photograph the front", "The front of the pack, with the name and brand.", (front) => {
+      if (front) { got.front = front.replace(/\s+/g, " ").trim().slice(0, 300); got.name = frontName(front); }
       review();
-    }, "Skip, there's no table");
-  }, "Skip, there's no list");
+    }, "Skip the front");
+  }, "Skip, there's no ingredient list");
 }
 
 function renderNotFound(code) {
@@ -894,9 +901,9 @@ function renderNotFound(code) {
   if (valid) { addMissing(code); reportProduct({ code, country: getProfile().country, reason: "not found", version: APP_VERSION }); }
   view.innerHTML = `<div class="empty"><div class="art">${ic("search")}</div>
     <h2>${valid ? "We don't know this one yet" : "That barcode doesn't look right"}</h2>
-    <p>${valid ? `Barcode <b>${esc(code)}</b> isn't in any food database we use yet. Photograph the label and we'll read it for you. We've also noted it, so it gets added.` : `<b>${esc(code)}</b> isn't a valid barcode. Check the digits and try again.`}</p>
-    ${valid ? `<a class="btn block" href="#/label/${esc(code)}">${ic("scan")}Photograph the label</a><div style="height:10px"></div>` : ""}
-    <a class="btn secondary block" href="#/">Scan another</a></div>`;
+    <p>${valid ? `Barcode <b>${esc(code)}</b> isn't in any food database we use yet. We've noted it, so it gets added. You can add it now with two photos.` : `<b>${esc(code)}</b> isn't a valid barcode. Check the digits and try again.`}</p>
+    <a class="btn ${valid ? "secondary " : ""}block" href="#/" id="nfScan">${ic("scan")}Continue scanning</a>
+    ${valid ? `<div style="height:10px"></div><a class="btn block" href="#/label/${esc(code)}" id="nfAdd">${ic("plus")}Add item</a>` : ""}</div>`;
 }
 
 async function renderSearch(q) {
