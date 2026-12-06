@@ -6,6 +6,13 @@ const BASE = "vendor/tesseract/";
 const COUNTRY_LANG = { portugal: "por", brazil: "por", spain: "spa", mexico: "spa", argentina: "spa", france: "fra", belgium: "fra",
   switzerland: "deu", germany: "deu", austria: "deu", italy: "ita" };
 export const ocrLangs = (country) => ["eng", COUNTRY_LANG[country]].filter(Boolean).join("+");
+// When the shopper's country gives no label language, the barcode's GS1 prefix usually tells where it was registered.
+const PREFIX = [[/^560/, "portugal"], [/^789/, "brazil"], [/^84/, "spain"], [/^3[0-7]/, "france"], [/^4[0-4]/, "germany"], [/^9001|^90/, "austria"], [/^8[0-3]/, "italy"]];
+export function labelCountry(country, code) {
+  if (COUNTRY_LANG[country]) return country;
+  const c = String(code || "").replace(/^0+(?=\d{12})/, "");
+  return c.length >= 12 ? (PREFIX.find(([re]) => re.test(c)) || [])[1] || country : country;
+}
 
 let libP = null;
 function loadLib() {
@@ -180,13 +187,14 @@ export function cleanIngredients(raw) {
   while ((mm = re.exec(t)) && (end < 0 || mm.index < end)) {
     const w = mm[0].normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
     if (/^conserva(nt|dor)/.test(w)) continue; // "conservante" is an ingredient word (preservative)
+    if (/^produ[cç]?(ao|ion|tion)/.test(w) && /^\s*(\p{L}{1,3}\s+)?(bio|org|eco)/iu.test(t.slice(mm.index + mm[0].length))) continue; // "de produção biológica" (organic)
     if (FUZZY_END.some((x) => near(w.slice(0, 6), x))) { end = mm.index; break; }
   }
   if (end >= 0) t = t.slice(0, end);
   // The list is one sentence: a full stop followed by a new sentence ends it (also when the next words are misread).
-  const stop = t.slice(8).search(/\.\s+(?!(contains|cont[eé]m|pode|may|traces|vest[ií]gios|puede|peut|kann|pu[oò])\b)\p{Lu}/iu);
+  const stop = t.slice(8).search(/\.\s+(?:[—–'’|=~_-]+\s*)*(?!(contains|cont[eé]m|pode|may|traces|vest[ií]gios|puede|peut|kann|pu[oò])\b)\p{Lu}/iu);
   if (stop >= 0) t = t.slice(0, stop + 9);
-  t = t.replace(JUNK, " ").replace(/\s+([,.;:)])/g, "$1").replace(/\s{2,}/g, " ").trim();
+  t = t.replace(JUNK, " ").replace(/(^|\s)(\p{Lu})\2+(?=[\s,.]|$)/gu, " ").replace(/\s+([,.;:)])/g, "$1").replace(/\s{2,}/g, " ").trim();
   // OCR debris before the first real word: "e : : am 100% SESAME" -> "100% SESAME".
   const words = t.split(" ");
   let i = 0;
@@ -234,44 +242,66 @@ const ROWS = [
   ["proteins_100g", /prote[ií]n|eiwei|eiwit/i],
   ["salt_100g", /\b(sal|salt|sel|salz|sale|zout)\b/i],
   ["carbohydrates_100g", /hidrat|carbo|boidrat|bohidrat|glucide|kohlenhydrat|koolhydra/i],
-  ["fat_100g", /l[ií]p[ií]d|gordura|grasa|\bfat\b|mati[eè]res? grasses|\bfett\b|grassi|\bvet(ten)?\b/i],
+  ["fat_100g", /l[ií]p[ií]d|p[ií]d(os|es|i)\b|gordura|grasa|\bfat\b|mati[eè]res? grasses|\bfett\b|grassi|\bvet(ten)?\b/i],
 ];
 // Possible values for a number as read: [value, sure].
 function candidates(tok) {
-  const t = tok.replace(",", ".");
+  const t = tok.replace(",", ".").replace(/¢$/, "g"); // "1.3g" is often read as "1.3¢"
   const g = /\d\s*[gq]$/i.test(t);
-  const digits = t.replace(/[^\d.]/g, "");
-  if (!digits) return [];
-  if (digits.includes(".")) { const v = parseFloat(digits); return v <= 100 ? [[v, true]] : []; }
+  const digits = t.replace(/[^\d.]/g, "").replace(/\.$/, "");
+  if (!/\d/.test(digits)) return [];
+  const out = [];
+  const push = (v, sure, odd) => { if (v <= 100 && !out.some((o) => o[0] === v)) out.push([v, sure, odd]); };
+  if (digits.includes(".")) {
+    const v = parseFloat(digits);
+    // "6.5g" read as "6,58": a second decimal ending in 8 or 9 with no "g" is most likely the "g".
+    if (!g && /\.\d[89]$/.test(digits)) { push(parseFloat(digits.slice(0, -1)), false); push(v, false, true); return out; }
+    push(v, true); return out;
+  }
   const v = parseInt(digits, 10);
   if (g && v <= 100) return [[v, true]];
-  const out = [];
   const add = (d) => {
     if (!d) return;
-    const n = parseInt(d, 10);
-    if (d.length >= 2) { const w = parseFloat(d.slice(0, -1) + "." + d.slice(-1)); if (w <= 100) out.push([w, false]); }
-    if (n <= 100) out.push([n, false]);
+    if (d.length >= 2) push(parseFloat(d.slice(0, -1) + "." + d.slice(-1)), false);
+    push(parseInt(d, 10), false);
   };
   add(digits);
-  if (!g && digits.length >= 2 && digits.endsWith("9")) add(digits.slice(0, -1)); // the "g" read as 9
+  if (!g && digits.length >= 2 && /[89]$/.test(digits)) add(digits.slice(0, -1)); // the "g" read as 9 or 8
   return out;
+}
+const NUM = /\s(\d+(?:[.,]\d+)?\s*(?:m?g|q|9|¢)?)(?=\s|$)/i;
+function tokenValues(tok) {
+  if (/mg$/i.test(tok)) return [[parseFloat(tok.replace(",", ".")) / 1000, true]];
+  return candidates(tok);
 }
 export function readNutrition(text) {
   const raw = {};
-  let kcal = null;
+  let kcal = null, waiting = null;
+  // Several readings of the same table may be joined: every reading of a row adds its candidates, and a
+  // sure reading (a number with its "g") beats guesses.
+  const note = (k, list) => {
+    if (!list.length) return;
+    const all = [...(raw[k] || [])];
+    for (const c of list) { const i = all.findIndex((o) => o[0] === c[0]); if (i < 0) all.push(c); else if (c[1]) all[i] = c; }
+    const sure = all.filter((c) => c[1]);
+    raw[k] = sure.length ? sure.slice(0, 1) : all;
+  };
   for (const line0 of String(text || "").split(/\n/)) {
-    const line = line0.replace(/[|\[\]{}()‘’'"!]/g, " ");
+    const line = line0.replace(/[|\[\]{}()‘’'"!—~«»]/g, " ");
+    if (!line.trim()) continue;
+    if (waiting) { // the value sits on the line below its name
+      const m = line.match(/^\W*(\d+(?:[.,]\d+)?\s*(?:m?g|q|9|¢)?)\W*$/i);
+      const k = waiting; waiting = null;
+      if (m) { note(k, tokenValues(m[1])); continue; }
+    }
     const e = line.match(/(\d{2,4})\s*k\s*[ce]?\s*a\s*[l1i]/i);
     if (e && kcal == null && /k\s*[ce]?a\s*[l1i]|energ/i.test(line)) { kcal = parseFloat(e[1]); continue; }
     for (const [k, re] of ROWS) {
-      if (!re.test(line) || raw[k] != null) continue;
+      if (!re.test(line)) continue;
       const after = line.slice(line.search(re));
-      const m = after.match(/\s(\d+(?:[.,]\d+)?\s*(?:m?g|q|9)?)(?=\s|$)/i) || after.match(/(\d+(?:[.,]\d+)?\s*m?g)\b/i);
-      if (m) {
-        if (/mg$/i.test(m[1])) { const v = parseFloat(m[1].replace(",", ".")) / 1000; raw[k] = [[v, true]]; }
-        else raw[k] = candidates(m[1]);
-        if (!raw[k].length) delete raw[k];
-      }
+      const m = after.match(NUM) || after.match(/(\d+(?:[.,]\d+)?\s*m?g)\b/i);
+      if (m) note(k, tokenValues(m[1]));
+      else if (!/\d/.test(after)) waiting = k;
       break; // one nutrient per line ("of which saturates" must not also count as fat)
     }
   }
@@ -282,13 +312,13 @@ export function readNutrition(text) {
     if (i === keys.length) {
       const v = Object.fromEntries(keys.map((k, j) => [k, cur[j][0]]));
       if (v["saturated-fat_100g"] > (v.fat_100g ?? 100) || v.sugars_100g > (v.carbohydrates_100g ?? 100)) return;
-      let err = 0;
+      let err = cur.filter((c) => c[2]).length * 0.01; // labels rarely print two decimals
       if (kcal && v.fat_100g != null && v.carbohydrates_100g != null && v.proteins_100g != null)
         err += Math.abs(9 * v.fat_100g + 4 * v.carbohydrates_100g + 4 * v.proteins_100g + 2 * (v.fiber_100g || 0) - kcal) / kcal;
       if (err < bestErr) { bestErr = err; best = cur.slice(); }
       return;
     }
-    for (const c of raw[keys[i]].slice(0, 4)) { cur.push(c); combos(i + 1, cur); cur.pop(); }
+    for (const c of raw[keys[i]].slice(0, 6)) { cur.push(c); combos(i + 1, cur); cur.pop(); }
   };
   combos(0, []);
   const values = {}, unsure = [];
@@ -297,3 +327,10 @@ export function readNutrition(text) {
   return { values, unsure };
 }
 export const nutritionFromLabel = (text) => readNutrition(text).values;
+// The ingredient list from a readLabelParts() result: the enlarged area reading or the whole-photo reading,
+// whichever has more real words (the enlarged crop sometimes loses a line that the whole photo kept).
+export function bestIngredients(r) {
+  const a = r.ingredients ? readIngredients(r.ingredients, { area: true }) : { text: "" };
+  const b = readIngredients(r.text);
+  return realWords(b.text) > realWords(a.text) ? b : a.text ? a : b;
+}

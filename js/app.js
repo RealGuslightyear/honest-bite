@@ -4,7 +4,7 @@ import { loadPesticides, loadEnvironment, loadAdditivesEfsa } from "./evidence.j
 import { loadTagNames, englishTags } from "./tags.js";
 import { titleOf, bestName, stripBrand, brandOf } from "./names.js";
 import { usdaLookup, usdaProduct, fillFromUsda, fillFromExtra, extraLookup } from "./usda.js";
-import { readLabelParts, readFront, readIngredients, readNutrition, nameFromIngredients } from "./label-reader.js";
+import { readLabelParts, readFront, bestIngredients, labelCountry, readNutrition, nameFromIngredients } from "./label-reader.js";
 import { reportProduct, flushReports } from "./report.js";
 import { watchCrashes } from "./crash.js";
 import { contaminantNotes, TOXICANTS_AS_OF } from "./contaminants.js";
@@ -29,7 +29,7 @@ const FIELDS = [
   "lang", "ingredients_lc", "ingredients", "nova_groups_markers", "serving_size", "serving_quantity", "environmental_score_data", "images",
 ].join(",");
 const FETCH_TIMEOUT = 12000;
-const APP_VERSION = "0.17.2";
+const APP_VERSION = "0.17.3";
 // Crashes are reported in the background (js/crash.js): error, place in our code, screen, version, rough device type.
 const logCrash = watchCrashes(APP_VERSION);
 // Open Food Facts asks apps to identify themselves. Browsers can't set User-Agent, so we send app_name/app_version.
@@ -877,7 +877,7 @@ async function renderIngredients(p, token) {
 
 function renderLabel(code) {
   const token = newRender(); stopScanner(); setHeader("Add this product", { back: true }); setTab("scan");
-  const country = getProfile().country;
+  const country = getProfile().country, labelLang = labelCountry(country, code);
   const got = { ingredients: "", nutrition: {}, unsure: [], name: "", brand: "", front: "", lang: "", ingImg: "", tabImg: "" };
   // reader(file, progress) does the reading; next(result) gets it, or null when skipped.
   const step = (title, hint, reader, next, skip) => {
@@ -924,16 +924,15 @@ function renderLabel(code) {
     };
   };
   // Step 1 of 2: the ingredient list (and the nutrition table, if it's in the same photo). Step 2 of 2: the front.
-  const front = () => step("2 of 2: Photograph the front", "The front of the pack, with the name and brand.", (f, pr) => readFront(f, country, pr), (r) => {
+  const front = () => step("2 of 2: Photograph the front", "The front of the pack, with the name and brand.", (f, pr) => readFront(f, labelLang, pr), (r) => {
     if (r) { got.front = r.text.replace(/\s+/g, " ").trim().slice(0, 300); if (r.name) got.name = r.name; if (r.brand) got.brand = r.brand; }
     review();
   }, "Skip the front");
   const ingredients = (retry) => {
     step("1 of 2: Photograph the ingredient list", "Only the list that starts with \"Ingredients\". Not the front of the pack. Get close so the list fills most of the photo, flat and sharp. Include the nutrition table if it's next to it.",
-      (f, pr) => readLabelParts(f, country, pr), (r) => {
+      (f, pr) => readLabelParts(f, labelLang, pr), (r) => {
         if (!r) return front();
-        const ing = r.ingredients ? readIngredients(r.ingredients, { area: true }) : { text: "" };
-        const found = ing.text ? ing : readIngredients(r.text);
+        const found = bestIngredients(r);
         const nut = readNutrition(r.table || r.text);
         if (Object.keys(nut.values).length) { got.nutrition = nut.values; got.unsure = nut.unsure; got.tabImg = r.tableImg || ""; }
         if (!found.text) return ingredients(true);
