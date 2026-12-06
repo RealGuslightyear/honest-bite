@@ -380,6 +380,25 @@ t("label reader repairs a misread nutrition table (oat flour photo)", async () =
   assert.deepEqual(r.unsure.sort(), ["carbohydrates_100g", "fat_100g", "proteins_100g", "sugars_100g"]);
   assert.equal(readIngredients("Ingrediente: Aveia Integral EE\nde produção biológica. — I o S Comercializado por").text, "Aveia Integral de produção biológica.");
 });
+t("labels saved by older versions are cleaned when shown", async () => {
+  const { repairSavedLabel } = await import(APP + "label-reader.js");
+  // The text a 0.15 version saved for the sesame paste (5600231105076): the whole label.
+  const old = { ingredients: "NUTRITIONAL INFORMATION 4 Se 7 ONAL MW. A A: - 27836, rs\" €. 1195 o [Total Fats 603g mm |=! of which saturated| 95g = DA. Saturated fats: - 0 Polyunsaturated fats—.. [249g = ! i; 5 a_i Total Carbohydrates HI) of which sugars [109 f° j ES is 0 AT ~ =1 po Ingredients: e : : | \"am 100% SESAME seeds: (Non-EU) ground. Store in a cool, dry place. Best before: see lid. = | { Produced in Greece by: oo | prí urogreece Unipessoal. LDA = : | S o j Www.gregogal.com . | A: a9 oF SEM RECA | i: SLUTEN SEM VERN > y — a 3 r\"me .", nutrition: {} };
+  const r = repairSavedLabel(old);
+  assert.equal(r.ingredients, "100% SESAME seeds: (Non-EU) ground."); assert.equal(r.name, "Sesame seeds");
+  assert.equal(repairSavedLabel({ ingredients: "Kcal 300 fat 12g www.x.com" }).ingredients, "", "no list: dropped, so the app asks for a new photo");
+  assert.equal(repairSavedLabel({ ingredients: "oats, salt" }).ingredients, "oats, salt", "a clean list is kept");
+});
+t("bilingual labels: the English ingredient list, and brand from the label's web address", async () => {
+  const { readIngredients, webBrand, brandFits } = await import(APP + "label-reader.js");
+  // Real text read from Cristal rice vinegar (5607552295370), 6 Dec 2026.
+  const t = "> Ingredientes: Vinagre de arroz, conservante (EZEU)\n9 Ingredients: Rice vinegar, preservatives (E220)\nontém Sulfitos Contains Sulphites\n\nroduzido e Engarrafado por: / Produced and Bottled b,";
+  assert.deepEqual(readIngredients(t, { area: true }), { text: "Rice vinegar, preservatives (E220)", lang: "en" });
+  assert.equal(webBrand(": à o Oeemm— WWW.Cristal. pt q"), "cristal");
+  assert.equal(webBrand("info@searanatural.com"), "searanatural");
+  assert.ok(brandFits("ISTAL", "cristal"), "a logo read in part still fits");
+  assert.ok(!brandFits("ACIDEZ", "cristal"));
+});
 t("maker product sheets fill only what Open Food Facts is missing", async () => {
   const { fillFromExtra } = await import(APP + "usda.js");
   const extra = JSON.parse(fs.readFileSync(new URL("../data/extra.json", import.meta.url)));
