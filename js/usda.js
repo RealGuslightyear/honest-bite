@@ -34,6 +34,20 @@ export function fillFromUsda(p, row) {
   return filled;
 }
 
+// Same idea for products we researched ourselves from the maker's own product sheet (data/extra.json rows): fill
+// only what Open Food Facts is missing, and remember the page it came from.
+export function fillFromExtra(p, row) {
+  const filled = [];
+  const n = p.nutriments || {};
+  const hasNut = ["sugars_100g", "saturated-fat_100g", "salt_100g", "energy-kcal_100g"].some((k) => n[k] !== "" && n[k] != null);
+  if (row.nutriments && Object.keys(row.nutriments).length && !hasNut) { p.nutriments = { ...n, ...row.nutriments }; filled.push("nutrition"); }
+  const hasIngr = ["en", "pt", "es", "fr", "it", "de", "nl"].some((l) => p["ingredients_text_" + l]) || p.ingredients_text;
+  const key = Object.keys(row).find((k) => /^ingredients_text_[a-z]{2}$/.test(k) && row[k]);
+  if (key && !hasIngr) { p[key] = row[key]; p.ingredients_lc = key.slice(-2); filled.push("ingredients"); }
+  if (filled.length) p.source_fill = { url: row.source_url, filled };
+  return filled;
+}
+
 // Products people reported missing that we researched and added ourselves (data/extra.json, Open Food Facts field
 // names, each with the page the facts came from in "source_url").
 let extraP = null;

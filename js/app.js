@@ -3,7 +3,7 @@ import { loadNameModel, loadCatTypical, guessCategory } from "./guess.js";
 import { loadPesticides, loadEnvironment, loadAdditivesEfsa } from "./evidence.js";
 import { loadTagNames, englishTags } from "./tags.js";
 import { titleOf, bestName, stripBrand, brandOf } from "./names.js";
-import { usdaLookup, usdaProduct, fillFromUsda, extraLookup } from "./usda.js";
+import { usdaLookup, usdaProduct, fillFromUsda, fillFromExtra, extraLookup } from "./usda.js";
 import { readLabelParts, readFront, readIngredients, readNutrition, nameFromIngredients } from "./label-reader.js";
 import { reportProduct, flushReports } from "./report.js";
 import { watchCrashes } from "./crash.js";
@@ -29,7 +29,7 @@ const FIELDS = [
   "lang", "ingredients_lc", "ingredients", "nova_groups_markers", "serving_size", "serving_quantity", "environmental_score_data", "images",
 ].join(",");
 const FETCH_TIMEOUT = 12000;
-const APP_VERSION = "0.17.0";
+const APP_VERSION = "0.17.1";
 // Crashes are reported in the background (js/crash.js): error, place in our code, screen, version, rough device type.
 const logCrash = watchCrashes(APP_VERSION);
 // Open Food Facts asks apps to identify themselves. Browsers can't set User-Agent, so we send app_name/app_version.
@@ -394,7 +394,13 @@ async function loadProduct(code) {
       if (row && !p && !row.fill) p = usdaProduct(code, row);
       else if (row && p) fillFromUsda(p, row);
     }
-    if (!p) p = await extraLookup(code);
+    // Products we researched ourselves: whole ones Open Food Facts lacks, or the part it is missing.
+    const n2 = p && p.nutriments ? p.nutriments : {};
+    if (!p || !ingredientTexts(p).length || n2.sugars_100g == null) {
+      const ex = await extraLookup(code);
+      if (ex && !p && ex.product_name) p = ex;
+      else if (ex && p) fillFromExtra(p, ex);
+    }
     p = await withUserLabel(code, p);
     if (p) await cacheProduct(p);
     return { p, fromCache: false };
@@ -731,7 +737,7 @@ async function renderProduct(code) {
     <div class="card" id="alts"><h2>Better choices</h2>
       ${navigator.onLine ? `<div class="list-item"><div class="sk" style="width:52px;height:52px;border-radius:12px"></div><div class="grow"><div class="sk" style="height:14px;width:60%"></div><div class="sk" style="height:12px;width:30%;margin-top:6px"></div></div></div>` : `<p class="small muted" style="margin:0">Available when you're online.</p>`}
     </div>
-    <p class="footer-note">Barcode ${esc(code)} · ${p.source_url ? `Researched and added by Honest Bite from <a href="${esc(safeUrl(p.source_url) || "#")}" target="_blank" rel="noopener">the maker's or seller's page</a>.` : p.source_usda?.whole ? `From <a href="https://fdc.nal.usda.gov/food-details/${esc(p.source_usda.fdc)}/nutrients" target="_blank" rel="noopener">USDA FoodData Central</a> (Branded Foods), as declared by the maker.` : `Contains data from <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a>, available under the Open Database License. <a href="${API}/product/${encodeURIComponent(code)}" target="_blank" rel="noopener">See this product there</a>.${p.source_usda ? ` The ${p.source_usda.filled.join(" and ")} come from <a href="https://fdc.nal.usda.gov/food-details/${esc(p.source_usda.fdc)}/nutrients" target="_blank" rel="noopener">USDA FoodData Central</a>.` : ""}`} We inform, you decide.</p>`;
+    <p class="footer-note">Barcode ${esc(code)} · ${p.source_fill ? `${esc(cap1(p.source_fill.filled.join(" and ")))} added by Honest Bite from <a href="${esc(safeUrl(p.source_fill.url) || "#")}" target="_blank" rel="noopener">the maker's product sheet</a>. ` : ""}${p.source_url ? `Researched and added by Honest Bite from <a href="${esc(safeUrl(p.source_url) || "#")}" target="_blank" rel="noopener">the maker's or seller's page</a>.` : p.source_usda?.whole ? `From <a href="https://fdc.nal.usda.gov/food-details/${esc(p.source_usda.fdc)}/nutrients" target="_blank" rel="noopener">USDA FoodData Central</a> (Branded Foods), as declared by the maker.` : `Contains data from <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a>, available under the Open Database License. <a href="${API}/product/${encodeURIComponent(code)}" target="_blank" rel="noopener">See this product there</a>.${p.source_usda ? ` The ${p.source_usda.filled.join(" and ")} come from <a href="https://fdc.nal.usda.gov/food-details/${esc(p.source_usda.fdc)}/nutrients" target="_blank" rel="noopener">USDA FoodData Central</a>.` : ""}`} We inform, you decide.</p>`;
 
   // Explanations are built the first time a line is opened (several can stay open at once).
   view.querySelectorAll("details.x[data-x]").forEach((d) => d.addEventListener("toggle", () => {
